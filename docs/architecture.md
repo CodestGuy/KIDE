@@ -1,8 +1,8 @@
-# ContestIDE 架构说明（第一阶段）
+# KIDE 架构说明（第一阶段）
 
 ## 1. 设计目标
 
-ContestIDE 的第一阶段只交付一条可靠链路：
+KIDE 的第一阶段只交付一条可靠链路：
 
 ```text
 QML 编辑器 → DocumentManager → 编译快照 → g++（QProcess）→ 可执行文件
@@ -76,12 +76,12 @@ QQmlApplicationEngine engine;   // 后构造
 
 ### 4.1 注册方式
 
-- `qmlRegisterSingletonInstance("ContestIDE.Backend", 1, 0, "App", &controller)`
-- `qmlRegisterSingletonInstance("ContestIDE.Backend", 1, 0, "SmartEdit", &smartEdit)`
-- `qmlRegisterType<LineNumberGutter>("ContestIDE.Widgets", 1, 0, "LineNumberGutter")`
-- QML 模块本身由 `qt_add_qml_module(ContestIDE URI ContestIDE ...)` 管理，`Main.qml` 使用 `loadFromModule("ContestIDE", "Main")` 加载。
+- `qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "App", &controller)`
+- `qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "SmartEdit", &smartEdit)`
+- `qmlRegisterType<LineNumberGutter>("KIDE.Widgets", 1, 0, "LineNumberGutter")`
+- QML 模块本身由 `qt_add_qml_module(KIDE URI KIDE ...)` 管理，`Main.qml` 使用 `loadFromModule("KIDE", "Main")` 加载。
 
-QML 文件通过 `import ContestIDE 1.0` 访问同模块的 `Theme` 和组件，通过 `import ContestIDE.Backend 1.0` 访问 `App`。
+QML 文件通过 `import KIDE 1.0` 访问同模块的 `Theme` 和组件，通过 `import KIDE.Backend 1.0` 访问 `App`。
 
 ### 4.2 文本同步（重点）
 
@@ -106,7 +106,7 @@ QML 文件通过 `import ContestIDE 1.0` 访问同模块的 `Theme` 和组件，
 
 `SmartEditController` 是 QML 编辑器与 `QTextDocument` 之间的文本事务层，不参与文件保存、编译或运行：
 
-- `main.cpp` 将独立的 `SmartEditController` 注册为 `ContestIDE.Backend` 的 `SmartEdit` 单例；
+- `main.cpp` 将独立的 `SmartEditController` 注册为 `KIDE.Backend` 的 `SmartEdit` 单例；
 - `CodeEditor.qml` 在 `Component.onCompleted` 中把 `codeArea.textDocument` 交给 `App.attachEditor()` 和 `SmartEdit.attach()`；
 - `Keys.onPressed` 只在没有 Ctrl/Alt/Meta、且 `inputMethodComposing` 为假时转发单字符输入、Backspace、Enter；
 - C++ 直接操作该 `QTextDocument`：`QTextCursor` + `beginEditBlock()/endEditBlock()` 完成插入、包裹、删除和换行，因此一次补全/包裹/缩进是一个撤销事务；
@@ -139,15 +139,15 @@ QML 文件通过 `import ContestIDE 1.0` 访问同模块的 `Theme` 和组件，
 
 用户可能在没有保存的情况下点击“编译”，因此不能直接写回用户文件。每次编译都会：
 
-1. 在会话临时目录 `%TEMP%/ContestIDE-XXXXXX/src/` 写入 `<basename>.cpp`；
+1. 在会话临时目录 `%TEMP%/KIDE-XXXXXX/src/` 写入 `<basename>.cpp`；
 2. 以快照所在目录为编译工作目录，源文件名使用相对路径，使 GCC 诊断显示为 `main.cpp:5:5: error:` 而不是一串临时绝对路径；
 3. 若当前文档已有保存路径，追加 `-I<源文件目录>`，保证 `#include "..."` 能找到同目录头文件；
-4. 输出到 `%TEMP%/ContestIDE-XXXXXX/build/<basename>-r<revision>-<serial>.exe`。
+4. 输出到 `%TEMP%/KIDE-XXXXXX/build/<basename>-r<revision>-<serial>.exe`。
 
 会话目录结构：
 
 ```text
-%TEMP%/ContestIDE-XXXXXX/
+%TEMP%/KIDE-XXXXXX/
 ├── src/       编译快照
 ├── build/     每次编译生成的可执行文件
 └── work/      未保存文档运行时的工作目录
@@ -179,13 +179,13 @@ QML 文件通过 `import ContestIDE 1.0` 访问同模块的 `Theme` 和组件，
 `ToolchainLocator` 的搜索顺序是：
 
 1. 用户手动配置的路径；
-2. `CONTESTIDE_GPP` 环境变量；
+2. `KIDE_GPP` 环境变量；
 3. 应用目录本身及其 6 级祖先目录中的 `toolchain/bin`、`compiler/bin`、`mingw64/bin`、`.qt/Tools/mingw*`、`Tools/mingw*`、`Qt/Tools/mingw*`；
 4. 当前 Qt 安装相对位置的 `Tools/mingw*`；
 5. 常见 MinGW-w64 安装目录；
 6. 系统 `PATH`。
 
-第 3 条是为部署场景准备的：`dist/ContestIDE.exe` 部署后，`QLibraryInfo` 的 Qt 前缀会变成 `dist`，原先基于开发期 Qt 前缀的相对搜索失效；向上查找祖先目录仍然可以定位项目内的 `.qt/Tools/mingw1310_64`。找到编译器后，其 `bin` 目录会被注入编译进程和执行进程的 `PATH`，保证 `cc1plus` 以及学生程序依赖的 MinGW 运行库可用。
+第 3 条是为部署场景准备的：`dist/KIDE.exe` 部署后，`QLibraryInfo` 的 Qt 前缀会变成 `dist`，原先基于开发期 Qt 前缀的相对搜索失效；向上查找祖先目录仍然可以定位项目内的 `.qt/Tools/mingw1310_64`。找到编译器后，其 `bin` 目录会被注入编译进程和执行进程的 `PATH`，保证 `cc1plus` 以及学生程序依赖的 MinGW 运行库可用。
 
 ### 6.4 修订号与自动运行
 

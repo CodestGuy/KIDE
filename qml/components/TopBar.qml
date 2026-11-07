@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import ContestIDE 1.0
-import ContestIDE.Backend 1.0
+import KIDE 1.0
+import KIDE.Backend 1.0
 
 Rectangle {
     id: bar
@@ -63,7 +63,7 @@ Rectangle {
         }
 
         Text {
-            text: "ContestIDE"
+            text: "KIDE"
             color: Theme.textMuted
             font.pixelSize: 12
             font.letterSpacing: 1.4

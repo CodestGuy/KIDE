@@ -86,7 +86,7 @@ void LuoguProblemProvider::fetch(const QString &problemId)
     const QString url = QStringLiteral("https://www.luogu.com.cn/problem/%1?_contentOnly=1").arg(problemId);
     QNetworkRequest request{QUrl(url)};
     request.setHeader(QNetworkRequest::UserAgentHeader,
-                      QStringLiteral("ContestIDE/0.1 (Windows; Qt %1)").arg(QString::fromLatin1(qVersion())));
+                      QStringLiteral("KIDE/0.1 (Windows; Qt %1)").arg(QString::fromLatin1(qVersion())));
     request.setRawHeader("Accept", "text/html,application/xhtml+xml,application/json;q=0.9");
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
                          QNetworkRequest::NoLessSafeRedirectPolicy);

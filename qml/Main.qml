@@ -2,8 +2,8 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Dialogs
 import QtQuick.Layouts
-import ContestIDE 1.0
-import ContestIDE.Backend 1.0
+import KIDE 1.0
+import KIDE.Backend 1.0
 
 ApplicationWindow {
     id: window
@@ -14,7 +14,7 @@ ApplicationWindow {
     minimumHeight: 600
     visible: true
     color: Theme.background
-    title: "ContestIDE — " + App.documentFileName + (App.documentModified ? " *" : "")
+    title: "KIDE — " + App.documentFileName + (App.documentModified ? " *" : "")
 
     property bool forceClose: false
     property bool nativeModalActive: false

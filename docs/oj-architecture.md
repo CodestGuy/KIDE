@@ -1,6 +1,6 @@
 # 洛谷题面、WebView2 与本地评测架构
 
-本文记录 ContestIDE 第三阶段的在线题库链路。当前环境无法使用 Qt WebEngine，实际内嵌浏览器为 Windows Edge WebView2；这与 Qt WebEngine 是不同依赖，最终报告不把它称为 WebEngine。
+本文记录 KIDE 第三阶段的在线题库链路。当前环境无法使用 Qt WebEngine，实际内嵌浏览器为 Windows Edge WebView2；这与 Qt WebEngine 是不同依赖，最终报告不把它称为 WebEngine。
 
 ## 1. 分层
 
@@ -56,7 +56,7 @@ QML ProblemSheet
 `ProblemRenderer` 只负责生成带 JSON 数据占位符的 HTML 模板，不拼接可执行题面脚本：
 
 1. `QJsonDocument` 序列化 Markdown 并转义 `<`，避免 `</script>` 注入。
-2. WebView2 加载本地模板和本地 KaTeX/Markdown 资源；资源通过虚拟主机 `contesticide.local` 映射到 `assets/web`。
+2. WebView2 加载本地模板和本地 KaTeX/Markdown 资源；资源通过虚拟主机 `kide.local` 映射到 `assets/web`。
 3. `marked` 生成 HTML，`DOMPurify` 移除 script/iframe/form/事件属性等。
 4. `renderMathInElement` 处理 `$...$`、`$$...$$`、`\(...\)`、`\[...\]`；忽略 `pre`/`code`，所以代码块和转义美元符号不会被误当作公式。
 5. 题面链接使用 `<base href="https://www.luogu.com.cn/">`；相对图片解析到洛谷。JS 再检查图片协议，只允许 http/https，移除 `file://`、`javascript:`、data 等。
@@ -81,7 +81,7 @@ QQuickWindow HWND
 - `restrictToLuogu` 在 `NavigationStarting` 中拒绝非 HTTPS/非洛谷主机，用于登录 profile。
 - `runJavaScript` 用 JSON 序列化传入代码，读取 `ExecuteScript` JSON 结果。
 - `clearCookies` 通过 `ICoreWebView2CookieManager` 清理登录 profile。
-- profile 使用 `%APPDATA%/ContestIDE/webview2/<name>`；开发版低权限时回退到应用目录。
+- 已有安装继续使用兼容路径 `%APPDATA%/ContestIDE/ContestIDE/webview2/<name>`，以保留洛谷 Cookie 登录会话；全新安装使用 `%APPDATA%/KIDE/KIDE/webview2/<name>`。开发版低权限时回退到应用目录。
 
 ## 5. 登录与提交页面
 

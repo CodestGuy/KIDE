@@ -31,8 +31,18 @@ OJManager::OJManager(QObject *parent)
     // whether the cookie session is actually usable; if it expired, the submit
     // page exposes the login form instead of silently claiming success.
     QSettings settings;
-    const QString rememberedUser =
+    QString rememberedUser =
         settings.value(QStringLiteral("oj/luoguUser")).toString().trimmed();
+    if (rememberedUser.isEmpty()) {
+        // Preserve the login hint written by the historical ContestIDE
+        // application identity.  The WebView2 profile itself also stays on its
+        // legacy path, so an existing Luogu session remains usable.
+        QSettings legacy(QStringLiteral("ContestIDE"), QStringLiteral("ContestIDE"));
+        rememberedUser =
+            legacy.value(QStringLiteral("oj/luoguUser")).toString().trimmed();
+        if (!rememberedUser.isEmpty())
+            settings.setValue(QStringLiteral("oj/luoguUser"), rememberedUser);
+    }
     if (!rememberedUser.isEmpty()) {
         m_loggedInUser = rememberedUser;
         m_provider.applyAuthState(OJProvider::AuthState::LoggedIn);
@@ -140,6 +150,8 @@ void OJManager::confirmLogin(const QString &user)
     m_loggedInUser = trimmed;
     QSettings settings;
     settings.setValue(QStringLiteral("oj/luoguUser"), trimmed);
+    QSettings(QStringLiteral("ContestIDE"), QStringLiteral("ContestIDE"))
+        .setValue(QStringLiteral("oj/luoguUser"), trimmed);
     m_provider.applyAuthState(OJProvider::AuthState::LoggedIn);
     m_status = QStringLiteral("已登录洛谷：%1").arg(trimmed);
     emit authChanged();
@@ -151,6 +163,8 @@ void OJManager::markLoginUnconfirmed(const QString &reason)
 {
     m_loggedInUser.clear();
     QSettings().remove(QStringLiteral("oj/luoguUser"));
+    QSettings(QStringLiteral("ContestIDE"), QStringLiteral("ContestIDE"))
+        .remove(QStringLiteral("oj/luoguUser"));
     m_provider.applyAuthState(OJProvider::AuthState::Guest);
     m_status = reason.isEmpty()
         ? QStringLiteral("登录状态未确认；当前仅浏览。")
@@ -163,6 +177,8 @@ void OJManager::logout()
 {
     m_loggedInUser.clear();
     QSettings().remove(QStringLiteral("oj/luoguUser"));
+    QSettings(QStringLiteral("ContestIDE"), QStringLiteral("ContestIDE"))
+        .remove(QStringLiteral("oj/luoguUser"));
     m_provider.applyAuthState(OJProvider::AuthState::Guest);
     m_status = QStringLiteral("已退出洛谷登录，当前为仅浏览。");
     emit authChanged();

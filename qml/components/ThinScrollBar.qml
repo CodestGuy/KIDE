@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Controls
-import ContestIDE 1.0
+import KIDE 1.0
 
 // Thin, unobtrusive scroll bar shared by the editor and the console.
 ScrollBar {

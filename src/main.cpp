@@ -17,22 +17,42 @@
 #include <QQmlContext>
 #include <QQuickStyle>
 #include <QQuickWindow>
+#include <QSettings>
 #include <QTimer>
 
 #include <memory>
 
 namespace {
 constexpr auto kApplicationVersion = "0.1.0";
+
+void migrateLegacySettings()
+{
+    // Keep existing preferences (including the remembered Luogu user) when the
+    // application identity changes from the historical ContestIDE namespace to
+    // KIDE.  Never overwrite settings that already belong to KIDE.
+    QSettings current;
+    if (!current.allKeys().isEmpty())
+        return;
+
+    QSettings legacy(QStringLiteral("ContestIDE"), QStringLiteral("ContestIDE"));
+    const QStringList keys = legacy.allKeys();
+    if (keys.isEmpty())
+        return;
+    for (const QString &key : keys)
+        current.setValue(key, legacy.value(key));
+    current.sync();
+}
 }
 
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
-    QCoreApplication::setOrganizationName(QStringLiteral("ContestIDE"));
-    QCoreApplication::setOrganizationDomain(QStringLiteral("contestide.local"));
-    QCoreApplication::setApplicationName(QStringLiteral("ContestIDE"));
+    QCoreApplication::setOrganizationName(QStringLiteral("KIDE"));
+    QCoreApplication::setOrganizationDomain(QStringLiteral("kide.local"));
+    QCoreApplication::setApplicationName(QStringLiteral("KIDE"));
     QCoreApplication::setApplicationVersion(QString::fromLatin1(kApplicationVersion));
-    QGuiApplication::setApplicationDisplayName(QStringLiteral("ContestIDE"));
+    QGuiApplication::setApplicationDisplayName(QStringLiteral("KIDE"));
+    migrateLegacySettings();
 
     // A predictable, customisable base style; every visible control is drawn by
     // our own QML components on top of it.
@@ -40,7 +60,7 @@ int main(int argc, char *argv[])
 
     QCommandLineParser parser;
     parser.setApplicationDescription(
-        QStringLiteral("ContestIDE - a minimal Qt Quick IDE for informatics contests"));
+        QStringLiteral("KIDE - a minimal Qt Quick IDE for informatics contests"));
     parser.addHelpOption();
     parser.addVersionOption();
     const QCommandLineOption screenshotOption(
@@ -122,12 +142,12 @@ int main(int argc, char *argv[])
     OJManager oj;
     SampleJudge localJudge;
 
-    qmlRegisterSingletonInstance("ContestIDE.Backend", 1, 0, "App", &controller);
-    qmlRegisterSingletonInstance("ContestIDE.Backend", 1, 0, "SmartEdit", &smartEdit);
-    qmlRegisterSingletonInstance("ContestIDE.Backend", 1, 0, "OJ", &oj);
-    qmlRegisterSingletonInstance("ContestIDE.Backend", 1, 0, "LocalJudge", &localJudge);
-    qmlRegisterType<LineNumberGutter>("ContestIDE.Widgets", 1, 0, "LineNumberGutter");
-    qmlRegisterType<WebView2Item>("ContestIDE.Web", 1, 0, "WebView2Item");
+    qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "App", &controller);
+    qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "SmartEdit", &smartEdit);
+    qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "OJ", &oj);
+    qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "LocalJudge", &localJudge);
+    qmlRegisterType<LineNumberGutter>("KIDE.Widgets", 1, 0, "LineNumberGutter");
+    qmlRegisterType<WebView2Item>("KIDE.Web", 1, 0, "WebView2Item");
 
     QQmlApplicationEngine engine;
     auto *captchaProvider = new CaptchaImageProvider;
@@ -140,9 +160,9 @@ int main(int argc, char *argv[])
         [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
 
     if (parser.isSet(webViewProbeOption))
-        engine.loadFromModule("ContestIDE", "WebView2Probe");
+        engine.loadFromModule("KIDE", "WebView2Probe");
     else
-        engine.loadFromModule("ContestIDE", "Main");
+        engine.loadFromModule("KIDE", "Main");
     if (engine.rootObjects().isEmpty())
         return 2;
 

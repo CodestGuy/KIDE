@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import ContestIDE 1.0
-import ContestIDE.Backend 1.0
-import ContestIDE.Web 1.0
+import KIDE 1.0
+import KIDE.Backend 1.0
+import KIDE.Web 1.0
 
 // Official Luogu pages are displayed in the real embedded Edge WebView2.
 // Login, captcha and submission happen on the official page; this dialog never

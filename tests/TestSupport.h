@@ -11,7 +11,9 @@
 // when no compiler is available instead of silently passing.
 inline QString findCompilerExecutable()
 {
-    const QString fromEnvironment = qEnvironmentVariable("CONTESTIDE_GPP");
+    QString fromEnvironment = qEnvironmentVariable("KIDE_GPP");
+    if (fromEnvironment.isEmpty())
+        fromEnvironment = qEnvironmentVariable("CONTESTIDE_GPP");
     if (QFileInfo(fromEnvironment).isExecutable())
         return fromEnvironment;
 

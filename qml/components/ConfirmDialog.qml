@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import ContestIDE 1.0
+import KIDE 1.0
 
 Dialog {
     id: root

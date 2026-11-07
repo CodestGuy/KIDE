@@ -1,5 +1,5 @@
 import QtQuick
-import ContestIDE 1.0
+import KIDE 1.0
 
 // Transient notification used for actionable errors (save failures, missing
 // compiler, ...).  It never blocks input and disappears on its own.

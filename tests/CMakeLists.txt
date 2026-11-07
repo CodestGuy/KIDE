@@ -6,9 +6,9 @@ if (NOT _qt_core_library)
 endif()
 get_filename_component(_qt_bin_dir "${_qt_core_library}" DIRECTORY)
 
-function(contestide_add_unit_test name)
+function(kide_add_unit_test name)
     qt_add_executable(${name} ${ARGN})
-    target_link_libraries(${name} PRIVATE contestide_core Qt6::Test)
+    target_link_libraries(${name} PRIVATE kide_core Qt6::Test)
     add_test(NAME ${name} COMMAND ${name})
     set_tests_properties(${name} PROPERTIES
         TIMEOUT 180
@@ -17,21 +17,21 @@ function(contestide_add_unit_test name)
     )
 endfunction()
 
-contestide_add_unit_test(tst_document tst_document.cpp TestSupport.h)
-contestide_add_unit_test(tst_utility tst_utility.cpp)
-contestide_add_unit_test(tst_toolchain tst_toolchain.cpp TestSupport.h)
-contestide_add_unit_test(tst_compile_run tst_compile_run.cpp TestSupport.h)
-contestide_add_unit_test(tst_appcontroller tst_appcontroller.cpp TestSupport.h)
-contestide_add_unit_test(tst_smartedit tst_smartedit.cpp)
-contestide_add_unit_test(tst_luogu tst_luogu.cpp)
-contestide_add_unit_test(tst_captcha tst_captcha.cpp)
-contestide_add_unit_test(tst_samplejudge tst_samplejudge.cpp TestSupport.h)
+kide_add_unit_test(tst_document tst_document.cpp TestSupport.h)
+kide_add_unit_test(tst_utility tst_utility.cpp)
+kide_add_unit_test(tst_toolchain tst_toolchain.cpp TestSupport.h)
+kide_add_unit_test(tst_compile_run tst_compile_run.cpp TestSupport.h)
+kide_add_unit_test(tst_appcontroller tst_appcontroller.cpp TestSupport.h)
+kide_add_unit_test(tst_smartedit tst_smartedit.cpp)
+kide_add_unit_test(tst_luogu tst_luogu.cpp)
+kide_add_unit_test(tst_captcha tst_captcha.cpp)
+kide_add_unit_test(tst_samplejudge tst_samplejudge.cpp TestSupport.h)
 
 # The real application is also launched once in offscreen mode.  It loads the
 # complete QML module, creates the window and writes a screenshot, which catches
 # QML syntax/import/type errors that unit tests cannot see.
 add_test(NAME ui_smoke
-    COMMAND ContestIDE --screenshot "${CMAKE_BINARY_DIR}/ui-smoke.png" --screenshot-delay 1500
+    COMMAND KIDE --screenshot "${CMAKE_BINARY_DIR}/ui-smoke.png" --screenshot-delay 1500
 )
 set_tests_properties(ui_smoke PROPERTIES
     TIMEOUT 60
@@ -40,7 +40,7 @@ set_tests_properties(ui_smoke PROPERTIES
 )
 
 add_test(NAME oj_access_dialog_smoke
-    COMMAND ContestIDE --oj-access-dialog --screenshot "${CMAKE_BINARY_DIR}/oj-access-smoke.png"
+    COMMAND KIDE --oj-access-dialog --screenshot "${CMAKE_BINARY_DIR}/oj-access-smoke.png"
             --screenshot-delay 1500
 )
 set_tests_properties(oj_access_dialog_smoke PROPERTIES

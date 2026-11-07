@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import ContestIDE 1.0
-import ContestIDE.Backend 1.0
-import ContestIDE.Web 1.0
+import KIDE 1.0
+import KIDE.Backend 1.0
+import KIDE.Web 1.0
 
 // Full-width bottom sheet over the editor/console workspace.  The root item
 // has no pointer handlers; only the visible sheet surface is interactive, so a

@@ -98,7 +98,7 @@ bool SampleJudge::runAll(const QString &source, const QVariantList &samples,
     }
 
     m_session = std::make_unique<QTemporaryDir>(
-        QDir::tempPath() + QStringLiteral("/ContestIDE-judge-XXXXXX"));
+        QDir::tempPath() + QStringLiteral("/KIDE-judge-XXXXXX"));
     if (!m_session->isValid()) {
         setStatus(QStringLiteral("无法创建本地评测临时目录。"));
         return false;

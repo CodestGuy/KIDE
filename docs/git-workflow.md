@@ -1,4 +1,4 @@
-# ContestIDE Git 工作流程
+# KIDE Git 工作流程
 
 ## 1. 安装与仓库
 
@@ -151,10 +151,10 @@ git branch -D
 - Token、私钥、证书文件；
 - 本地构建目录、部署目录、日志和临时文件。
 
-ContestIDE 的真实 WebView2 数据位于用户 AppData 下，不在项目仓库中：
+KIDE 的真实 WebView2 数据位于用户 AppData 下，不在项目仓库中：
 
 ```text
-%APPDATA%\ContestIDE\ContestIDE\webview2\
+%APPDATA%\ContestIDE\ContestIDE\webview2\   （旧安装兼容路径；新安装使用 %APPDATA%\KIDE\KIDE\webview2\）
 ```
 
 `%APPDATA%` 不属于仓库，不应复制进项目。

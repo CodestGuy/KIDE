@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import ContestIDE 1.0
+import KIDE 1.0
 
 // Native submission/judge status card.  The official WebView2 page stays
 // hidden during the normal flow; this card is the user-visible state machine.

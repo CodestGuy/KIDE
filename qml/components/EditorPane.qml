@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import ContestIDE 1.0
-import ContestIDE.Backend 1.0
+import KIDE 1.0
+import KIDE.Backend 1.0
 
 Rectangle {
     id: root

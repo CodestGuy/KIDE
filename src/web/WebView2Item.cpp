@@ -615,7 +615,7 @@ void WebView2Item::applyWebView(void *webView)
         if (SUCCEEDED(web->QueryInterface(IID_ICoreWebView2_3, reinterpret_cast<void **>(&web3)))
             && web3) {
             web3->SetVirtualHostNameToFolderMapping(
-                L"contesticide.local", toWide(m_assetsDirectory).c_str(),
+                L"kide.local", toWide(m_assetsDirectory).c_str(),
                 COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND_ALLOW);
             web3->Release();
         }
@@ -836,10 +836,28 @@ void WebView2Item::setCurrentUrl(const QString &url)
 
 QString WebView2Item::userDataDirectory() const
 {
-    QString base = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
-    if (base.isEmpty())
-        base = QCoreApplication::applicationDirPath() + QStringLiteral("/webview2-data");
-    base += QStringLiteral("/webview2/") + m_profileName;
+    QString base;
+
+#ifdef Q_OS_WIN
+    // ContestIDE stored its profiles under AppData/Roaming/ContestIDE/ContestIDE.
+    // Reuse that existing profile when present so Luogu cookies and the saved
+    // login session survive the rename.  New installations use KIDE's path.
+    const QString roaming = qEnvironmentVariable("APPDATA");
+    if (!roaming.isEmpty()) {
+        const QString legacy = QDir(roaming).filePath(
+            QStringLiteral("ContestIDE/ContestIDE/webview2/") + m_profileName);
+        if (QDir(legacy).exists())
+            base = legacy;
+    }
+#endif
+
+    if (base.isEmpty()) {
+        base = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+        if (base.isEmpty())
+            base = QCoreApplication::applicationDirPath() + QStringLiteral("/webview2-data");
+        base += QStringLiteral("/webview2/") + m_profileName;
+    }
+
     if (!QDir().mkpath(base)) {
         base = QCoreApplication::applicationDirPath() + QStringLiteral("/webview2-data/")
             + m_profileName;

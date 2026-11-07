@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import ContestIDE 1.0
+import KIDE 1.0
 
 // A real top-level Qt Quick window.  It intentionally coexists with the native
 // WebView2 HWNDs instead of being a QML popup inside the ProblemSheet scene.

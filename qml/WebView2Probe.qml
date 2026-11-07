@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Window
-import ContestIDE 1.0
-import ContestIDE.Backend 1.0
-import ContestIDE.Web 1.0
+import KIDE 1.0
+import KIDE.Backend 1.0
+import KIDE.Web 1.0
 
 Window {
     width: 1000

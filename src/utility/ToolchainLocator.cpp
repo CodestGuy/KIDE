@@ -78,7 +78,9 @@ QStringList ToolchainLocator::candidatePaths()
             candidates.append(normalized);
     };
 
-    const QString envPath = qEnvironmentVariable("CONTESTIDE_GPP");
+    QString envPath = qEnvironmentVariable("KIDE_GPP");
+    if (envPath.isEmpty())
+        envPath = qEnvironmentVariable("CONTESTIDE_GPP"); // legacy compatibility
     if (!envPath.isEmpty())
         add(envPath);
 
@@ -93,7 +95,7 @@ QStringList ToolchainLocator::candidatePaths()
     // project-local Qt/MinGW toolchain sits a few levels above it.  Walking up
     // from the executable lets the deployed IDE use the toolchain that was
     // installed for this project without any manual configuration.  This is the
-    // normal case for D:\KIDE\dist\ContestIDE.exe and D:\KIDE\.qt\Tools\...
+    // normal case for KIDE.exe deployed beside and D:\KIDE\.qt\Tools\...
     QDir ancestor(appDir);
     for (int level = 0; level < 6; ++level) {
         add(ancestor.filePath(QStringLiteral("toolchain/bin/") + executableName()));

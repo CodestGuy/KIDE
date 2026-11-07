@@ -144,7 +144,7 @@ bool AppController::isDirectoryWritable(const QString &directory) const
     // directories, so probe with an actual temporary file.  This runs only
     // when a file dialog is opened or a save is requested.
     QTemporaryFile probe(QDir(directory).filePath(
-        QStringLiteral(".contestide-write-probe-XXXXXX.tmp")));
+        QStringLiteral(".kide-write-probe-XXXXXX.tmp")));
     return probe.open();
 }
 
@@ -153,7 +153,7 @@ QString AppController::defaultSaveDirectory() const
     const QString documents =
         QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
     const QString base = documents.isEmpty() ? QDir::homePath() : documents;
-    const QString preferred = QDir(base).filePath(QStringLiteral("ContestIDE"));
+    const QString preferred = QDir(base).filePath(QStringLiteral("KIDE"));
 
     if (QDir().mkpath(preferred) && isDirectoryWritable(preferred))
         return preferred;
@@ -542,7 +542,7 @@ bool AppController::ensureSession()
         return true;
     }
 
-    const QString pattern = QDir::tempPath() + QStringLiteral("/ContestIDE-XXXXXX");
+    const QString pattern = QDir::tempPath() + QStringLiteral("/KIDE-XXXXXX");
     m_sessionDir = std::make_unique<QTemporaryDir>(pattern);
     if (!m_sessionDir->isValid()) {
         m_sessionDir.reset();
@@ -961,7 +961,7 @@ bool AppController::saveToPath(const QString &path)
     QString error;
     if (!m_document.saveToFile(path, &error)) {
         const QString message = QStringLiteral(
-            "保存失败：%1\n文件：%2\n如果该位置需要管理员权限，请使用“另存为”保存到“文档\\ContestIDE”等可写目录。")
+            "保存失败：%1\n文件：%2\n如果该位置需要管理员权限，请使用“另存为”保存到“文档\\KIDE”等可写目录。")
             .arg(error, QDir::toNativeSeparators(path));
         reportError(message);
         m_pendingIntent = PendingIntent::None;
@@ -979,7 +979,7 @@ bool AppController::saveCurrentDocumentOrPrompt()
     }
     if (!isCurrentSaveTargetWritable()) {
         setStatusMessage(QStringLiteral(
-            "当前文件所在位置不可写，请在“文档\\ContestIDE”等可写目录另存。"));
+            "当前文件所在位置不可写，请在“文档\\KIDE”等可写目录另存。"));
         appendConsole(QStringLiteral(
             "[提示] 当前文件所在目录或文件不可写，已打开“另存为”；请保存到可写目录。\n"),
             ConsoleStyle::Warning);

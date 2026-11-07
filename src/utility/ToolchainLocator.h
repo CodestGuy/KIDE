@@ -9,7 +9,7 @@ class QProcess;
 // Finds and validates the external MinGW-w64 g++ used to compile student code.
 // Search order:
 //   1. explicit configuration saved by the user (status bar dialog or QSettings)
-//   2. CONTESTIDE_GPP environment variable
+//   2. KIDE_GPP environment variable (CONTESTIDE_GPP accepted for compatibility)
 //   3. g++ shipped next to the application / next to the Qt installation
 //   4. common MinGW-w64 locations
 //   5. PATH

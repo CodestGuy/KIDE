@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Controls
-import ContestIDE 1.0
-import ContestIDE.Backend 1.0
-import ContestIDE.Widgets 1.0
+import KIDE 1.0
+import KIDE.Backend 1.0
+import KIDE.Widgets 1.0
 
 // Editor surface: custom Flickable, painted line-number gutter and a plain
 // TextArea.  The text property is never bound to C++; it is assigned only when
