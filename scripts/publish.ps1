@@ -22,6 +22,22 @@ if (-not (Test-Path -LiteralPath $sourceExe)) {
 New-Item -ItemType Directory -Force -Path $Destination | Out-Null
 Copy-Item -Path (Join-Path $sourcePath '*') -Destination $Destination -Recurse -Force
 
+# The IDE must be self-contained for normal-user launches: the desktop shortcut
+# has no project .qt directory to walk up to.  If the windeployqt staging folder
+# does not contain the bundled MinGW toolchain, copy it from the project's
+# deployable dist folder.
+$destinationToolchain = Join-Path $Destination 'toolchain'
+$destinationGpp = Join-Path $destinationToolchain 'bin\g++.exe'
+if (-not (Test-Path -LiteralPath $destinationGpp)) {
+    $fallbackToolchain = Join-Path $PSScriptRoot '..\dist\toolchain'
+    if (Test-Path -LiteralPath (Join-Path $fallbackToolchain 'bin\g++.exe')) {
+        Copy-Item -LiteralPath $fallbackToolchain -Destination $destinationToolchain -Recurse -Force
+    }
+}
+if (-not (Test-Path -LiteralPath $destinationGpp)) {
+    throw "Bundled g++.exe not found under $destinationToolchain. The deployed KIDE would show 'compiler not found'."
+}
+
 # Re-create the executable as a fresh file so it does not carry the source
 # file's Low mandatory label, even when overwriting an existing deployment.
 $destinationExe = Join-Path $Destination 'KIDE.exe'
