@@ -1,0 +1,245 @@
+import QtQuick
+import QtQuick.Controls
+import ContestIDE 1.0
+import ContestIDE.Backend 1.0
+import ContestIDE.Widgets 1.0
+
+// Editor surface: custom Flickable, painted line-number gutter and a plain
+// TextArea.  The text property is never bound to C++; it is assigned only when
+// AppController emits a whole-document replacement, and keystrokes are pushed
+// to App.updateSource().
+Item {
+    id: root
+
+    readonly property string text: codeArea.text
+    readonly property var textDocument: codeArea.textDocument
+    readonly property int cursorLine: lineNumber
+    readonly property int cursorColumn: columnNumber
+
+    property int lineNumber: 1
+    property int columnNumber: 1
+
+    readonly property int lineDigits: Math.max(2, String(codeArea.lineCount).length)
+    readonly property real gutterWidth: Math.max(48,
+                                                 Math.ceil(metrics.averageCharacterWidth * lineDigits) + 24)
+
+    function forceEditorFocus() {
+        codeArea.forceActiveFocus()
+    }
+
+    function replaceText(newText) {
+        // Whole-document replacement invalidates all auto-pair bookkeeping.
+        SmartEdit.clearState()
+        codeArea.text = newText
+        codeArea.cursorPosition = 0
+        flick.contentX = 0
+        flick.contentY = 0
+        updateCursorPosition()
+    }
+
+    function applySmartEditResult(result) {
+        if (!result || !result.handled)
+            return false
+        if (result.selectionStart !== result.selectionEnd) {
+            // Wrapping keeps the wrapped source selected for quick replacement.
+            codeArea.select(result.selectionStart, result.selectionEnd)
+        } else {
+            codeArea.cursorPosition = result.cursorPosition
+        }
+        root.updateCursorPosition()
+        Qt.callLater(root.ensureCursorVisible)
+        return true
+    }
+
+    function placeCursorInMainBody() {
+        const marker = "int main()"
+        const markerIndex = codeArea.text.indexOf(marker)
+        if (markerIndex >= 0) {
+            const braceLineEnd = codeArea.text.indexOf("\n", markerIndex)
+            if (braceLineEnd >= 0) {
+                const lineEnd = codeArea.text.indexOf("\n", braceLineEnd + 1)
+                const end = lineEnd < 0 ? codeArea.text.length : lineEnd
+                const line = codeArea.text.substring(braceLineEnd + 1, end)
+                let indent = 0
+                while (indent < line.length
+                       && (line.charAt(indent) === " " || line.charAt(indent) === "\t"))
+                    ++indent
+                codeArea.cursorPosition = braceLineEnd + 1 + indent
+                return
+            }
+        }
+        codeArea.cursorPosition = 0
+    }
+
+    function updateCursorPosition() {
+        const prefix = codeArea.text.substring(0, codeArea.cursorPosition)
+        const lines = prefix.split("\n")
+        root.lineNumber = lines.length
+        root.columnNumber = lines[lines.length - 1].length + 1
+    }
+
+    function ensureCursorVisible() {
+        if (!codeArea.activeFocus)
+            return
+        const rect = codeArea.positionToRectangle(codeArea.cursorPosition)
+        const margin = 12
+        if (rect.y < flick.contentY + margin) {
+            flick.contentY = Math.max(0, rect.y - margin)
+        } else if (rect.y + rect.height > flick.contentY + flick.height - margin) {
+            flick.contentY = Math.min(Math.max(0, flick.contentHeight - flick.height),
+                                      rect.y + rect.height + margin - flick.height)
+        }
+        if (rect.x < flick.contentX + margin) {
+            flick.contentX = Math.max(0, rect.x - margin)
+        } else if (rect.x + 2 > flick.contentX + flick.width - margin) {
+            flick.contentX = Math.min(Math.max(0, flick.contentWidth - flick.width),
+                                      rect.x + 48 - flick.width)
+        }
+    }
+
+    FontMetrics {
+        id: metrics
+        font: codeArea.font
+    }
+
+    Rectangle {
+        id: gutter
+        width: root.gutterWidth
+        height: root.height
+        color: Theme.editorBackground
+
+        Rectangle {
+            width: 1
+            height: parent.height
+            anchors.right: parent.right
+            color: Theme.border
+        }
+
+        LineNumberGutter {
+            anchors.fill: parent
+            textDocument: codeArea.textDocument
+            scrollY: flick.contentY
+            topPadding: codeArea.topPadding
+            textColor: Theme.textMuted
+        }
+    }
+
+    Flickable {
+        id: flick
+        anchors.left: gutter.right
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        flickableDirection: Flickable.HorizontalAndVerticalFlick
+        contentWidth: codeArea.width
+        contentHeight: codeArea.height
+
+        TextArea {
+            id: codeArea
+            x: 0
+            y: 0
+            width: Math.max(flick.width, implicitWidth)
+            height: Math.max(flick.height, implicitHeight)
+
+            textFormat: TextEdit.PlainText
+            wrapMode: TextEdit.NoWrap
+            selectByMouse: true
+            persistentSelection: true
+            activeFocusOnPress: true
+            focus: true
+
+            color: Theme.textPrimary
+            selectionColor: Theme.selection
+            selectedTextColor: Theme.textPrimary
+            background: null
+
+            font.family: App.monoFontFamily
+            font.pixelSize: 15
+            tabStopDistance: 4 * metrics.averageCharacterWidth
+
+            leftPadding: 14
+            rightPadding: 28
+            topPadding: 12
+            bottomPadding: 16
+
+            onTextChanged: {
+                App.updateSource(text)
+                Qt.callLater(root.updateCursorPosition)
+            }
+            onCursorPositionChanged: {
+                root.updateCursorPosition()
+                Qt.callLater(root.ensureCursorVisible)
+            }
+
+            Keys.onPressed: (event) => {
+                if (event.key === Qt.Key_Tab && event.modifiers === Qt.NoModifier) {
+                    const result = SmartEdit.handleTab(codeArea.cursorPosition,
+                        codeArea.selectionStart, codeArea.selectionEnd)
+                    if (root.applySmartEditResult(result))
+                        event.accepted = true
+                    return
+                }
+
+                // Never intercept IME composition, Ctrl/Alt/Meta shortcuts, or
+                // paste/undo/redo.  Those must keep their native behaviour.
+                if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
+                    return
+                if (codeArea.inputMethodComposing)
+                    return
+
+                if (event.text.length === 1) {
+                    const result = SmartEdit.handleTextInput(event.text,
+                        codeArea.cursorPosition, codeArea.selectionStart,
+                        codeArea.selectionEnd)
+                    if (root.applySmartEditResult(result)) {
+                        event.accepted = true
+                        return
+                    }
+                }
+
+                const plainModifiers = (event.modifiers
+                    & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier
+                       | Qt.ShiftModifier)) === 0
+
+                if (plainModifiers && event.key === Qt.Key_Backspace) {
+                    const result = SmartEdit.handleBackspace(codeArea.cursorPosition,
+                        codeArea.selectionStart, codeArea.selectionEnd)
+                    if (root.applySmartEditResult(result)) {
+                        event.accepted = true
+                        return
+                    }
+                }
+
+                if (plainModifiers
+                    && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
+                    const result = SmartEdit.handleEnter(codeArea.cursorPosition,
+                        codeArea.selectionStart, codeArea.selectionEnd)
+                    if (root.applySmartEditResult(result)) {
+                        event.accepted = true
+                        return
+                    }
+                }
+            }
+        }
+
+        ScrollBar.vertical: ThinScrollBar {}
+        ScrollBar.horizontal: ThinScrollBar {}
+
+        Component.onCompleted: {
+            App.attachEditor(codeArea.textDocument)
+            SmartEdit.attach(codeArea.textDocument)
+            SmartEdit.clearState()
+            codeArea.text = App.sourceText
+            root.updateCursorPosition()
+            Qt.callLater(function() {
+                root.forceEditorFocus()
+                root.placeCursorInMainBody()
+                root.updateCursorPosition()
+            })
+        }
+
+        Component.onDestruction: SmartEdit.detach()
+    }
+}

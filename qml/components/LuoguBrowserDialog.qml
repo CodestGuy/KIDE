@@ -1,0 +1,1497 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import ContestIDE 1.0
+import ContestIDE.Backend 1.0
+import ContestIDE.Web 1.0
+
+// Official Luogu pages are displayed in the real embedded Edge WebView2.
+// Login, captcha and submission happen on the official page; this dialog never
+// creates a fake login form and never auto-clicks the final submit button.
+Dialog {
+    id: root
+
+    property string mode: "login" // login | submit
+    property string problemId: ""
+    property string sourceCode: ""
+    property string statusText: ""
+    property string recordId: ""
+    property string judgeStatus: ""
+    property string scoreText: ""
+    property string timeText: ""
+    property string memoryText: ""
+    property string languageText: ""
+    property string codeLengthText: ""
+    property string pointsText: ""
+    property bool probing: false
+    property int extractAttempts: 0
+
+    // One-click submission state.  The same WebView2 is kept as a hidden
+    // browser session during the normal flow; these properties feed the
+    // native RemoteJudgePanel instead of showing the official page.
+    signal captchaImageReady(string dataUrl)
+    signal captchaVerifyFailed(string message)
+    signal captchaVerified()
+
+    property bool autoActive: false
+    property bool autoHidden: false
+    // True only when the full official page is intentionally shown to the
+    // user.  Main.qml hides ProblemSheet while this is true, because a QML
+    // sheet cannot be placed above a native WebView2 child HWND.
+    property bool pageVisible: false
+    // Compact official-page mode: only the central CAPTCHA form is visible.
+    // The page remains the real Luogu page; CSS masks the rest.
+    property bool captchaOnly: false
+    property bool captchaActive: false
+    property bool captchaVerifying: false
+    property int captchaTaskId: 0
+    property string autoPhase: "Idle"
+    property string autoMessage: ""
+    property string autoProblemId: ""
+    property string autoProblemTitle: ""
+    property bool autoSubmitTriggered: false
+    property bool autoFillStarted: false
+    property bool autoPendingLogin: false
+    property bool autoPreview: false
+    property bool manualRecordView: false
+    property int autoConfirmTicks: 0
+    property int judgePolls: 0
+    property int captchaVerifyTicks: 0
+    property int captchaProbeAttempts: 0
+    property int showPageTicks: 0
+    property int captchaCssTicks: 0
+    property int autoFillRetries: 0
+    property int fillRequestId: 0
+    property int languageRetries: 0
+    property int fillVerifyRetries: 0
+
+    readonly property string loginUrl: "https://www.luogu.com.cn/auth/login"
+    readonly property string baseProblemUrl: "https://www.luogu.com.cn/problem/"
+
+    function openLogin() {
+        pageVisible = true
+        mode = "login"
+        problemId = ""
+        sourceCode = ""
+        recordId = ""
+        judgeStatus = ""
+        scoreText = ""
+        timeText = ""
+        memoryText = ""
+        languageText = ""
+        codeLengthText = ""
+        pointsText = ""
+        statusText = "请在官方页面完成登录；IDE 不读取或保存密码。"
+        open()
+        if (String(web.currentUrl).indexOf("/auth/login") >= 0)
+            web.reload()
+        else
+            web.url = loginUrl
+    }
+
+    function openSubmission(id, code) {
+        pageVisible = true
+        mode = "submit"
+        problemId = id
+        sourceCode = code
+        recordId = ""
+        judgeStatus = ""
+        scoreText = ""
+        timeText = ""
+        memoryText = ""
+        languageText = ""
+        codeLengthText = ""
+        pointsText = ""
+        statusText = "代码快照已创建；请在官方页面检查语言并手动提交。"
+        open()
+        web.url = baseProblemUrl + id
+    }
+
+    function startAutoSubmission(id, code, title, preview) {
+        if (autoActive) {
+            // A completed task leaves the result card active so the user can
+            // inspect it.  An Open page that never completed may be retried:
+            // the task has not triggered a submit yet, and the native dialog
+            // may have been left closed by the previous attempt.  Never
+            // restart a task that already triggered the official submit.
+            const retryable = autoPhase === "Finished"
+                || (autoPhase === "OpeningOfficialPage" && !autoSubmitTriggered)
+                || (autoPhase === "Failed" && !autoSubmitTriggered)
+            if (!retryable)
+                return
+            autoActive = false
+            autoSubmitTriggered = false
+            captchaActive = false
+            autoHidden = true
+            autoConfirmTimer.stop()
+            captchaProbeTimer.stop()
+            captchaVerifyTimer.stop()
+            judgePollTimer.stop()
+            openPageTimer.stop()
+            // Do not close the dialog here.  close() is asynchronous and a
+            // following open()/navigate() can be swallowed by the close event,
+            // leaving the card stuck at OpeningOfficialPage.  Reuse the open
+            // WebView2 session and reset it in place.
+        }
+        if (String(code).length === 0) {
+            autoActive = true
+            autoHidden = true
+            autoPhase = "Failed"
+            autoMessage = "源代码为空，未提交。"
+            return
+        }
+        autoActive = true
+        autoSubmitTriggered = false
+        autoFillStarted = false
+        autoPendingLogin = false
+        autoPreview = preview === true
+        manualRecordView = false
+        autoConfirmTicks = 0
+        captchaProbeAttempts = 0
+        autoFillRetries = 0
+        languageRetries = 0
+        fillVerifyRetries = 0
+        fillRequestId++
+        judgePolls = 0
+        autoProblemId = id
+        autoProblemTitle = title || ""
+        recordId = ""
+        judgeStatus = ""
+        scoreText = ""
+        timeText = ""
+        memoryText = ""
+        languageText = ""
+        codeLengthText = ""
+        pointsText = ""
+        sourceCode = code
+        autoPhase = "CheckingSession"
+        autoMessage = "正在检查洛谷登录会话…"
+
+        if (!OJ.loggedIn) {
+            autoHidden = false
+            autoPendingLogin = true
+            autoPhase = "NeedLogin"
+            autoMessage = "登录会话不可用，请在内嵌官方页面重新登录。"
+            openLogin()
+            return
+        }
+        beginHiddenAuto()
+    }
+
+    function beginHiddenAuto() {
+        if (!autoActive)
+            return
+        mode = "submit"
+        problemId = autoProblemId
+        pageVisible = false
+        captchaOnly = false
+        // Keep the native controller visible but position the whole dialog
+        // far off-screen.  This reliably initializes WebView2 even when this is
+        // the first page in the process, while the user sees no page.
+        autoHidden = false
+        autoPhase = "OpeningOfficialPage"
+        autoMessage = "后台打开洛谷官方提交页…"
+        openPageTimer.start()
+        root.opacity = 0
+        root.modal = false
+        root.x = -10000
+        root.y = -10000
+        root.open()
+        const targetUrl = baseProblemUrl + autoProblemId
+        // A second submission can reuse a WebView2 that is already on this
+        // exact URL.  Assigning the same QUrl is a no-op and would leave the
+        // card at OpeningOfficialPage forever; force a fresh navigation.
+        if (String(web.currentUrl).indexOf(targetUrl) >= 0)
+            web.reload()
+        else
+            web.navigateTo(targetUrl)
+    }
+
+    function inspectRecord(id) {
+        if (!id || String(id).length === 0)
+            return
+        autoActive = true
+        autoPreview = true
+        autoSubmitTriggered = true
+        manualRecordView = true
+        pageVisible = true
+        autoProblemId = "P1001"
+        autoProblemTitle = "A+B Problem"
+        autoPhase = "WaitingForJudge"
+        autoMessage = "正在后台读取官方记录 R" + id + "…"
+        recordId = ""
+        judgeStatus = ""
+        scoreText = ""
+        timeText = ""
+        memoryText = ""
+        languageText = ""
+        codeLengthText = ""
+        pointsText = ""
+        root.opacity = 1
+        root.modal = true
+        root.x = parent ? Math.round((parent.width - width) / 2) : 0
+        root.y = parent ? Math.round((parent.height - height) / 2) : 0
+        root.open()
+        web.url = "https://www.luogu.com.cn/record/" + id
+        raiseTimer.restart()
+    }
+
+    function previewResult(id) {
+        if (autoActive || !id || String(id).length === 0)
+            return
+        autoActive = true
+        autoHidden = false
+        autoPreview = true
+        autoSubmitTriggered = true
+        autoFillStarted = true
+        manualRecordView = false
+        autoProblemId = "P1001"
+        autoProblemTitle = "A+B Problem"
+        autoPhase = "WaitingForJudge"
+        autoMessage = "正在后台读取官方记录 R" + id + "…"
+        recordId = ""
+        judgeStatus = ""
+        scoreText = ""
+        timeText = ""
+        memoryText = ""
+        languageText = ""
+        codeLengthText = ""
+        pointsText = ""
+        // Diagnostic result-reading path: initialize the WebView2 visibly
+        // (first load in the process), then immediately hide it as soon as the
+        // real record URL and fields are known.  This path never submits.
+        root.opacity = 1
+        root.modal = false
+        root.x = parent ? Math.round((parent.width - width) / 2) : 0
+        root.y = parent ? Math.round((parent.height - height) / 2) : 0
+        root.open()
+        raiseTimer.restart()
+        web.url = "https://www.luogu.com.cn/record/" + id
+    }
+
+    function showCaptchaOnly() {
+        autoHidden = false
+        captchaOnly = true
+        pageVisible = true
+        autoPhase = "CaptchaDisplayed"
+        autoMessage = "请在官方验证码区域输入，其余网页区域已隐藏。"
+        captchaProbeTimer.stop()
+        autoConfirmTimer.stop()
+        root.opacity = 1
+        root.modal = true
+        root.x = parent ? Math.round((parent.width - width) / 2) : 0
+        root.y = parent ? Math.round((parent.height - height) / 2) : 0
+        root.open()
+        showPageTicks = 0
+        showPageTimer.restart()
+        captchaCssTicks = 0
+        captchaCssTimer.restart()
+    }
+
+    function applyCaptchaOnlyCss() {
+        web.runJavaScript(
+            "(function(){" +
+            "const vis=function(e){const r=e.getBoundingClientRect();return r.width>1&&r.height>1;};" +
+            "let input=Array.from(document.querySelectorAll('input')).find(function(i){return (((i.placeholder||'')+(i.name||'')+(i.id||'')).indexOf('验证码')>=0);});" +
+            "let t=document.querySelector('.swal2-popup');" +
+            "if(!t&&input){t=input;for(let k=0;k<7&&t;k++){if(t.querySelector&&t.querySelector('button'))break;t=t.parentElement;}}" +
+            "if(!t) return 'no-target';" +
+            "document.documentElement.style.background='#15181e';" +
+            "document.body.style.background='#15181e';" +
+            "document.body.style.overflow='hidden';" +
+            "document.querySelectorAll('body *').forEach(function(e){e.style.visibility='hidden';});" +
+            "let n=t;while(n&&n!==document.body){n.style.visibility='visible';n.style.background='transparent';n=n.parentElement;}" +
+            "document.body.style.visibility='visible';" +
+            "t.querySelectorAll('*').forEach(function(e){e.style.visibility='visible';});" +
+            "t.style.visibility='visible';t.style.position='fixed';t.style.left='50%';t.style.top='50%';" +
+            "t.style.transform='translate(-50%,-50%)';t.style.width='min(560px,92vw)';t.style.maxHeight='92vh';" +
+            "t.style.margin='0';t.style.zIndex='2147483647';t.style.opacity='1';" +
+            "if(input){try{input.focus();}catch(e){}}" +
+            "return 'ok';" +
+            "})()",
+            function(result) {
+                if (String(root.decodedResult(result)) === "ok")
+                    captchaCssTimer.stop()
+            })
+    }
+
+    function showCurrentPage() {
+        // Set this before opening so Main.qml hides the ProblemSheet/native
+        // problem WebView2 immediately, not one event-loop turn later.
+        pageVisible = true
+        autoHidden = false
+        root.opacity = 1
+        root.modal = true
+        root.x = parent ? Math.round((parent.width - width) / 2) : 0
+        root.y = parent ? Math.round((parent.height - height) / 2) : 0
+        root.open()
+        // The first show after a hidden CAPTCHA flow can find the native host
+        // still hidden.  Reconcile visibility/bounds several times while Qt
+        // finishes the popup layout, then raise the HWND above all siblings.
+        showPageTicks = 0
+        showPageTimer.restart()
+        raiseTimer.restart()
+    }
+
+    function showRecordVisible(id) {
+        if (!id || String(id).length === 0)
+            return
+        pageVisible = true
+        manualRecordView = true
+        autoHidden = false
+        root.opacity = 1
+        root.modal = true
+        root.x = parent ? Math.round((parent.width - width) / 2) : 0
+        root.y = parent ? Math.round((parent.height - height) / 2) : 0
+        root.open()
+        web.url = "https://www.luogu.com.cn/record/" + id
+        raiseTimer.restart()
+    }
+
+    function cancelAuto() {
+        if (autoSubmitTriggered) {
+            autoPhase = "SubmissionUnconfirmed"
+            autoMessage = "提交动作已经发出，不能再次自动提交；请查看官方记录。"
+            return
+        }
+        autoPhase = "Cancelled"
+        autoMessage = "已取消本次自动提交。"
+        autoActive = false
+        autoHidden = true
+        root.close()
+    }
+
+    function dismissAutoCard() {
+        // A submitted task normally must remain visible until finished.
+        // Failure states (including CAPTCHA extraction failure) must still be
+        // dismissible; otherwise the result card has no working close button.
+        const closable = !autoSubmitTriggered
+            || autoPhase === "Finished"
+            || autoPhase === "CaptchaExtractionFailed"
+            || autoPhase === "ManualRequired"
+            || autoPhase === "Failed"
+            || autoPhase === "Cancelled"
+            || autoPhase === "SubmissionUnconfirmed"
+        if (!closable)
+            return
+        autoActive = false
+        autoHidden = true
+        root.close()
+    }
+
+    function autoTriggerSubmit() {
+        if (!autoActive || autoSubmitTriggered)
+            return
+        autoSubmitTriggered = true
+        autoPhase = "TriggeringSubmit"
+        autoMessage = "代码已核对，正在触发洛谷官方提交…"
+        autoConfirmTicks = 0
+        captchaActive = false
+        captchaVerifying = false
+        captchaTaskId++
+        autoConfirmTimer.start()
+        captchaProbeTimer.start()
+        web.runJavaScript(
+            "(function(){" +
+            "const visible=function(e){const r=e.getBoundingClientRect();return r.width>1&&r.height>1;};" +
+            "if (location.hostname !== 'www.luogu.com.cn' && location.hostname !== 'luogu.com.cn') return 'bad-host';" +
+            "const button=Array.from(document.querySelectorAll('button')).find(function(b){" +
+            " return visible(b) && b.textContent.trim()==='提交评测';" +
+            "});" +
+            "if (!button) return 'no-button';" +
+            "if (button.disabled) return 'disabled';" +
+            "button.click();" +
+            "return 'clicked';" +
+            "})()",
+            function(result) {
+                const kind = String(root.decodedResult(result))
+                if (kind !== "clicked") {
+                    root.autoPhase = "ManualRequired"
+                    root.autoMessage = kind === "no-button" || kind === "disabled"
+                        ? "洛谷提交按钮当前不可用，已停止自动提交；请检查官方页面。"
+                        : "未能安全触发洛谷提交，已停止自动提交。"
+                    root.autoConfirmTimer.stop()
+                    return
+                }
+                root.autoPhase = "AwaitingConfirmation"
+                root.autoMessage = "已向洛谷请求提交，等待服务器确认记录…"
+            })
+    }
+
+    function probeCaptcha() {
+        if (!autoActive || autoSubmitTriggered === false || captchaActive)
+            return
+        web.runJavaScript(
+            "(function(){" +
+            "const vis=function(e){const r=e.getBoundingClientRect();return r.width>1&&r.height>1;};" +
+            "const docs=[document];Array.from(document.querySelectorAll('iframe')).forEach(function(f){try{if(f.contentDocument)docs.push(f.contentDocument);}catch(e){}});" +
+            "let inputs=[];docs.forEach(function(d){Array.from(d.querySelectorAll('input')).forEach(function(i){if((((i.placeholder||'')+(i.name||'')+(i.id||'')).indexOf('验证码')>=0))inputs.push(i);});});" +
+            "let input=inputs[0]||null, p=null;" +
+            "if(input){p=input;for(let k=0;k<7&&p;k++){if(p.querySelector&&(p.querySelector('img')||p.querySelector('canvas')))break;p=p.parentElement;}}" +
+            "if(!p){let nodes=[];docs.forEach(function(d){nodes=nodes.concat(Array.from(d.querySelectorAll('div,dialog,section')).filter(function(e){return vis(e)&&e.innerText&&e.innerText.indexOf('验证码')>=0&&e.innerText.length<900;}));});p=nodes.sort(function(a,b){return a.innerText.length-b.innerText.length;})[0]||null;if(p)input=p.querySelector('input');}" +
+            "const bodyText=document.body?document.body.innerText.slice(0,1800):'';" +
+            "if(!p) return JSON.stringify({found:false,reason:'no-captcha-container',docCount:docs.length,inputCount:inputs.length,body:bodyText});" +
+            "const img=Array.from(p.querySelectorAll('img')).find(function(e){return vis(e);});" +
+            "const canvas=Array.from(p.querySelectorAll('canvas')).find(function(e){return vis(e)&&e.width>5&&e.height>5;});" +
+            "let data='';" +
+            "if(img&&img.complete&&img.naturalWidth>0){try{const c=(p.ownerDocument||document).createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const x=c.getContext('2d');x.drawImage(img,0,0);data=c.toDataURL('image/png');}catch(e){}}" +
+            "if(!data&&canvas){try{data=canvas.toDataURL('image/png');}catch(e){}}" +
+            "if(!data&&!img&&!canvas){const bg=Array.from(p.querySelectorAll('div,span')).map(function(e){return getComputedStyle(e).backgroundImage;}).find(function(s){return /^url\\(/.test(s||'');});if(bg){const m=bg.match(/url\\([\"']?([^\"')]+)/);if(m){const u=m[1];if(/^data:image\\//i.test(u))data=u;else if(/^https?:/i.test(u)){try{const xhr=new XMLHttpRequest();xhr.open('GET',u,false);xhr.responseType='arraybuffer';xhr.send();if(xhr.status>=200&&xhr.status<300){const bytes=new Uint8Array(xhr.response);let binary='';for(let i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);data='data:image/png;base64,'+btoa(binary);}}catch(e){}}}}}" +
+            "if(!data&&img&&/^data:image\\//i.test(img.src))data=img.src;" +
+            "if(!data&&img&&/^https?:/i.test(img.src)){try{const xhr=new XMLHttpRequest();xhr.open('GET',img.src,false);xhr.responseType='arraybuffer';xhr.send();if(xhr.status>=200&&xhr.status<300){const bytes=new Uint8Array(xhr.response);let binary='';for(let i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);data='data:image/png;base64,'+btoa(binary);}}catch(e){}}" +
+            "return JSON.stringify({found:true,data:data,reason:data?'':'image-fetch',hasInput:!!input,hasImg:!!img,hasCanvas:!!canvas,body:bodyText});" +
+            "})()",
+            function(result) {
+                if (!root.autoActive || root.captchaActive)
+                    return
+                let info = root.decodedResult(result)
+                if (typeof info === "string") {
+                    try { info = JSON.parse(info) } catch (e) { info = {} }
+                }
+                if (!info || !info.found) {
+                    OJ.copyToClipboard("CAPTCHA_MISS " + JSON.stringify(info)
+                                       + " url=" + String(web.currentUrl))
+                    return
+                }
+                if (info.data && info.data.length > 0) {
+                    root.captchaProbeAttempts = 0
+                    root.captchaActive = true
+                    root.captchaVerifying = false
+                    root.captchaProbeTimer.stop()
+                    root.autoConfirmTimer.stop()
+                    root.autoPhase = "CaptchaRequired"
+                    root.autoMessage = "洛谷要求图片验证码，请在原生窗口输入。"
+                    // The native CAPTCHA window is the only visible UI.
+                    root.autoHidden = true
+                    root.pageVisible = false
+                    root.opacity = 0
+                    root.modal = false
+                    root.x = -10000
+                    root.y = -10000
+                    root.captchaImageReady(info.data)
+                } else {
+                    // The SweetAlert2 popup can appear a few frames before its
+                    // image has finished loading.  Do not abandon extraction on
+                    // the first probe; keep polling for a bounded period.
+                    if (root.captchaProbeAttempts === 0)
+                        OJ.copyToClipboard("CAPTCHA_PROBE " + JSON.stringify(info))
+                    root.captchaProbeAttempts++
+                    if (root.captchaProbeAttempts >= 24) {
+                        // Image extraction did not get the CAPTCHA.  Fall back
+                        // to the official form in a compact, CSS-masked window
+                        // instead of showing the whole Luogu page.
+                        root.captchaProbeTimer.stop()
+                        root.showCaptchaOnly()
+                    }
+                }
+            })
+    }
+
+    function submitCaptchaAnswer(answer) {
+        if (!captchaActive || captchaVerifying || answer.length === 0)
+            return
+        captchaVerifying = true
+        autoPhase = "CaptchaVerifying"
+        autoMessage = "正在回填验证码并等待洛谷确认…"
+        const answerJson = jsString(answer)
+        web.runJavaScript(
+            "(function(){" +
+            "const vis=function(e){const r=e.getBoundingClientRect();return r.width>1&&r.height>1;};" +
+            "const inputs=Array.from(document.querySelectorAll('input')).filter(function(i){return vis(i)&&(((i.placeholder||'')+(i.name||'')+(i.id||'')).indexOf('验证码')>=0);});" +
+            "let input=inputs[0]||null,p=null;" +
+            "if(input){p=input;for(let k=0;k<6&&p;k++){if(p.querySelector&&(p.querySelector('button')||p.querySelector('.swal2-confirm')))break;p=p.parentElement;}}" +
+            "if(!p){p=Array.from(document.querySelectorAll('.swal2-popup')).find(function(e){return vis(e)&&e.innerText.indexOf('验证码')>=0;})||null;if(p)input=p.querySelector('input');}" +
+            "if(!p) return 'no-dialog';" +
+            "if(!input) return 'no-input';" +
+            "const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;" +
+            "setter.call(input," + answerJson + ");" +
+            "input.dispatchEvent(new Event('input',{bubbles:true}));" +
+            "input.dispatchEvent(new Event('change',{bubbles:true}));" +
+            "const button=Array.from(p.querySelectorAll('button')).find(function(b){return vis(b)&&(b.classList.contains('swal2-confirm')||/提交|确认/.test(b.textContent.trim()));});" +
+            "if(!button) return 'no-button';" +
+            "if(button.disabled) return 'disabled';" +
+            "button.click();return 'clicked';" +
+            "})()",
+            function(result) {
+                const kind = String(root.decodedResult(result))
+                root.captchaVerifyTicks = 0
+                if (kind !== "clicked") {
+                    root.captchaVerifying = false
+                    root.autoPhase = "CaptchaReady"
+                    root.autoMessage = "验证码回填失败，请刷新验证码后重试。"
+                    root.captchaVerifyFailed("未能安全回填验证码，请刷新后重试。")
+                    return
+                }
+                root.captchaVerifyTimer.start()
+            })
+    }
+
+    function refreshCaptcha() {
+        if (!captchaActive || captchaVerifying)
+            return
+        captchaActive = false
+        captchaProbeAttempts = 0
+        autoPhase = "CaptchaLoading"
+        autoMessage = "正在刷新官方验证码…"
+        web.runJavaScript(
+            "(function(){" +
+            "const vis=function(e){const r=e.getBoundingClientRect();return r.width>1&&r.height>1;};" +
+            "const inputs=Array.from(document.querySelectorAll('input')).filter(function(i){return vis(i)&&(((i.placeholder||'')+(i.name||'')+(i.id||'')).indexOf('验证码')>=0);});" +
+            "let p=null;if(inputs[0]){p=inputs[0];for(let k=0;k<6&&p;k++){if(p.querySelector&&p.querySelector('a,button,span'))break;p=p.parentElement;}}" +
+            "if(!p)p=Array.from(document.querySelectorAll('.swal2-popup')).find(function(e){return vis(e)&&e.innerText.indexOf('验证码')>=0;})||null;" +
+            "if(!p) return 'no-dialog';" +
+            "const e=Array.from(p.querySelectorAll('a,button,span,div')).find(function(n){return /\u770b\u4e0d\u6e05|\u6362\u4e00\u5f20|\u5237\u65b0/.test(n.textContent||'');});" +
+            "if(!e) return 'no-refresh';e.click();return 'clicked';" +
+            "})()",
+            function() {
+                captchaRefreshTimer.start()
+            })
+    }
+
+    function cancelCaptcha() {
+        if (!captchaActive)
+            return
+        captchaActive = false
+        captchaVerifying = false
+        captchaProbeTimer.stop()
+        captchaVerifyTimer.stop()
+        captchaRefreshTimer.stop()
+        autoHidden = true
+        opacity = 0
+        modal = false
+        x = -10000
+        y = -10000
+        if (autoSubmitTriggered) {
+            autoPhase = "SubmissionUnconfirmed"
+            autoMessage = "验证码已取消；验证码弹窗关闭，提交状态未确认。不会自动重复提交。"
+        } else {
+            autoPhase = "Cancelled"
+            autoMessage = "已取消验证码交互。"
+        }
+    }
+
+    function finishCaptchaSuccess() {
+        if (!captchaActive)
+            return
+        captchaActive = false
+        captchaVerifying = false
+        captchaProbeTimer.stop()
+        captchaVerifyTimer.stop()
+        captchaRefreshTimer.stop()
+        autoPhase = "WaitingForJudge"
+        autoMessage = "验证码已通过，正在读取本次提交记录…"
+        captchaVerified()
+    }
+
+    function jsString(value) {
+        return JSON.stringify(value)
+    }
+
+    function decodedResult(value) {
+        try {
+            return JSON.parse(value)
+        } catch (e) {
+            return value
+        }
+    }
+
+    function checkLogin() {
+        if (root.probing)
+            return
+        root.probing = true
+        statusText = "正在检查官方页面登录状态…"
+        web.runJavaScript(
+            "(function(){" +
+            "try{" +
+            " const visible = function(e){const r=e.getBoundingClientRect();return r.width>1&&r.height>1;};" +
+            " const login = document.querySelector('a[href*=\"/auth/login\"]');" +
+            " if (login && visible(login)) return '';" +
+            // Luogu's logged-in header has several /user/ links.  The first is
+            // /user/notification and has no text, so iterate all profile links
+            // and require the numeric /user/<uid> target plus visible text.
+            " const links = Array.from(document.querySelectorAll('a[href]'));" +
+            " const menuLabels = /^(个人中心|用户设置|练习情况|我的题库|收藏夹|通知|主页|个人主页|退出登录|登录|注册)$/;" +
+            " const candidates = [];" +
+            " for (const e of links) {" +
+            "  const href = e.getAttribute('href') || '';" +
+            "  if (!/^\\/user\\/[0-9]+$/.test(href) || !visible(e)) continue;" +
+            "  const t = (e.getAttribute('data-user-name') || e.textContent || '').trim();" +
+            "  if (t && !menuLabels.test(t)) candidates.push({e:e, t:t});" +
+            " }" +
+            // Prefer Luogu's colored username link over generic profile-menu
+            // anchors such as the "个人中心" dropdown entry.
+            " const colored = candidates.find(function(c){ return /(^|\\s)lg-fg-/.test(c.e.className || '') || c.e.target === '_blank'; });" +
+            " if (colored) return colored.t;" +
+            " if (candidates.length > 0) return candidates[0].t;" +
+            " const named = document.querySelector('.user-name, [data-user-name]');" +
+            " if (named) { const t = (named.getAttribute('data-user-name') || named.textContent || '').trim();" +
+            "  if (t && !menuLabels.test(t)) return t; }" +
+            " return '';" +
+            "}catch(e){return '';}})()",
+            function(result) {
+                root.probing = false
+                const user = String(root.decodedResult(result)).trim()
+                if (user.length > 0) {
+                    OJ.confirmLogin(user)
+                    root.statusText = "已确认登录：" + user
+                    if (root.autoPendingLogin) {
+                        root.autoPendingLogin = false
+                        root.beginHiddenAuto()
+                    } else {
+                        root.close()
+                    }
+                } else {
+                    root.statusText = "登录状态未确认：请完成官方页面登录/验证码后重试。"
+                    if (root.autoPendingLogin)
+                        root.autoMessage = "登录状态未确认，自动提交已暂停。"
+                }
+            })
+    }
+
+    function meaningfulCode(text) {
+        return String(text || "").replace(/\r/g, "").split("\n")
+            .map(function(line) { return line.trim() })
+            .filter(function(line) { return line.length > 0 })
+            .join("\n")
+    }
+
+    function autoFillCode() {
+        if (mode !== "submit" || sourceCode.length === 0)
+            return
+        if (root.autoActive && root.autoFillStarted)
+            return
+        if (root.autoActive)
+            root.autoFillStarted = true
+        if (root.autoActive) {
+            root.autoPhase = "WaitingForEditor"
+            root.autoMessage = "正在等待洛谷提交编辑器…"
+        }
+        fillTimer.stop()
+        languageTimer.stop()
+        statusText = "正在官方页面打开提交编辑器…"
+        // Luogu's submit editor is a CodeMirror 6 contenteditable that only
+        // exists after clicking the "提交答案" tab.  Click that tab first,
+        // never the final submit button.
+        web.runJavaScript(
+            "(function(){" +
+            "const visible=function(e){const r=e.getBoundingClientRect();return r.width>1&&r.height>1;};" +
+            "const editors=Array.from(document.querySelectorAll('.cm-content')).filter(visible);" +
+            "if (editors.length > 0) return 'editor';" +
+            "const tab=Array.from(document.querySelectorAll('span.entry')).find(function(e){" +
+            " return e.textContent.trim()==='提交答案' && visible(e);" +
+            "});" +
+            "if (tab) { tab.click(); return 'opened'; }" +
+            "return 'none';" +
+            "})()",
+            function(result) {
+                const kind = String(root.decodedResult(result))
+                if (kind === "editor") {
+                    root.selectLanguage()
+                } else if (kind === "opened") {
+                    root.statusText = "已打开官方提交编辑器，等待加载…"
+                    if (root.autoActive)
+                        root.autoMessage = "已打开提交编辑器，等待 CodeMirror 初始化…"
+                    fillTimer.start()
+                } else {
+                    fillTimeoutTimer.stop()
+                    OJ.copyToClipboard(root.sourceCode)
+                    root.statusText = "未找到官方提交编辑器，代码已复制；请手动粘贴并提交。"
+                    if (root.autoActive) {
+                        root.autoPhase = "ManualRequired"
+                        root.autoMessage = "未找到洛谷提交编辑器，代码已复制；自动提交已停止。"
+                    }
+                }
+            })
+    }
+
+    function selectLanguage() {
+        if (root.autoActive)
+            root.autoMessage = "正在选择 C++17 语言…"
+        web.runJavaScript(
+            "(function(){" +
+            "const visible=function(e){const r=e.getBoundingClientRect();return r.width>1&&r.height>1;};" +
+            "const editors=Array.from(document.querySelectorAll('.cm-content')).filter(visible);" +
+            "if (editors.length === 0) return 'no-editor';" +
+            "const combo=document.querySelector('.combo-wrapper.lang-select .text');" +
+            "const current=combo ? combo.textContent.trim() : '';" +
+            "if (combo && !/C\\+\\+17/.test(current)) { combo.click(); return 'opened:' + current; }" +
+            "return 'already:' + current;" +
+            "})()",
+            function(result) {
+                const kind = String(root.decodedResult(result))
+                if (kind.indexOf("no-editor") === 0) {
+                    fillTimeoutTimer.stop()
+                    OJ.copyToClipboard(root.sourceCode)
+                    root.statusText = "提交编辑器尚未出现，代码已复制；请重试或手动粘贴。"
+                    if (root.autoActive) {
+                        root.autoPhase = "ManualRequired"
+                        root.autoMessage = "提交编辑器尚未出现，代码已复制；自动提交已停止。"
+                    }
+                    return
+                }
+                if (kind.indexOf("opened:") === 0)
+                    root.statusText = "正在选择 C++17…"
+                languageTimer.start()
+            })
+    }
+
+    function finishFillSuccess() {
+        fillTimeoutTimer.stop()
+        statusText = "代码已填入官方编辑器（C++17）；请核对后由你点击“提交评测”。"
+        if (root.autoActive && !root.autoSubmitTriggered) {
+            if (root.autoPreview) {
+                root.autoPhase = "PreviewReady"
+                root.autoMessage = "后台页面已填入代码并选择 C++17；预览模式未提交。"
+                return
+            }
+            root.autoPhase = "VerifyingSubmission"
+            root.autoMessage = "代码与语言校验通过，准备提交…"
+            autoTriggerTimer.start()
+        }
+    }
+
+    function verifyFilledCode() {
+        if (!root.opened || root.mode !== "submit" || !root.autoActive)
+            return
+        const requestId = root.fillRequestId
+        web.runJavaScript(
+            "(function(){" +
+            "const vis=function(e){const r=e.getBoundingClientRect();return r.width>1&&r.height>1;};" +
+            "const editor=Array.from(document.querySelectorAll('.cm-content')).find(vis);" +
+            "if(!editor) return JSON.stringify({kind:'no-editor'});" +
+            "const lang=document.querySelector('.combo-wrapper.lang-select .text');" +
+            "return JSON.stringify({kind:'ok',language:lang?lang.textContent.trim():'',code:editor.innerText});" +
+            "})()",
+            function(result) {
+                if (requestId !== root.fillRequestId)
+                    return
+                let info = root.decodedResult(result)
+                if (typeof info === "string") {
+                    try { info = JSON.parse(info) } catch (e) { info = {} }
+                }
+                if (!info || info.kind === "no-editor") {
+                    if (root.autoFillRetries++ < 2) {
+                        root.autoMessage = "编辑器状态同步超时，正在重试…"
+                        root.fillEditor()
+                    } else {
+                        OJ.copyToClipboard(root.sourceCode)
+                        root.autoPhase = "ManualRequired"
+                        root.autoMessage = "提交编辑器未就绪，代码已复制；自动提交已停止。"
+                    }
+                    return
+                }
+                if (info.language !== "C++17") {
+                    if (root.languageRetries++ < 3) {
+                        root.autoMessage = "C++17 选择尚未生效，正在重试…"
+                        root.fillEditor()
+                    } else {
+                        OJ.copyToClipboard(root.sourceCode)
+                        root.autoPhase = "ManualRequired"
+                        root.autoMessage = "C++17 语言选择失败，代码已复制；自动提交已停止。"
+                    }
+                    return
+                }
+                if (root.meaningfulCode(info.code) !== root.meaningfulCode(root.sourceCode)) {
+                    if (root.fillVerifyRetries++ < 2) {
+                        root.autoMessage = "编辑器内容尚未同步，正在重新填入…"
+                        root.fillEditor()
+                    } else {
+                        OJ.copyToClipboard(root.sourceCode)
+                        root.autoPhase = "ManualRequired"
+                        root.autoMessage = "代码与编辑器内容不一致，代码已复制；自动提交已停止。"
+                    }
+                    return
+                }
+                root.finishFillSuccess()
+            })
+    }
+
+    function fillEditor() {
+        if (root.autoActive)
+            root.autoMessage = "正在填入代码并校验页面内容…"
+        fillTimeoutTimer.stop()
+        fillTimeoutTimer.start()
+        const requestId = ++root.fillRequestId
+        const code = jsString(sourceCode)
+        const script = "(function(){" +
+            "const code=" + code + ";" +
+            "const visible=function(e){const r=e.getBoundingClientRect();return r.width>1&&r.height>1;};" +
+            "const option=Array.from(document.querySelectorAll('li')).find(function(e){" +
+            " return e.textContent.trim()==='C++17' && visible(e);" +
+            "});" +
+            "if (option) option.click();" +
+            "const editor=Array.from(document.querySelectorAll('.cm-content')).find(visible);" +
+            "if (!editor) return 'no-editor';" +
+            "editor.focus();" +
+            "document.execCommand('selectAll');" +
+            "document.execCommand('delete');" +
+            "document.execCommand('insertText', false, code);" +
+            "const normalize=function(s){return String(s||'').replace(/\\r/g,'').split('\\n').map(function(x){return x.trim();}).filter(function(x){return x.length>0;}).join('\\n');};" +
+            "return 'inserted';" +
+            "})()"
+        web.runJavaScript(script, function(result) {
+            if (requestId !== root.fillRequestId)
+                return
+            const kind = String(root.decodedResult(result))
+            if (kind === "inserted") {
+                root.autoMessage = "代码已写入，等待 CodeMirror 状态同步…"
+                fillVerifyTimer.start()
+                return
+            }
+            fillTimeoutTimer.stop()
+            fillTimeoutTimer.stop()
+            OJ.copyToClipboard(root.sourceCode)
+            if (kind.indexOf("bad-language:") === 0)
+                root.statusText = "语言校验未通过（" + kind.substring(13)
+                    + "），代码已复制；请手动选择 C++17 并粘贴。"
+            else if (kind === "mismatch")
+                root.statusText = "代码已填入，但页面内容与快照不一致；代码已复制，请人工核对。"
+            else
+                root.statusText = "自动填写失败，代码已复制；请在官方提交编辑器手动粘贴。"
+            if (root.autoActive) {
+                root.autoPhase = "ManualRequired"
+                root.autoMessage = root.autoProblemId + " 提交编辑器校验失败，代码已复制；自动提交已停止，请手动处理。"
+            }
+        })
+    }
+
+    function updateRecordFromUrl() {
+        const match = String(web.currentUrl).match(/\/record\/([0-9]+)/)
+        recordId = match ? match[1] : ""
+        if (recordId.length > 0) {
+            statusText = "已进入官方评测记录页，正在读取真实字段…"
+            autoConfirmTimer.stop()
+            if (root.autoActive) {
+                if (root.captchaActive)
+                    root.finishCaptchaSuccess()
+                // The normal flow never needs to show the record page.  After
+                // verification the page may have been visible; return to the
+                // native result card as soon as the real record is known.
+                if (!root.manualRecordView) {
+                    root.autoHidden = true
+                    root.pageVisible = false
+                    root.captchaOnly = false
+                    root.opacity = 0
+                    root.modal = false
+                    root.x = -10000
+                    root.y = -10000
+                }
+                root.autoPhase = "WaitingForJudge"
+                root.autoMessage = "洛谷已接收代码，正在读取评测记录 R" + root.recordId + "…"
+            }
+            extractAttempts = 0
+            extractTimer.restart()
+        }
+    }
+
+    function extractRecord() {
+        if (root.recordId.length === 0)
+            return
+        if (root.extractAttempts++ > 6) {
+            if (root.autoActive) {
+                root.judgeStatus = root.judgeStatus || "Unknown"
+                root.autoPhase = "Finished"
+                root.autoMessage = "官方记录已读取，但评测状态无法识别；请查看官方记录。"
+                judgePollTimer.stop()
+            }
+            return
+        }
+        web.runJavaScript(
+            "(function(){" +
+            "const text = document.body ? document.body.innerText : '';" +
+            "const id = (location.pathname.match(/\\/record\\/([0-9]+)/) || [])[1] || '';" +
+            "const pick = function(re){ const m = text.match(re); return m ? m[1] : ''; };" +
+            "const knownStatus = pick(/\\b(Accepted|Unaccepted|Partially Accepted|Wrong Answer|Time Limit Exceeded|Memory Limit Exceeded|Runtime Error|Compile Error|Output Limit Exceeded|System Error|Judging|Waiting|Skipped|Unknown)\\b/i);" +
+            "let status = knownStatus;" +
+            "if (!status) {" +
+            " const label = text.match(/(?:评测状态|状态)\\s*\\n?\\s*([^\\n]{2,40})/);" +
+            " if (label) {" +
+            "  const raw = label[1].trim();" +
+            "  const mapped = {'通过':'Accepted','未通过':'Unaccepted','答案错误':'Wrong Answer','编译错误':'Compile Error','运行错误':'Runtime Error','超时':'Time Limit Exceeded','内存超限':'Memory Limit Exceeded','输出超限':'Output Limit Exceeded','系统错误':'System Error','评测中':'Judging','正在评测':'Judging','等待评测':'Waiting'};" +
+            "  status = mapped[raw] || raw;" +
+            " }" +
+            "}" +
+            "status = String(status || '').trim();" +
+            "const score = pick(/(?:评测分数|得分)\\s*\\n?\\s*([0-9]{1,3})/i) || pick(/([0-9]{1,3})\\s*(?:分|pts?)/i);" +
+            "const time = pick(/([0-9]+)\\s*ms/i);" +
+            "const memory = pick(/([0-9.]+)\\s*(KB|MB|GB)/i);" +
+            "const memoryUnit = pick(/[0-9.]+\\s*(KB|MB|GB)/i);" +
+            "const lang = pick(/(?:编程语言|语言)\\s*\\n?\\s*(C\\+\\+[0-9]+(?:\\s*O2)?)/i);" +
+            "const codeLen = pick(/(?:代码长度)\\s*\\n?\\s*([0-9.]+\\s*[KMG]?B)/i);" +
+            "const ids = Array.from(new Set(Array.from(text.matchAll(/#([0-9]+)/g)).map(function(m){return m[1];})));" +
+            "const acCount = (text.match(/\\bAC\\b/g) || []).length;" +
+            "const points = ids.length > 0 ? (ids.length + ' 个' + (acCount >= ids.length ? ' · AC' : '')) : '';" +
+            "return JSON.stringify({id:id,status:status,score:score,time:time,memory:memory,memoryUnit:memoryUnit,language:lang,codeLength:codeLen,points:points});" +
+            "})()",
+            function(result) {
+                const raw = root.decodedResult(result)
+                let data = raw
+                if (typeof data === "string") {
+                    try { data = JSON.parse(data) } catch (e) { data = {} }
+                }
+                if (!data || typeof data !== "object")
+                    data = {}
+                root.recordId = data.id || root.recordId
+                root.judgeStatus = data.status || root.judgeStatus || ""
+                root.scoreText = data.score !== undefined && data.score !== ""
+                    ? String(data.score) : (root.scoreText || "")
+                root.timeText = data.time || root.timeText || ""
+                root.memoryText = data.memory
+                    ? data.memory + (data.memoryUnit || "")
+                    : (root.memoryText || "")
+                root.languageText = data.language || root.languageText || ""
+                root.codeLengthText = data.codeLength || root.codeLengthText || ""
+                root.pointsText = data.points || root.pointsText || ""
+                if (root.judgeStatus.length > 0) {
+                    root.statusText = "已读取官方评测结果：" + root.judgeStatus
+                    extractTimer.stop()
+                    if (root.autoActive) {
+                        const finalStatus = !/^(Waiting|Judging)$/i.test(root.judgeStatus)
+                        root.autoPhase = finalStatus ? "Finished" : "Judging"
+                        root.autoMessage = finalStatus
+                            ? "洛谷评测完成：" + root.judgeStatus
+                            : "洛谷正在评测，记录 R" + root.recordId + "…"
+                        if (finalStatus)
+                            judgePollTimer.stop()
+                        else
+                            judgePollTimer.restart()
+                    }
+                } else if (root.autoActive && root.recordId.length > 0) {
+                    // The record page can be fully loaded while Luogu's status
+                    // element is still rendering asynchronously.  Do not turn
+                    // this into "Unknown" immediately; reload the record page
+                    // and keep a bounded polling window.
+                    if (root.judgePolls < 80) {
+                        root.autoPhase = "WaitingForJudge"
+                        root.autoMessage = "官方记录已打开，等待洛谷状态更新…"
+                        judgePollTimer.start()
+                    } else {
+                        root.judgeStatus = "Unknown"
+                        root.autoPhase = "Finished"
+                        root.autoMessage = "官方记录已读取，但评测状态长时间未出现；请查看官方记录。"
+                        judgePollTimer.stop()
+                    }
+                } else if (root.extractAttempts < 6) {
+                    extractTimer.restart()
+                } else {
+                    root.statusText = "官方记录已打开，但评测状态未识别；请直接查看官方记录。"
+                }
+            })
+    }
+
+    modal: true
+    focus: true
+    closePolicy: Popup.CloseOnEscape
+    width: captchaOnly
+           ? Math.min(620, parent ? parent.width - 20 : 600)
+           : Math.min(1160, parent ? parent.width - 60 : 1100)
+    height: captchaOnly
+            ? Math.min(500, parent ? parent.height - 20 : 480)
+            : Math.min(820, parent ? parent.height - 50 : 760)
+    padding: 0
+    parent: Overlay.overlay
+    x: parent ? Math.round((parent.width - width) / 2) : 0
+    y: parent ? Math.round((parent.height - height) / 2) : 0
+
+    Overlay.modal: Rectangle {
+        color: root.autoHidden ? "transparent" : Qt.rgba(0, 0, 0, 0.55)
+    }
+
+    background: Rectangle {
+        color: Theme.surface
+        radius: Theme.radiusLarge
+        border.width: 1
+        border.color: Theme.borderStrong
+    }
+
+    contentItem: ColumnLayout {
+        spacing: 0
+
+        Rectangle {
+            id: dialogHeader
+            Layout.fillWidth: true
+            Layout.preferredHeight: 52
+            visible: !root.captchaOnly
+            color: Theme.chrome
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 16
+                anchors.rightMargin: 12
+                spacing: 8
+
+                Rectangle {
+                    width: 7
+                    height: 7
+                    radius: 3.5
+                    color: OJ.loggedIn ? Theme.success : Theme.warning
+                }
+                Text {
+                    text: root.mode === "login" ? "洛谷官方登录"
+                                               : "洛谷提交 · " + root.problemId
+                    color: Theme.textPrimary
+                    font.pixelSize: 13
+                    font.weight: Font.DemiBold
+                }
+                Text {
+                    Layout.fillWidth: true
+                    text: root.statusText
+                    color: Theme.textMuted
+                    font.pixelSize: 10
+                    elide: Text.ElideRight
+                }
+                ActionButton {
+                    text: root.probing ? "检查中…" : "检查登录"
+                    compact: true
+                    enabled: !root.probing
+                    onClicked: root.checkLogin()
+                }
+                ActionButton {
+                    visible: root.mode === "submit"
+                    text: "填入代码"
+                    compact: true
+                    onClicked: root.autoFillCode()
+                }
+                ActionButton {
+                    visible: root.mode === "submit"
+                    text: "复制代码"
+                    compact: true
+                    onClicked: OJ.copyToClipboard(root.sourceCode)
+                }
+                ActionButton {
+                    visible: OJ.loggedIn
+                    text: "退出登录"
+                    compact: true
+                    onClicked: {
+                        web.clearCookies()
+                        OJ.logout()
+                        root.close()
+                    }
+                }
+                ActionButton {
+                    text: "关闭"
+                    compact: true
+                    onClicked: root.close()
+                }
+            }
+        }
+
+        WebView2Item {
+            id: web
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            profileName: "luogu"
+            restrictToLuogu: true
+            assetsDirectory: OJ.webAssetsDirectory
+            visible: root.opened && !root.autoHidden
+
+            onLoadFinished: function(success, error) {
+                openPageTimer.stop()
+                if (!success) {
+                    root.statusText = "官方页面加载失败：" + error
+                    if (root.autoActive) {
+                        root.autoPhase = "Failed"
+                        root.autoMessage = "后台官方页面加载失败：" + error
+                        root.autoConfirmTimer.stop()
+                    }
+                    return
+                }
+                root.updateRecordFromUrl()
+                if (root.autoActive) {
+                    if (root.recordId.length > 0) {
+                        root.autoPhase = "WaitingForJudge"
+                        root.autoMessage = "已获取官方记录 R" + root.recordId + "，正在读取评测…"
+                    } else if (String(web.currentUrl).indexOf("/auth/login") >= 0) {
+                        root.autoPhase = "NeedLogin"
+                        root.autoMessage = "登录会话已失效；不会提交，也不会自动显示官方网页。请通过顶部登录入口重新登录。"
+                    } else if (root.mode === "submit") {
+                        root.autoPhase = "WaitingForEditor"
+                        root.autoMessage = "官方提交页已加载，正在准备编辑器…"
+                        root.autoFillCode()
+                    }
+                    return
+                }
+                if (root.mode === "login") {
+                    root.statusText = OJ.loggedIn ? "已登录：" + OJ.loggedInUser
+                                                  : "正在检查官方页面登录状态…"
+                    if (!OJ.loggedIn)
+                        loginProbeTimer.restart()
+                } else if (root.mode === "submit") {
+                    if (String(web.currentUrl).indexOf("/record/") >= 0) {
+                        root.updateRecordFromUrl()
+                        root.statusText = "已进入官方评测记录页；仅显示能从页面确认的字段。"
+                    } else {
+                        root.autoFillCode()
+                    }
+                }
+            }
+            onCurrentUrlChanged: root.updateRecordFromUrl()
+            onNewWindowRequested: function(url) {
+                // WebView2 suppresses window.open by default.  Luogu can open
+                // its verification UI in a popup window; keep the same session
+                // and load that URL in our single hidden browser instead of
+                // silently dropping the CAPTCHA.
+                if (url && url.length > 0 && url.indexOf("luogu.com.cn") >= 0) {
+                    root.autoMessage = "官方弹出验证页面，正在切换…"
+                    web.navigateTo(url)
+                }
+            }
+            onLastErrorChanged: {
+                if (lastError.length > 0)
+                    root.statusText = "WebView2：" + lastError
+            }
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 42
+            visible: root.mode === "submit" && !root.captchaOnly
+            color: Theme.background
+            border.width: 1
+            border.color: Theme.border
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 14
+                anchors.rightMargin: 12
+                spacing: 12
+
+                Text {
+                    text: root.recordId.length > 0 ? "记录：R" + root.recordId : "记录：—"
+                    color: root.recordId.length > 0 ? Theme.accent : Theme.textMuted
+                    font.pixelSize: 11
+                }
+                Text {
+                    text: "状态：" + (root.judgeStatus || "—")
+                          + "   得分：" + (root.scoreText || "—")
+                          + "   时间：" + (root.timeText ? root.timeText + " ms" : "—")
+                          + "   内存：" + (root.memoryText || "—")
+                          + "   语言：" + (root.languageText || "—")
+                          + "   测试点：" + (root.pointsText || "—")
+                    color: root.judgeStatus.length > 0 ? Theme.textSecondary : Theme.textMuted
+                    font.pixelSize: 10
+                    elide: Text.ElideRight
+                }
+                Text {
+                    Layout.fillWidth: true
+                    text: root.codeLengthText.length > 0
+                          ? "代码 " + root.codeLengthText
+                          : "原生字段仅在能从官方页面可靠解析时显示；否则请直接查看官方记录页。"
+                    color: Theme.textMuted
+                    font.pixelSize: 9
+                    elide: Text.ElideRight
+                }
+            }
+        }
+    }
+
+    Timer {
+        id: loginProbeTimer
+        interval: 900
+        repeat: false
+        onTriggered: {
+            if (!OJ.loggedIn && root.opened)
+                root.checkLogin()
+        }
+    }
+
+    Timer {
+        id: fillTimer
+        interval: 800
+        repeat: false
+        onTriggered: {
+            if (root.opened && root.mode === "submit")
+                root.selectLanguage()
+        }
+    }
+
+    Timer {
+        id: languageTimer
+        interval: 450
+        repeat: false
+        onTriggered: {
+            if (root.opened && root.mode === "submit")
+                root.fillEditor()
+        }
+    }
+
+    Timer {
+        id: fillVerifyTimer
+        interval: 600
+        repeat: false
+        onTriggered: root.verifyFilledCode()
+    }
+
+    Timer {
+        id: fillTimeoutTimer
+        interval: 5000
+        repeat: false
+        onTriggered: {
+            if (!root.autoActive || root.autoSubmitTriggered)
+                return
+            if (root.autoPhase !== "WaitingForEditor"
+                    && root.autoPhase !== "FillingCode"
+                    && root.autoPhase !== "VerifyingSubmission")
+                return
+            if (root.autoFillRetries < 2) {
+                root.autoFillRetries++
+                root.fillRequestId++
+                root.autoFillStarted = false
+                fillTimer.stop()
+                languageTimer.stop()
+                root.autoPhase = "WaitingForEditor"
+                root.autoMessage = "提交编辑器响应超时，正在重试填入…"
+                root.autoFillCode()
+            } else {
+                OJ.copyToClipboard(root.sourceCode)
+                root.autoPhase = "ManualRequired"
+                root.autoMessage = "代码填入 " + root.autoProblemId + " 超时，已停止自动提交；代码已复制，可手动处理。"
+            }
+        }
+    }
+
+    Timer {
+        id: extractTimer
+        interval: 900
+        repeat: false
+        onTriggered: {
+            if (root.opened && root.recordId.length > 0)
+                root.extractRecord()
+        }
+    }
+
+    Timer {
+        id: captchaCssTimer
+        interval: 200
+        repeat: true
+        onTriggered: {
+            if (!root.captchaOnly) {
+                captchaCssTimer.stop()
+                return
+            }
+            root.applyCaptchaOnlyCss()
+            root.captchaCssTicks++
+            if (root.captchaCssTicks >= 8)
+                captchaCssTimer.stop()
+        }
+    }
+
+    Timer {
+        id: showPageTimer
+        interval: 60
+        repeat: true
+        onTriggered: {
+            if (!root.pageVisible || root.autoHidden) {
+                showPageTimer.stop()
+                return
+            }
+            web.ensureVisible()
+            web.refreshGeometry()
+            web.raiseToTop()
+            root.showPageTicks++
+            if (root.showPageTicks >= 5)
+                showPageTimer.stop()
+        }
+    }
+
+    Timer {
+        id: openPageTimer
+        interval: 20000
+        repeat: false
+        onTriggered: {
+            if (!root.autoActive || root.autoSubmitTriggered)
+                return
+            if (root.autoPhase === "OpeningOfficialPage"
+                    || root.autoPhase === "WaitingForEditor") {
+                root.autoPhase = "Failed"
+                root.autoMessage = "洛谷官方提交页加载超时。请检查网络后再次点击提交；不会自动重复提交。"
+                root.captchaProbeTimer.stop()
+                root.autoConfirmTimer.stop()
+            }
+        }
+    }
+
+    Timer {
+        id: raiseTimer
+        interval: 80
+        repeat: false
+        onTriggered: {
+            if (!root.autoHidden && root.opened)
+                web.raiseToTop()
+        }
+    }
+
+    Timer {
+        id: autoTriggerTimer
+        interval: 800
+        repeat: false
+        onTriggered: {
+            if (root.autoActive && root.mode === "submit")
+                root.autoTriggerSubmit()
+        }
+    }
+
+    Timer {
+        id: captchaProbeTimer
+        interval: 700
+        repeat: true
+        onTriggered: {
+            if (root.autoActive && String(web.currentUrl).indexOf("/record/") < 0)
+                root.probeCaptcha()
+        }
+    }
+
+    Timer {
+        id: captchaRefreshTimer
+        interval: 700
+        repeat: false
+        onTriggered: root.captchaProbeTimer.start()
+    }
+
+    Timer {
+        id: captchaVerifyTimer
+        interval: 900
+        repeat: true
+        onTriggered: {
+            if (!root.captchaActive)
+                return
+            if (String(web.currentUrl).indexOf("/record/") >= 0) {
+                root.finishCaptchaSuccess()
+                return
+            }
+            root.captchaVerifyTicks++
+            web.runJavaScript(
+                "(function(){" +
+                "const vis=function(e){const r=e.getBoundingClientRect();return r.width>1&&r.height>1;};" +
+                "const p=Array.from(document.querySelectorAll('.swal2-popup')).find(function(e){return vis(e)&&e.innerText.indexOf('验证码')>=0;});" +
+                "return JSON.stringify({present:!!p,error:p?/验证码错误|验证码不正确|请重试|已过期|已失效/.test(p.innerText):false,url:location.href});" +
+                "})()",
+                function(result) {
+                    let info = root.decodedResult(result)
+                    if (typeof info === "string") {
+                        try { info = JSON.parse(info) } catch (e) { info = {} }
+                    }
+                    if (!info || root.captchaVerifying === false)
+                        return
+                    if (info.present && info.error) {
+                        root.captchaVerifying = false
+                        root.autoPhase = "CaptchaRejected"
+                        root.autoMessage = "验证码错误，请重新输入或刷新验证码。"
+                        root.captchaVerifyFailed("验证码错误，请重新输入或刷新验证码。")
+                    } else if (!info.present && root.captchaVerifyTicks > 8) {
+                        root.captchaVerifying = false
+                        root.captchaActive = false
+                        root.autoPhase = "SubmissionUnconfirmed"
+                        root.autoMessage = "已提交验证码但尚未确认记录，不会自动重复提交。"
+                        root.captchaVerifyFailed("验证结果尚未确认，请查看官方记录；不会自动重复提交。")
+                    } else if (root.captchaVerifyTicks > 12) {
+                        root.captchaVerifying = false
+                        root.autoPhase = "SubmissionUnconfirmed"
+                        root.autoMessage = "验证码结果超时，不会自动重复提交。"
+                        root.captchaVerifyFailed("验证码结果超时，请查看官方记录。")
+                    }
+                })
+        }
+    }
+
+    Timer {
+        id: autoConfirmTimer
+        interval: 1000
+        repeat: true
+        onTriggered: {
+            if (!root.autoActive)
+                return
+            if (root.recordId.length > 0 || String(web.currentUrl).indexOf("/record/") >= 0) {
+                autoConfirmTimer.stop()
+                return
+            }
+            root.autoConfirmTicks++
+            if (root.autoConfirmTicks < 15)
+                return
+            autoConfirmTimer.stop()
+            web.runJavaScript(
+                "(function(){" +
+                "const text=document.body?document.body.innerText:'';" +
+                "return JSON.stringify({url:location.href,verify:/验证码|安全验证|人机验证|请完成验证|Cloudflare|提交失败|提交过于频繁/i.test(text)});" +
+                "})()",
+                function(result) {
+                    let info = root.decodedResult(result)
+                    if (typeof info === "string") {
+                        try { info = JSON.parse(info) } catch (e) { info = {} }
+                    }
+                    if (root.autoPhase === "Finished" || root.recordId.length > 0)
+                        return
+                    if (info && info.verify) {
+                        OJ.copyToClipboard("CAPTCHA_FALLBACK " + JSON.stringify(info))
+                        // Do not show the full official page.  Show only the
+                        // central CAPTCHA form in a compact official-page view.
+                        root.showCaptchaOnly()
+                    } else {
+                        root.autoPhase = "SubmissionUnconfirmed"
+                        root.autoMessage = "未确认洛谷是否接收本次提交；请查看官方记录，不会自动重试。"
+                    }
+                })
+        }
+    }
+
+    Timer {
+        id: recordReloadTimer
+        interval: 1100
+        repeat: false
+        onTriggered: {
+            if (root.autoActive && root.recordId.length > 0
+                    && (root.autoPhase === "WaitingForJudge"
+                        || root.autoPhase === "Judging")) {
+                root.extractAttempts = 0
+                root.extractRecord()
+            }
+        }
+    }
+
+    Timer {
+        id: judgePollTimer
+        interval: 1800
+        repeat: false
+        onTriggered: {
+            if (!root.autoActive || root.recordId.length === 0)
+                return
+            if (root.judgePolls++ > 80) {
+                root.autoPhase = "Finished"
+                root.autoMessage = "评测查询超时，请打开官方记录查看最终结果。"
+                return
+            }
+            // The Luogu record page can be opened while the judge is still
+            // running and its DOM may not update by itself.  Reload it before
+            // reading again; otherwise the native card stays "Judging" even
+            // after the official page has the final status.
+            if (root.autoPhase === "WaitingForJudge" || root.autoPhase === "Judging")
+                web.reload()
+            recordReloadTimer.start()
+        }
+    }
+
+    onClosed: {
+        loginProbeTimer.stop()
+        fillTimer.stop()
+        languageTimer.stop()
+        fillTimeoutTimer.stop()
+        fillVerifyTimer.stop()
+        extractTimer.stop()
+        autoTriggerTimer.stop()
+        autoConfirmTimer.stop()
+        judgePollTimer.stop()
+        openPageTimer.stop()
+        raiseTimer.stop()
+        showPageTimer.stop()
+        captchaCssTimer.stop()
+        pageVisible = false
+        captchaOnly = false
+        if (autoActive && !autoSubmitTriggered && autoPhase !== "Finished") {
+            autoPhase = "Cancelled"
+            autoMessage = "自动提交已取消，未执行正式提交。"
+            autoActive = false
+        }
+        if (!OJ.loggedIn)
+            OJ.markLoginUnconfirmed("登录未完成")
+    }
+}

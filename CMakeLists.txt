@@ -1,0 +1,148 @@
+cmake_minimum_required(VERSION 3.21)
+
+project(ContestIDE
+    VERSION 0.1.0
+    DESCRIPTION "A minimal Qt Quick IDE for Chinese informatics contest learners"
+    LANGUAGES CXX
+)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Network Qml Quick QuickControls2 QuickDialogs2)
+
+qt_standard_project_setup()
+# Use the documented Qt 6 QML resource prefix and generate qmldir files for
+# QML files placed in module subdirectories.
+qt_policy(SET QTP0001 NEW)
+qt_policy(SET QTP0004 NEW)
+
+# ---------------------------------------------------------------------------
+# Core library: all application logic that is independent of the QML entry
+# point.  It is a separate target so that tests can link against the same
+# implementation that the IDE uses.
+# ---------------------------------------------------------------------------
+qt_add_library(contestide_core STATIC
+    src/app/AppController.h
+    src/app/AppController.cpp
+
+    src/compiler/CompileSettings.h
+    src/compiler/CompilerManager.h
+    src/compiler/CompilerManager.cpp
+
+    src/editor/CppHighlighter.h
+    src/editor/CppHighlighter.cpp
+    src/editor/DocumentManager.h
+    src/editor/DocumentManager.cpp
+    src/editor/LineNumberGutter.h
+    src/editor/LineNumberGutter.cpp
+    src/editor/SmartEditController.h
+    src/editor/SmartEditController.cpp
+
+    src/oj/ProblemData.h
+    src/oj/OJProvider.h
+    src/oj/OJManager.h
+    src/oj/OJManager.cpp
+    src/oj/ProblemRenderer.h
+    src/oj/ProblemRenderer.cpp
+    src/luogu/LuoguProvider.h
+    src/luogu/LuoguProvider.cpp
+    src/luogu/LuoguProblemProvider.h
+    src/luogu/LuoguProblemProvider.cpp
+    src/luogu/LuoguCaptchaController.h
+    src/luogu/LuoguCaptchaController.cpp
+    src/judge/SampleExtractor.h
+    src/judge/SampleExtractor.cpp
+    src/judge/SampleJudge.h
+    src/judge/SampleJudge.cpp
+
+    src/web/WebView2Item.h
+    src/web/WebView2Item.cpp
+
+    src/runner/ProcessRunner.h
+    src/runner/ProcessRunner.cpp
+
+    src/utility/Palette.h
+    src/utility/ProcessPlatform.h
+    src/utility/ProcessPlatform.cpp
+    src/utility/ToolchainLocator.h
+    src/utility/ToolchainLocator.cpp
+    src/utility/Utf8StreamDecoder.h
+    src/utility/Utf8StreamDecoder.cpp
+)
+
+target_include_directories(contestide_core
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src
+    PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/third_party/webview2/include
+)
+target_link_libraries(contestide_core
+    PUBLIC
+        Qt6::Core
+        Qt6::Gui
+        Qt6::Network
+        Qt6::Qml
+        Qt6::Quick
+)
+
+if (MSVC)
+    target_compile_options(contestide_core PRIVATE /W4 /permissive-)
+else()
+    target_compile_options(contestide_core PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+# ---------------------------------------------------------------------------
+# Application
+# ---------------------------------------------------------------------------
+qt_add_executable(ContestIDE WIN32 src/main.cpp)
+
+set_source_files_properties(qml/theme/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+
+qt_add_qml_module(ContestIDE
+    URI ContestIDE
+    VERSION 1.0
+    QML_FILES
+        qml/Main.qml
+        qml/WebView2Probe.qml
+        qml/components/ActionButton.qml
+        qml/components/CodeEditor.qml
+        qml/components/ConfirmDialog.qml
+        qml/components/ConsolePanel.qml
+        qml/components/EditorPane.qml
+        qml/components/LocalJudgePanel.qml
+        qml/components/LuoguBrowserDialog.qml
+        qml/components/LuoguCaptchaDialog.qml
+        qml/components/OJAccessDialog.qml
+        qml/components/OJSelector.qml
+        qml/components/ProblemSheet.qml
+        qml/components/RemoteJudgePanel.qml
+        qml/components/StatusBar.qml
+        qml/components/ThinScrollBar.qml
+        qml/components/Toast.qml
+        qml/components/TopBar.qml
+        qml/theme/Theme.qml
+)
+
+target_link_libraries(ContestIDE
+    PRIVATE
+        contestide_core
+        Qt6::QuickControls2
+        Qt6::QuickDialogs2
+)
+
+if(WIN32)
+    add_custom_command(TARGET ContestIDE POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${CMAKE_CURRENT_SOURCE_DIR}/third_party/webview2/x64/WebView2Loader.dll"
+            "$<TARGET_FILE_DIR:ContestIDE>/WebView2Loader.dll"
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets/web"
+            "$<TARGET_FILE_DIR:ContestIDE>/assets/web"
+        COMMENT "Copying WebView2 runtime and problem renderer assets"
+    )
+endif()
+
+include(CTest)
+if (BUILD_TESTING)
+    add_subdirectory(tests)
+endif()

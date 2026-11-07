@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Resolve relative statement images/links against the verified Luogu page,
+     never against the local assets directory or a file:// path. -->
+<base href="https://www.luogu.com.cn/">
+<title>ContestIDE Problem</title>
+<link rel="stylesheet" href="https://contesticide.local/katex/katex.min.css">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #15181e;
+    --panel: #1b1f27;
+    --text: #e6eaf0;
+    --muted: #9aa3b2;
+    --border: #2b3240;
+    --accent: #6ea8fe;
+    --code-bg: #10131a;
+    --danger: #e27a7a;
+  }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
+  body { font-family: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+         font-size: 14px; line-height: 1.7; }
+  #content { max-width: 1060px; margin: 0 auto; padding: 18px 26px 40px; }
+  #loading, #failure { padding: 40px 24px; color: var(--muted); text-align: center; }
+  #failure { color: var(--danger); white-space: pre-wrap; }
+  h1, h2, h3, h4 { color: #f1f4f8; line-height: 1.35; margin: 1.25em 0 0.55em; }
+  h1 { font-size: 25px; } h2 { font-size: 21px; border-bottom: 1px solid var(--border); padding-bottom: 7px; }
+  h3 { font-size: 17px; } h4 { font-size: 15px; }
+  p { margin: 0.65em 0; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  strong { color: #fff; }
+  code { font-family: "Cascadia Code", Consolas, monospace; font-size: 0.92em;
+         background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px;
+         padding: 1px 5px; }
+  pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 7px;
+        padding: 12px 14px; overflow-x: auto; line-height: 1.55; }
+  pre code { background: transparent; border: 0; padding: 0; font-size: 12px; }
+  blockquote { margin: 1em 0; padding: 2px 14px; border-left: 3px solid var(--accent);
+               color: #c7ceda; background: #181d25; }
+  table { border-collapse: collapse; margin: 1em 0; max-width: 100%; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--border); padding: 6px 10px; }
+  th { background: #202631; }
+  img { max-width: 100%; height: auto; display: block; margin: 12px auto; border-radius: 4px; }
+  img.inline-image { display: inline-block; margin: 0 3px; vertical-align: middle; }
+  .image-error { display: inline-block; color: var(--danger); font-size: 12px;
+                 border: 1px dashed var(--danger); padding: 2px 6px; border-radius: 4px; }
+  hr { border: 0; border-top: 1px solid var(--border); margin: 1.4em 0; }
+  .katex { color: var(--text); }
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 3px 0; }
+  .katex-error { color: var(--danger) !important; }
+  #content li { margin: 0.25em 0; }
+  #content ul, #content ol { padding-left: 1.8em; }
+  ::selection { background: rgba(110,168,254,0.35); }
+</style>
+</head>
+<body>
+<div id="loading">正在渲染题面…</div>
+<div id="failure" style="display:none"></div>
+<div id="content"></div>
+
+<script id="problem-data" type="application/json">__PROBLEM_DATA__</script>
+<script src="https://contesticide.local/marked/marked.min.js"></script>
+<script src="https://contesticide.local/dompurify/purify.min.js"></script>
+<script src="https://contesticide.local/katex/katex.min.js"></script>
+<script src="https://contesticide.local/katex/auto-render.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  const loading = document.getElementById("loading");
+  const failure = document.getElementById("failure");
+  const content = document.getElementById("content");
+  function fail(message) {
+    loading.style.display = "none";
+    failure.style.display = "block";
+    failure.textContent = message;
+  }
+  try {
+    if (typeof marked === "undefined" || typeof DOMPurify === "undefined"
+        || typeof katex === "undefined" || typeof renderMathInElement === "undefined") {
+      fail("题面渲染资源加载失败。");
+      return;
+    }
+    const data = JSON.parse(document.getElementById("problem-data").textContent);
+    marked.setOptions({ gfm: true, breaks: true, headerIds: false, mangle: false });
+    const rawHtml = marked.parse(data.markdown || "");
+    // Only the local renderer controls the page; problem Markdown may still
+    // contain raw HTML, so sanitize it before insertion and before KaTeX runs.
+    const safeHtml = DOMPurify.sanitize(rawHtml, {
+      USE_PROFILES: { html: true },
+      ADD_ATTR: ["target", "rel"],
+      FORBID_TAGS: ["script", "style", "iframe", "object", "embed", "form", "input", "button"],
+      FORBID_ATTR: ["onerror", "onload", "onclick", "onmouseover"]
+    });
+    content.innerHTML = safeHtml;
+    // Add safe link/image behavior after sanitization.
+    content.querySelectorAll("a").forEach(function (a) {
+      a.setAttribute("target", "_blank");
+      a.setAttribute("rel", "noopener noreferrer");
+    });
+    content.querySelectorAll("img").forEach(function (img) {
+      // Never allow a statement to turn an image into a local file read or a
+      // javascript/data navigation. Relative URLs were already resolved by the
+      // <base> element to https://www.luogu.com.cn/.
+      try {
+        const parsed = new URL(img.getAttribute("src") || "", document.baseURI);
+        if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+          img.remove();
+          return;
+        }
+        img.setAttribute("loading", "lazy");
+      } catch (e) {
+        img.remove();
+        return;
+      }
+      img.addEventListener("error", function () {
+        const span = document.createElement("span");
+        span.className = "image-error";
+        span.textContent = "[图片加载失败]";
+        if (img.parentNode) img.parentNode.replaceChild(span, img);
+      });
+      img.addEventListener("load", function () {
+        if (img.naturalWidth < 80) img.classList.add("inline-image");
+      });
+    });
+    renderMathInElement(content, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "\\[", right: "\\]", display: true },
+        { left: "\\(", right: "\\)", display: false },
+        { left: "$", right: "$", display: false }
+      ],
+      throwOnError: false,
+      strict: false,
+      trust: false,
+      errorColor: "#e27a7a",
+      ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"]
+    });
+    loading.style.display = "none";
+  } catch (e) {
+    fail("题面渲染失败：" + (e && e.message ? e.message : String(e)));
+  }
+})();
+</script>
+</body>
+</html>

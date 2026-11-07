@@ -1,0 +1,63 @@
+# CMake / build output
+/build/
+/build-*/
+/cmake-build-*/
+/out/
+/dist/
+/CMakeFiles/
+/CMakeCache.txt
+/CMakeUserPresets.json
+*.user
+*.user.*
+
+# Local toolchains and downloaded Qt/WebView2 runtimes
+/.qt/
+/.qt-webview/
+/.tools/
+/.probe/
+/.tmp/
+/.venv/
+/saved/
+
+# IDE / editor and OS noise
+/.vs/
+/.vscode/
+/.idea/
+*.autosave
+*.swp
+*.swo
+.qmlls.ini
+Thumbs.db
+desktop.ini
+
+# Logs, temporary files and test artifacts
+*.log
+*.tmp
+*.bak
+aqtinstall.log
+/ui-smoke.png
+/ui-smoke-*.png
+__pycache__/
+*.pyc
+
+# WebView2 user data (cookies, sessions, cache)
+/WebView2UserData/
+/webview2-data/
+/.webview2/
+**/EBWebView/
+**/EBWebView/**
+
+# Secrets and credentials
+.env
+.env.*
+credentials.json
+cookies.json
+session.json
+secrets/
+.secrets/
+*.secret
+*.pem
+*.key
+*.p12
+*.pfx
+*.token
