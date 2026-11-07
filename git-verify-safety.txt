@@ -1,1 +1,0 @@
-﻿harmless Git branch safety verification
