@@ -15,6 +15,10 @@ Item {
     property real logoOffsetX: 0
     property real logoOffsetY: 0
     property real logoScale: 1
+    // Ambient login background; deliberately below logoStage so the real K
+    // remains the topmost visual element.
+    property bool particleNetworkActive: false
+    property real particleNetworkOpacity: 0
     signal introFinished()
     signal finished()
 
@@ -43,10 +47,32 @@ Item {
             dismiss.start()
     }
 
+    // Public hover bridge used by the overlay layer above KideLoginView.  It
+    // lets the cursor interact with particles even when the visible cursor is
+    // over the K artwork, without adding a mouse area that could capture clicks.
+    function setParticleHover(x, y) {
+        particleNetwork.setExternalHover(x, y)
+    }
+
+    function clearParticleHover() {
+        particleNetwork.clearMouse()
+    }
+
     onReadyToDismissChanged: requestDismiss()
     Component.onCompleted: { if (autoStart) start() }
 
     Rectangle { anchors.fill: parent; color: "#000000" }
+
+    KideParticleNetwork {
+        id: particleNetwork
+        x: 0
+        y: 0
+        width: splash.width * 0.40
+        height: splash.height
+        visible: splash.particleNetworkOpacity > 0.001
+        active: splash.particleNetworkActive
+        opacity: splash.particleNetworkOpacity
+    }
 
     Item {
         id: logoStage

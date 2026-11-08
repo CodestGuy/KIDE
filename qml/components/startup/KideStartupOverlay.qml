@@ -13,6 +13,7 @@ Item {
     readonly property real targetStageSize:
         Math.min(width * 0.40 * 0.62, height * 0.42, 420)
     property real transitionProgress: 0
+    property real particleReveal: 0
     property bool loginStarted: false
     property bool exiting: false
 
@@ -30,6 +31,8 @@ Item {
         logoOffsetX: -root.width * 0.30 * root.transitionProgress
         logoScale: 1 + (root.targetStageSize / splash.logoSize - 1)
                         * root.transitionProgress
+        particleNetworkActive: root.loginStarted && !root.exiting
+        particleNetworkOpacity: root.particleReveal
         onIntroFinished: root.maybeStartLogin()
         onFinished: root.finished()
     }
@@ -44,6 +47,38 @@ Item {
                 root.finishLogin()
             } else {
                 loginView.showError(KideAccount.lastError)
+            }
+        }
+    }
+
+    // Hover-only layer above the transparent left part of the login view.
+    // It does not handle clicks or keyboard focus; it only forwards pointer
+    // coordinates to the particle canvas so hovering over K works too.
+    Item {
+        id: particleHoverLayer
+        x: 0
+        y: 0
+        width: root.width * 0.40
+        height: root.height
+        visible: root.loginStarted && !root.exiting
+                 && splash.particleNetworkOpacity > 0.001
+        onVisibleChanged: {
+            if (!visible)
+                splash.clearParticleHover()
+        }
+
+        HoverHandler {
+            id: particleHover
+            acceptedDevices: PointerDevice.Mouse
+            onHoveredChanged: {
+                if (hovered)
+                    splash.setParticleHover(point.position.x, point.position.y)
+                else
+                    splash.clearParticleHover()
+            }
+            onPointChanged: {
+                if (hovered)
+                    splash.setParticleHover(point.position.x, point.position.y)
             }
         }
     }
@@ -80,6 +115,19 @@ Item {
     }
 
     SequentialAnimation {
+        id: particleRevealAnimation
+        PauseAnimation { duration: 180 }
+        NumberAnimation {
+            target: root
+            property: "particleReveal"
+            from: 0
+            to: 1
+            duration: 500
+            easing.type: Easing.InOutCubic
+        }
+    }
+
+    SequentialAnimation {
         id: exitAnimation
         ParallelAnimation {
             NumberAnimation {
@@ -102,12 +150,14 @@ Item {
         loginView.visible = true
         logoMove.start()
         loginReveal.start()
+        particleRevealAnimation.start()
     }
 
     function finishLogin() {
         if (exiting)
             return
         exiting = true
+        particleRevealAnimation.stop()
         loginView.enabled = false
         exitAnimation.start()
     }

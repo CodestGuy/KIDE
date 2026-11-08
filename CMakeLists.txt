@@ -149,6 +149,7 @@ qt_add_qml_module(KIDE
         qml/components/Toast.qml
         qml/components/TopBar.qml
         qml/components/account/KideAccountStatus.qml
+        qml/components/login/KideParticleNetwork.qml
         qml/components/startup/KideLightScan.qml
         qml/components/startup/KideLoginView.qml
         qml/components/startup/KideMaskedSweep.qml
