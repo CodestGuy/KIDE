@@ -257,12 +257,20 @@ void OJManager::requestRemoteSubmit()
 
 void OJManager::beginLogin()
 {
-    if (isLoggedIn() || isAuthBusy())
+    const auto state = currentAuthState();
+    if (state == OJProvider::AuthState::LoggedIn
+        || state == OJProvider::AuthState::LoggingOut)
         return;
-    m_loginPlatformId = platformId();
-    m_loginRequestToken = m_authStore.beginRequest(m_loginPlatformId);
-    setStateForPlatform(m_loginPlatformId, OJProvider::AuthState::LoggingIn);
-    m_status = QStringLiteral("请在 IDE 内的洛谷官方登录页完成登录。");
+
+    if (state != OJProvider::AuthState::LoggingIn) {
+        m_loginPlatformId = platformId();
+        m_loginRequestToken = m_authStore.beginRequest(m_loginPlatformId);
+        setStateForPlatform(m_loginPlatformId, OJProvider::AuthState::LoggingIn);
+    }
+    // Re-emit even while LoggingIn: if the first native dialog failed to become
+    // visible, the status button must be able to reopen the same login window
+    // instead of leaving the user stuck with no response.
+    m_status = QStringLiteral("正在打开洛谷官方登录页…");
     emit statusChanged();
     emit loginDialogRequested();
 }

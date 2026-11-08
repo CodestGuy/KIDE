@@ -33,8 +33,25 @@ Item {
     // from inside onClicked can otherwise be lost behind the closing popup.
     property string pendingAuthAction: ""
 
+    function runPendingAuthAction() {
+        const action = pendingAuthAction
+        pendingAuthAction = ""
+        if (action === "login") {
+            OJ.beginLogin()
+        } else if (action === "logout") {
+            OJ.requestLogout()
+        }
+    }
+
     function closeMenu() {
         authMenu.close()
+    }
+
+    Timer {
+        id: authActionFallbackTimer
+        interval: 200
+        repeat: false
+        onTriggered: root.runPendingAuthAction()
     }
 
     implicitWidth: 104
@@ -105,14 +122,8 @@ Item {
         focus: true
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
         onClosed: {
-            const action = root.pendingAuthAction
-            root.pendingAuthAction = ""
+            root.runPendingAuthAction()
             statusButton.forceActiveFocus()
-            if (action === "login") {
-                Qt.callLater(function() { OJ.beginLogin() })
-            } else if (action === "logout") {
-                Qt.callLater(function() { OJ.requestLogout() })
-            }
         }
 
         background: Rectangle {
@@ -166,6 +177,7 @@ Item {
                 onClicked: {
                     root.pendingAuthAction = root.logoutMode ? "logout" : "login"
                     authMenu.close()
+                    authActionFallbackTimer.restart()
                 }
             }
 
