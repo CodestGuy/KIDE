@@ -486,6 +486,14 @@ Item {
                     Layout.fillHeight: true
                     Layout.minimumHeight: 60
 
+                    // The statement module itself is light; the surrounding
+                    // ProblemSheet controls remain in the dark KIDE chrome.
+                    Rectangle {
+                        anchors.fill: parent
+                        color: "#ffffff"
+                        visible: OJ.hasProblem && !OJ.loading
+                    }
+
                     // KaTeX/Markdown/remote-image renderer.  It uses a separate
                     // WebView2 profile so problem pages never see login cookies.
                     WebView2Item {
@@ -542,9 +550,9 @@ Item {
                             readOnly: true
                             selectByMouse: true
                             wrapMode: TextEdit.Wrap
-                            color: Theme.textPrimary
-                            selectionColor: Theme.selection
-                            selectedTextColor: Theme.textPrimary
+                            color: "#1f2328"
+                            selectionColor: "#b6d7ff"
+                            selectedTextColor: "#1f2328"
                             font.pixelSize: 14
                             font.family: Qt.application.font.family
                         }
