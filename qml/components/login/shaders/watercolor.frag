@@ -8,30 +8,41 @@ layout(std140, binding = 0) uniform buf {
     float qt_Opacity;
     float uProgress;
     float uOpacity;
+    float uDetailProgress;
     vec4 uColor;
 };
 
 layout(binding = 1) uniform sampler2D uData;
+layout(binding = 2) uniform sampler2D uDetail;
 
 void main()
 {
-    vec4 data = texture(uData, qt_TexCoord0);
-    float coverage = data.r;
-    float arrival = data.g;
-    float density = data.b;
-    // A second, finer sample of the same data map gives the wash a subtle
-    // granulating/mottled surface without any runtime image generation.
-    float grain = texture(uData, qt_TexCoord0 * 3.7
-                          + vec2(0.11, 0.37)).b;
+    vec4 bodyData = texture(uData, qt_TexCoord0);
+    vec4 detailData = texture(uDetail, qt_TexCoord0);
+
+    // The body texture contains only the central connected pigment mass.
+    // The detail texture contains every disconnected island; its green
+    // channel gives each island a random slot in the short follow-up window.
+    float bodyFront = pow(clamp(uProgress, 0.0, 1.0), 0.68);
+    float detailFront = pow(clamp(uDetailProgress, 0.0, 1.0), 0.82);
+    float feather = 0.030;
+    float bodyMask = bodyData.r * smoothstep(bodyData.g - feather,
+                                             bodyData.g + feather, bodyFront);
+    float detailMask = detailData.r * smoothstep(detailData.g - 0.020,
+                                                 detailData.g + 0.020, detailFront);
+    float coverage = max(bodyMask, detailMask);
+    float density = max(bodyData.b * bodyMask, detailData.b * detailMask);
+
+    // A second, finer sample gives the wash a subtle granulating surface
+    // without any runtime image generation.
+    float grain = max(texture(uData, qt_TexCoord0 * 3.7
+                              + vec2(0.11, 0.37)).b,
+                      texture(uDetail, qt_TexCoord0 * 3.7
+                              + vec2(0.11, 0.37)).b);
     float mottle = grain - 0.5;
 
     // R/G/B are opaque data channels: coverage, reveal time, pigment density.
-    // The progress curve is front-loaded so the body snaps out as an impact;
-    // a narrow feather keeps the edge crisp rather than misty.
-    float p = pow(clamp(uProgress, 0.0, 1.0), 0.68);
-    float feather = 0.030;
-    float reveal = smoothstep(arrival - feather, arrival + feather, p);
-    float baseAlpha = coverage * reveal * uOpacity * qt_Opacity;
+    float baseAlpha = coverage * uOpacity * qt_Opacity;
 
     // A more saturated wash in dense areas; darker pigment along the dried
     // edge where the offline density map has its deposit band.

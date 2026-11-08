@@ -245,47 +245,70 @@ def build_one(seed: int, variant: int) -> Image.Image:
     density = np.clip(density + speck.astype(np.float32) * 0.10, 0.0, 1.0)
     density *= mask
 
-    # Weighted distance propagation.  Main component starts at the impact
-    # point; satellites receive a distance-based delay.
+    # Weighted distance propagation for the large connected body.  All
+    # disconnected components are emitted as a separate satellite texture so
+    # the runtime can play the body first and pop the small splatter points
+    # afterwards at independent, very short intervals.
     labels, comps = component_labels(mask)
     arrival = np.zeros((SIZE, SIZE), dtype=np.float32)
     cost_noise = np.clip(0.20 + 0.75 * mid + 0.15 * fine, 0.0, 1.0).astype(np.float32)
     center_px = (int(np.clip((cy + 1) * 0.5 * SIZE, 0, SIZE - 1)),
                  int(np.clip((cx + 1) * 0.5 * SIZE, 0, SIZE - 1)))
-    for pts in comps:
+    main_idx = -1
+    satellite_indices: list[int] = []
+    for ci, pts in enumerate(comps):
         if len(pts) < 5:
             continue
-        ptset = set(pts)
-        contains_center = center_px in ptset
-        if contains_center:
-            seed_pt = center_px
-            delay = 0.015
-            local_scale = 0.70
-        else:
-            seed_pt = min(pts, key=lambda p: (p[1] - center_px[1]) ** 2
-                          + (p[0] - center_px[0]) ** 2)
-            dist = math.hypot(seed_pt[1] - center_px[1],
-                              seed_pt[0] - center_px[0]) / SIZE
-            delay = min(0.86, 0.42 + 0.50 * dist + rng.uniform(-0.03, 0.04))
-            local_scale = 0.12
-        vals = component_arrival(pts, mask, seed_pt, cost_noise, rng, delay)
+        if center_px not in set(pts):
+            satellite_indices.append(ci)
+            continue
+        main_idx = ci
+        vals = component_arrival(pts, mask, center_px, cost_noise, rng, 0.015)
         if not vals:
             continue
         maxd = max(vals.values())
         for (y, x), d in vals.items():
-            if contains_center:
-                arrival[y, x] = min(0.86, 0.015 + 0.72 * (d / max(1e-6, maxd)) ** 0.88)
-            else:
-                arrival[y, x] = min(0.96, delay
-                                    + local_scale * (d / max(1e-6, maxd)))
-    arrival *= mask
+            arrival[y, x] = min(0.86, 0.015
+                                + 0.72 * (d / max(1e-6, maxd)) ** 0.88)
+    if main_idx < 0 and comps:
+        # Extremely defensive fallback: pick the component nearest the center.
+        main_idx = min(range(len(comps)), key=lambda i: min(
+            (p[1] - center_px[1]) ** 2 + (p[0] - center_px[0]) ** 2
+            for p in comps[i]))
+        satellite_indices = [i for i in range(len(comps)) if i != main_idx]
+    main_mask = labels == main_idx if main_idx >= 0 else np.zeros_like(mask)
+    satellite_mask = mask & ~main_mask
 
-    rgba = np.empty((SIZE, SIZE, 4), dtype=np.uint8)
-    rgba[..., 0] = np.round(np.clip(coverage, 0, 1) * 255).astype(np.uint8)
-    rgba[..., 1] = np.round(np.clip(arrival, 0, 1) * 255).astype(np.uint8)
-    rgba[..., 2] = np.round(np.clip(density, 0, 1) * 255).astype(np.uint8)
-    rgba[..., 3] = 255
-    return Image.fromarray(rgba, "RGBA")
+    # Every disconnected island gets one random arrival slot over the short
+    # detail window.  This makes individual splatter points pop one by one
+    # instead of all appearing together.
+    detail_arrival = np.zeros((SIZE, SIZE), dtype=np.float32)
+    if satellite_indices:
+        slots = np.linspace(0.035, 0.965, len(satellite_indices))
+        jitter = np.array([rng.uniform(-0.032, 0.032) for _ in slots],
+                          dtype=np.float32)
+        slots = np.clip(slots + jitter, 0.01, 0.98).tolist()
+        rng.shuffle(slots)
+        for ci, slot in zip(satellite_indices, slots):
+            detail_arrival[labels == ci] = slot
+    detail_arrival *= satellite_mask
+
+    body_coverage = coverage * main_mask
+    body_arrival = arrival * main_mask
+    body_density = density * main_mask
+    detail_coverage = coverage * satellite_mask
+    detail_density = density * satellite_mask
+
+    def encode(cov: np.ndarray, arr: np.ndarray, dens: np.ndarray) -> Image.Image:
+        out = np.empty((SIZE, SIZE, 4), dtype=np.uint8)
+        out[..., 0] = np.round(np.clip(cov, 0, 1) * 255).astype(np.uint8)
+        out[..., 1] = np.round(np.clip(arr, 0, 1) * 255).astype(np.uint8)
+        out[..., 2] = np.round(np.clip(dens, 0, 1) * 255).astype(np.uint8)
+        out[..., 3] = 255
+        return Image.fromarray(out, "RGBA")
+
+    return (encode(body_coverage, body_arrival, body_density),
+            encode(detail_coverage, detail_arrival, detail_density))
 
 
 def build_impact_assets(out: Path) -> None:
@@ -325,14 +348,18 @@ def main() -> None:
     build_impact_assets(out)
     for i in range(6):
         seed = args.seed + i * 7919
-        img = build_one(seed, i)
+        body, satellites = build_one(seed, i)
         path = out / f"splash_{i + 1:02d}.png"
-        img.save(path, optimize=True)
-        print("wrote", path, path.stat().st_size)
-        data = np.asarray(img)
-        a = data[..., 0].astype(np.float32) / 255.0
+        sat_path = out / f"splash_{i + 1:02d}_satellites.png"
+        body.save(path, optimize=True)
+        satellites.save(sat_path, optimize=True)
+        print("wrote", path, path.stat().st_size, sat_path.stat().st_size)
+        data = np.asarray(body)
+        sat_data = np.asarray(satellites)
+        a = np.maximum(data[..., 0], sat_data[..., 0]).astype(np.float32) / 255.0
+        density = np.maximum(data[..., 2], sat_data[..., 2])
         col = np.array(palette[i % len(palette)], dtype=np.float32)
-        rgb = np.clip(col[None, None, :] * (0.70 + 0.42 * data[..., 2:3] / 255.0),
+        rgb = np.clip(col[None, None, :] * (0.70 + 0.42 * density[..., None] / 255.0),
                       0, 255).astype(np.uint8)
         tile = np.zeros((SIZE, SIZE, 3), dtype=np.uint8)
         tile[:] = 28
