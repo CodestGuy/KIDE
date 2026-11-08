@@ -139,7 +139,12 @@ qt_add_qml_module(KIDE
         qml/components/ThinScrollBar.qml
         qml/components/Toast.qml
         qml/components/TopBar.qml
+        qml/components/startup/KideLightScan.qml
+        qml/components/startup/KideMaskedSweep.qml
         qml/theme/Theme.qml
+    RESOURCES
+        qml/components/startup/assets/k_outline.png
+        qml/components/startup/assets/k_glow.png
 )
 
 target_link_libraries(KIDE

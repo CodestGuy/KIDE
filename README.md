@@ -13,6 +13,7 @@ KIDE 是一款面向 C++ 信息学竞赛初学者的 Windows 桌面 IDE。界面
 ## 已实现功能
 
 - 现代深色极简界面，左上角只有“新建 / 编译 / 运行”三个一级操作。
+- 启动时显示 KIDE LightScan 动画：黑底白色空心几何 K，Canvas 蒙版扫描 1.98 秒；软件就绪后 0.30 秒淡出。动画位于主窗口内的顶层 Loader，不创建独立启动窗口，不使用 GIF/MP4 或 Qt Multimedia。当前只集成 LightScan 这一种；`Main.qml` 的 `startupAnimationStyle` 常量用于保留后续切换能力。
 - 基于 QML `TextArea` 的代码编辑器：
   - 多行编辑、选择、复制、粘贴、剪切、撤销、重做；
   - 等宽字体自动选择（Cascadia Code / Consolas / …）；

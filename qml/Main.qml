@@ -18,9 +18,24 @@ ApplicationWindow {
 
     property bool forceClose: false
     property bool nativeModalActive: false
+    // Only the supplied LightScan package is available.  The constant keeps the
+    // splash swappable without touching the main-window flow.
+    readonly property string startupAnimationStyle: "light-scan"
+    property bool startupUiReady: false
 
     onWidthChanged: problemSheet.scheduleNativeRefresh()
     onHeightChanged: problemSheet.scheduleNativeRefresh()
+
+    function replayStartupAnimation() {
+        if (startupAnimationStyle !== "light-scan")
+            return
+        startupUiReady = false
+        startupSplashLoader.active = false
+        Qt.callLater(function() {
+            startupSplashLoader.active = true
+            startupReadyTimer.restart()
+        })
+    }
 
     function restoreEditorFocus() {
         // Hidden native WebView2 surfaces can retain Win32 focus even when
@@ -162,6 +177,23 @@ ApplicationWindow {
             Layout.preferredHeight: Theme.statusBarHeight
             cursorLine: editorPane.cursorLine
             cursorColumn: editorPane.cursorColumn
+        }
+    }
+
+    // Top-level overlay, not an independent startup window.  Loader removal
+    // releases the Canvas and its two PNG textures after the fade completes.
+    Loader {
+        id: startupSplashLoader
+        anchors.fill: parent
+        z: 9999
+        active: window.startupAnimationStyle === "light-scan"
+        sourceComponent: KideLightScan {
+            anchors.fill: parent
+            readyToDismiss: window.startupUiReady
+            onFinished: {
+                startupSplashLoader.active = false
+                Qt.callLater(window.restoreEditorFocus)
+            }
         }
     }
 
@@ -396,9 +428,19 @@ ApplicationWindow {
         }
     }
 
+    // The window is constructed and the event loop is running by this point;
+    // the splash still enforces its full 1.98s intro before accepting this flag.
+    Timer {
+        id: startupReadyTimer
+        interval: 250
+        repeat: false
+        onTriggered: window.startupUiReady = true
+    }
+
     Component.onCompleted: {
         editorPane.forceEditorFocus()
         editorPane.placeCursorInMainBody()
         startupCursorTimer.start()
+        startupReadyTimer.start()
     }
 }

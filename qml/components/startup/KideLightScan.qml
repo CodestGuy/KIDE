@@ -1,0 +1,110 @@
+import QtQuick
+
+// KIDE single-letter startup splash: native Qt Quick Canvas + NumberAnimation.
+// K artwork matches the supplied black/white outline icon; no KIDE wordmark.
+// Use this Item as an overlay in the existing main window.
+Item {
+    id: splash
+    property bool autoStart: true
+    property bool readyToDismiss: false // Bind this to KIDE's real UI-ready flag.
+    property int scanDuration: 1350
+    property real scanProgress: 0
+    property bool introComplete: false
+    signal finished()
+
+    visible: true
+    opacity: 1.0
+    focus: true
+    readonly property real logoSize: Math.min(width * 0.78, height * 1.30, 700)
+
+    function start() {
+        intro.stop()
+        dismiss.stop()
+        introComplete = false
+        scanProgress = 0
+        opacity = 1
+        visible = true
+        intro.start()
+    }
+
+    function requestDismiss() {
+        if (introComplete && readyToDismiss && !dismiss.running)
+            dismiss.start()
+    }
+
+    onReadyToDismissChanged: requestDismiss()
+    Component.onCompleted: { if (autoStart) start() }
+
+    Rectangle { anchors.fill: parent; color: "#000000" }
+
+    Item {
+        id: logoStage
+        width: splash.logoSize
+        height: width
+        anchors.centerIn: parent
+        clip: false
+
+        // Subtle initial outline while the scan approaches from offscreen.
+        Image {
+            anchors.fill: parent
+            source: "assets/k_outline.png"
+            fillMode: Image.PreserveAspectFit
+            smooth: true
+            mipmap: true
+            opacity: 0.14
+        }
+
+        KideMaskedSweep {
+            anchors.fill: parent
+            maskSource: Qt.resolvedUrl("assets/k_outline.png")
+            progress: splash.scanProgress
+        }
+
+        KideMaskedSweep {
+            anchors.fill: parent
+            maskSource: Qt.resolvedUrl("assets/k_glow.png")
+            progress: splash.scanProgress
+            glow: true
+            opacity: 0.64
+        }
+    }
+
+    // 0.18s quiet lead-in; 1.35s sweep; 0.45s hold; then optional 0.30s exit.
+    SequentialAnimation {
+        id: intro
+        PauseAnimation { duration: 180 }
+        NumberAnimation {
+            target: splash
+            property: "scanProgress"
+            from: 0
+            to: 1
+            duration: splash.scanDuration
+            easing.type: Easing.InOutCubic
+        }
+        PauseAnimation { duration: 450 }
+        ScriptAction {
+            script: {
+                splash.introComplete = true
+                splash.requestDismiss()
+            }
+        }
+    }
+
+    SequentialAnimation {
+        id: dismiss
+        NumberAnimation {
+            target: splash
+            property: "opacity"
+            from: 1
+            to: 0
+            duration: 300
+            easing.type: Easing.InOutQuad
+        }
+        ScriptAction {
+            script: {
+                splash.visible = false
+                splash.finished()
+            }
+        }
+    }
+}
