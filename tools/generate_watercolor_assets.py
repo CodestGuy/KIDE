@@ -288,6 +288,26 @@ def build_one(seed: int, variant: int) -> Image.Image:
     return Image.fromarray(rgba, "RGBA")
 
 
+def build_impact_assets(out: Path) -> None:
+    """Small white/warm impact accents, kept soft so they read as a flash."""
+    size = 256
+    yy, xx = np.meshgrid(
+        (np.arange(size, dtype=np.float32) + 0.5) / size * 2.0 - 1.0,
+        (np.arange(size, dtype=np.float32) + 0.5) / size * 2.0 - 1.0,
+        indexing="ij")
+    r = np.sqrt(xx * xx + yy * yy)
+    edge = np.clip((1.0 - r) / 0.10, 0.0, 1.0)
+    core = np.exp(-((r / 0.17) ** 2) * 2.0)
+    halo = np.exp(-((r / 0.62) ** 2) * 2.5) * 0.42
+    alpha = np.clip((core * 0.95 + halo) * edge, 0.0, 1.0)
+    rgba = np.empty((size, size, 4), dtype=np.uint8)
+    rgba[..., 0] = 255
+    rgba[..., 1] = 247
+    rgba[..., 2] = 230
+    rgba[..., 3] = np.round(alpha * 255).astype(np.uint8)
+    Image.fromarray(rgba, "RGBA").save(out / "impact_glow.png", optimize=True)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", default="qml/components/login/assets/watercolor")
@@ -302,6 +322,7 @@ def main() -> None:
                (255, 217, 64), (114, 217, 80), (32, 213, 181),
                (63, 157, 255), (147, 104, 255)]
     tiles = []
+    build_impact_assets(out)
     for i in range(6):
         seed = args.seed + i * 7919
         img = build_one(seed, i)

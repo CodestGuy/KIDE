@@ -12,7 +12,8 @@ Item {
     visible: false
     property bool running: false
     property real elapsed: 0
-    property int durationMs: 1100
+    // A quick impact + a short settle; the existing overlay fade follows.
+    property int durationMs: 650
     property var dropletModel: []
 
     property real randState: 1
@@ -66,8 +67,10 @@ Item {
         for (var i = 0; i < 5; ++i) {
             var zone = chosenZones[i]
             var size = minDim * zone.s * (0.88 + rand() * 0.24)
-            var startMs = 70 + i * 45 + rand() * 65
-            var revealMs = 510 + rand() * 190
+            // All five impacts land within roughly 90 ms.  Each pigment body
+            // snaps outward in 105-150 ms instead of blooming for >0.5 s.
+            var startMs = 18 + i * 14 + rand() * 16
+            var revealMs = 105 + rand() * 45
             layout.push({
                 source: Qt.resolvedUrl(chosenAssets[i]),
                 color: chosenColors[i],
@@ -111,25 +114,26 @@ Item {
             var sprayCount = 3 + Math.floor(rand() * 2)
             for (var j = 0; j < sprayCount; ++j) {
                 var angle = rand() * Math.PI * 2
-                var radius = 34 + rand() * 105
+                var radius = 45 + rand() * 125
                 var ex = clamp(cx + Math.cos(angle) * radius, margin, width - margin)
                 var ey = clamp(cy + Math.sin(angle) * radius, margin, height - margin)
+                var angleDeg = Math.atan2(ey - cy, ex - cx) * 180 / Math.PI
                 drops.push({
-                    startX: cx + (rand() - 0.5) * 18,
-                    startY: cy + (rand() - 0.5) * 18,
+                    startX: cx + (rand() - 0.5) * 10,
+                    startY: cy + (rand() - 0.5) * 10,
                     endX: ex,
                     endY: ey,
-                    size: 1.6 + rand() * 3.4,
-                    opacity: 0.26 + rand() * 0.38,
+                    size: 1.8 + rand() * 3.8,
+                    opacity: 0.40 + rand() * 0.40,
                     color: item.color,
-                    delay: item.startMs + rand() * 160,
-                    duration: 230 + rand() * 260,
+                    delay: item.startMs + rand() * 25,
+                    duration: 65 + rand() * 90,
                     persist: true,
-                    rotation: (rand() - 0.5) * 50,
-                    endRotation: (rand() - 0.5) * 90
+                    angleDeg: angleDeg,
+                    endRotation: angleDeg
                 })
             }
-            // One droplet arrives from the panel edge just before the impact.
+            // One fast incoming droplet just before the impact.
             var edge = Math.floor(rand() * 4)
             var sx = edge === 0 ? margin : (edge === 1 ? width - margin : rand() * width)
             var sy = edge === 2 ? margin : (edge === 3 ? height - margin : rand() * height)
@@ -138,14 +142,14 @@ Item {
                 startY: sy,
                 endX: cx,
                 endY: cy,
-                size: 2.0 + rand() * 2.8,
-                opacity: 0.28 + rand() * 0.30,
+                size: 1.8 + rand() * 2.4,
+                opacity: 0.40 + rand() * 0.35,
                 color: item.color,
-                delay: rand() * 110,
-                duration: 150 + rand() * 130,
+                delay: rand() * 20,
+                duration: 50 + rand() * 45,
                 persist: false,
-                rotation: 0,
-                endRotation: 0
+                angleDeg: Math.atan2(cy - sy, cx - sx) * 180 / Math.PI,
+                endRotation: Math.atan2(cy - sy, cx - sx) * 180 / Math.PI
             })
         }
         dropletModel = drops.slice(0, 34)

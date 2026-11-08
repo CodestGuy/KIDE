@@ -26,9 +26,11 @@ void main()
     float mottle = grain - 0.5;
 
     // R/G/B are opaque data channels: coverage, reveal time, pigment density.
-    // The soft reveal band makes the growing boundary continuously visible.
-    float feather = 0.045;
-    float reveal = smoothstep(arrival - feather, arrival + feather, uProgress);
+    // The progress curve is front-loaded so the body snaps out as an impact;
+    // a narrow feather keeps the edge crisp rather than misty.
+    float p = pow(clamp(uProgress, 0.0, 1.0), 0.68);
+    float feather = 0.030;
+    float reveal = smoothstep(arrival - feather, arrival + feather, p);
     float baseAlpha = coverage * reveal * uOpacity * qt_Opacity;
 
     // A more saturated wash in dense areas; darker pigment along the dried

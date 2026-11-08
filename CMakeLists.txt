@@ -165,6 +165,7 @@ qt_add_qml_module(KIDE
         qml/components/login/assets/watercolor/splash_04.png
         qml/components/login/assets/watercolor/splash_05.png
         qml/components/login/assets/watercolor/splash_06.png
+        qml/components/login/assets/watercolor/impact_glow.png
         qml/components/login/shaders/watercolor.frag.qsb
         qml/components/startup/assets/k_outline.png
         qml/components/startup/assets/k_glow.png
