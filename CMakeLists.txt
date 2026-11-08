@@ -149,13 +149,23 @@ qt_add_qml_module(KIDE
         qml/components/Toast.qml
         qml/components/TopBar.qml
         qml/components/account/KideAccountStatus.qml
+        qml/components/login/KideLoginSuccessWatercolor.qml
         qml/components/login/KideParticleNetwork.qml
+        qml/components/login/WatercolorDroplet.qml
+        qml/components/login/WatercolorSplash.qml
         qml/components/startup/KideLightScan.qml
         qml/components/startup/KideLoginView.qml
         qml/components/startup/KideMaskedSweep.qml
         qml/components/startup/KideStartupOverlay.qml
         qml/theme/Theme.qml
     RESOURCES
+        qml/components/login/assets/watercolor/splash_01.png
+        qml/components/login/assets/watercolor/splash_02.png
+        qml/components/login/assets/watercolor/splash_03.png
+        qml/components/login/assets/watercolor/splash_04.png
+        qml/components/login/assets/watercolor/splash_05.png
+        qml/components/login/assets/watercolor/splash_06.png
+        qml/components/login/shaders/watercolor.frag.qsb
         qml/components/startup/assets/k_outline.png
         qml/components/startup/assets/k_glow.png
 )

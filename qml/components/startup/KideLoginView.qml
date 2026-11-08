@@ -10,7 +10,9 @@ Item {
     id: root
 
     property real revealProgress: 0
+    property bool successAnimating: false
     signal loginRequested(string username, string password)
+    signal watercolorFinished()
 
     readonly property real splitX: width * 0.40
     readonly property real formWidth: Math.min(380, Math.max(280, width * 0.60 - 96))
@@ -25,6 +27,16 @@ Item {
 
     function showError(message) {
         errorText.text = message
+    }
+
+    function playSuccessWatercolor(seed) {
+        if (successAnimating)
+            return
+        successAnimating = true
+        form.enabled = false
+        errorText.text = ""
+        successWatercolor.visible = true
+        successWatercolor.play(seed)
     }
 
     function submit() {
@@ -75,6 +87,23 @@ Item {
             anchors.bottom: parent.bottom
             width: 1
             color: Theme.borderStrong
+        }
+    }
+
+    KideLoginSuccessWatercolor {
+        id: successWatercolor
+        x: rightPanel.x
+        y: 0
+        width: rightPanel.width
+        height: root.height
+        // Keep the shader effects warmed up at progress 0 (fully transparent)
+        // while the user is on the login page.  The first visible frame of the
+        // watercolor then reveals immediately instead of waiting for shader
+        // compilation/texture upload after the click.
+        visible: true
+        onFinished: {
+            root.successAnimating = false
+            root.watercolorFinished()
         }
     }
 

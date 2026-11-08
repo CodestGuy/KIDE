@@ -44,11 +44,15 @@ Item {
         revealProgress: 0
         onLoginRequested: function(username, password) {
             if (KideAccount.login(username, password)) {
-                root.finishLogin()
+                // Login has been accepted.  Keep the overlay alive while the
+                // pigment reveal runs; only its finished signal starts the
+                // original exit transition.
+                loginView.playSuccessWatercolor()
             } else {
                 loginView.showError(KideAccount.lastError)
             }
         }
+        onWatercolorFinished: root.finishLogin()
     }
 
     // Hover-only layer above the transparent left part of the login view.
