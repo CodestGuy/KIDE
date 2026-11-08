@@ -10,6 +10,8 @@ import KIDE.Backend 1.0
 Item {
     id: root
 
+    readonly property bool authMenuOpen: authStatus.authMenuOpen
+
     implicitWidth: 194
     implicitHeight: 34
 

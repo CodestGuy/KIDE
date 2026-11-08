@@ -108,6 +108,7 @@ ApplicationWindow {
         spacing: 0
 
         TopBar {
+            id: topBar
             Layout.fillWidth: true
             Layout.preferredHeight: Theme.topBarHeight
         }
@@ -156,6 +157,10 @@ ApplicationWindow {
                 anchors.fill: parent
                 z: 50
                 visible: !window.nativeModalActive && !luoguBrowserDialog.pageVisible
+                // The auth menu is now an in-window QML popup.  Hide only the
+                // native problem WebView2 child while it is open, so no native
+                // HWND can cover the menu or steal its first click.
+                nativeSuspended: topBar.authMenuOpen
                 onSubmitRequested: {
                     if (!OJ.loggedIn) {
                         OJ.beginLogin()

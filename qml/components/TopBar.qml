@@ -6,6 +6,8 @@ import KIDE.Backend 1.0
 
 Rectangle {
     id: bar
+    readonly property bool authMenuOpen: ojSelector.authMenuOpen
+
     implicitHeight: Theme.topBarHeight
     color: Theme.chrome
 

@@ -23,6 +23,7 @@ Item {
     property real snapDuration: 220
     property bool dragHovered: false
     property int pageReadyTicks: 0
+    property bool nativeSuspended: false
 
     signal submitRequested()
 
@@ -495,6 +496,7 @@ Item {
                         html: OJ.problemHtml
                         visible: OJ.hasProblem && !OJ.loading
                                  && OJ.problemHtml.length > 0 && available
+                                 && !root.nativeSuspended
                         onLoadFinished: function(success, error) {
                             if (!success) {
                                 console.log("Problem render failed: " + error)

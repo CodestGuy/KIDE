@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import QtQuick.Window
 import KIDE 1.0
 import KIDE.Backend 1.0
 
@@ -29,30 +28,10 @@ Item {
         }
     }
     readonly property color actionColor: logoutMode ? Theme.error : Theme.success
-    // Perform the action only after the native popup has actually closed.
-    // Popup.Window.close() is asynchronous; opening the official login dialog
-    // from inside onClicked can otherwise be lost behind the closing popup.
-    property string pendingAuthAction: ""
-
-    function runPendingAuthAction() {
-        const action = pendingAuthAction
-        pendingAuthAction = ""
-        if (action === "login") {
-            OJ.beginLogin()
-        } else if (action === "logout") {
-            OJ.requestLogout()
-        }
-    }
+    readonly property bool authMenuOpen: authMenu.opened
 
     function closeMenu() {
         authMenu.close()
-    }
-
-    Timer {
-        id: authActionFallbackTimer
-        interval: 50
-        repeat: false
-        onTriggered: root.runPendingAuthAction()
     }
 
     implicitWidth: 104
@@ -109,12 +88,14 @@ Item {
         onClicked: authMenu.opened ? authMenu.close() : authMenu.open()
     }
 
-    // A native popup window is used instead of a QML Item popup: the IDE hosts
-    // native WebView2 child HWNDs, which are always above QML stacking.
+    // In-window popup: native Popup.Window can require an extra click to
+    // activate, which made the green login action intermittently unresponsive.
+    // Main.qml suspends the ProblemSheet WebView2 native child while this menu
+    // is open, so the menu still cannot be covered by the browser HWND.
     Popup {
         id: authMenu
         parent: root
-        popupType: Popup.Window
+        popupType: Popup.Item
         x: Math.round(root.width - width)
         y: root.height + 6
         width: 152
@@ -122,20 +103,8 @@ Item {
         modal: false
         focus: true
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-        onOpened: {
-            // Popup.Window is a separate native window.  Activate it as soon
-            // as it is shown so the very first click lands on the green button
-            // rather than merely activating the popup window.
-            Qt.callLater(function() {
-                actionButton.forceActiveFocus()
-                if (actionButton.Window.window)
-                    actionButton.Window.window.requestActivate()
-            })
-        }
-        onClosed: {
-            root.runPendingAuthAction()
-            statusButton.forceActiveFocus()
-        }
+        onOpened: actionButton.forceActiveFocus()
+        onClosed: statusButton.forceActiveFocus()
 
         background: Rectangle {
             color: Theme.surface
@@ -186,9 +155,11 @@ Item {
                 }
 
                 onClicked: {
-                    root.pendingAuthAction = root.logoutMode ? "logout" : "login"
                     authMenu.close()
-                    authActionFallbackTimer.restart()
+                    if (root.logoutMode)
+                        OJ.requestLogout()
+                    else
+                        OJ.beginLogin()
                 }
             }
 
