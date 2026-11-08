@@ -22,6 +22,25 @@ ApplicationWindow {
     onWidthChanged: problemSheet.scheduleNativeRefresh()
     onHeightChanged: problemSheet.scheduleNativeRefresh()
 
+    // The window can become active before the QML editor has received focus
+    // (notably when launched through a file association).  Restore editor focus
+    // only when no QML item owns focus, so explicit focus in the console or a
+    // dialog is never stolen.
+    onActiveChanged: {
+        if (active)
+            Qt.callLater(function() {
+                if (window.active && !window.activeFocusItem)
+                    editorPane.forceEditorFocus()
+            })
+    }
+    onActiveFocusItemChanged: {
+        if (window.active && !window.activeFocusItem)
+            Qt.callLater(function() {
+                if (window.active && !window.activeFocusItem)
+                    editorPane.forceEditorFocus()
+            })
+    }
+
     onClosing: function(close) {
         if (window.forceClose)
             return
