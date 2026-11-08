@@ -5,6 +5,7 @@
 #include "utility/Palette.h"
 
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -38,26 +39,51 @@ int clampedEditorFontSize(int size)
     return std::clamp(size, kEditorFontSizeMin, kEditorFontSizeMax);
 }
 
-QString editorSettingsFilePath()
+QStringList editorSettingsFilePaths()
 {
-    // AppLocalDataLocation is writable in normal Medium-integrity launches and
-    // in the managed Low-integrity development environment.  AppConfigLocation
-    // can be redirected to LocalLow when the process is Low integrity, which
-    // makes the preference appear to vanish on the next process launch.
-    const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
-    return QDir(dir).filePath(QStringLiteral("settings.ini"));
+    QStringList paths;
+    const auto append = [&paths](const QString &path) {
+        if (path.isEmpty())
+            return;
+        const QString normalized = QDir::cleanPath(path);
+        if (!paths.contains(normalized, Qt::CaseInsensitive))
+            paths.append(normalized);
+    };
+
+    // AppLocalDataLocation differs between Low and Medium integrity launches
+    // (LocalLow versus Local).  Keep mirrors in both locations and choose the
+    // newest valid one when loading, so changing integrity cannot lose the
+    // editor preference.
+    append(QDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation))
+               .filePath(QStringLiteral("settings.ini")));
+    append(QDir(qEnvironmentVariable("LOCALAPPDATA"))
+               .filePath(QStringLiteral("KIDE/KIDE/settings.ini")));
+    append(QDir(qEnvironmentVariable("APPDATA"))
+               .filePath(QStringLiteral("KIDE/KIDE/settings.ini")));
+    append(QDir(qEnvironmentVariable("USERPROFILE"))
+               .filePath(QStringLiteral("AppData/LocalLow/KIDE/KIDE/settings.ini")));
+    return paths;
 }
 
 int loadEditorFontSize()
 {
-    // Use the same writable INI configuration file as the compiler preference.
-    // The default QSettings native registry backend is not writable in every
-    // managed/Low-integrity launch environment.
-    QSettings settings(editorSettingsFilePath(), QSettings::IniFormat);
-    if (settings.contains(QStringLiteral("editor/fontSize")))
-        return clampedEditorFontSize(
-            settings.value(QStringLiteral("editor/fontSize"), kEditorFontSizeDefault).toInt());
-    return kEditorFontSizeDefault;
+    int value = kEditorFontSizeDefault;
+    QDateTime newest;
+    for (const QString &path : editorSettingsFilePaths()) {
+        const QFileInfo info(path);
+        if (!info.exists())
+            continue;
+        QSettings settings(path, QSettings::IniFormat);
+        if (!settings.contains(QStringLiteral("editor/fontSize")))
+            continue;
+        const QDateTime modified = info.lastModified();
+        if (!newest.isValid() || modified > newest) {
+            newest = modified;
+            value = settings.value(QStringLiteral("editor/fontSize"),
+                                   kEditorFontSizeDefault).toInt();
+        }
+    }
+    return clampedEditorFontSize(value);
 }
 
 QString localPathFromUrl(const QUrl &url)
@@ -248,11 +274,12 @@ void AppController::setEditorFontSize(int size)
     if (m_editorFontSize == clamped)
         return;
     m_editorFontSize = clamped;
-    const QString path = editorSettingsFilePath();
-    QDir().mkpath(QFileInfo(path).absolutePath());
-    QSettings settings(path, QSettings::IniFormat);
-    settings.setValue(QStringLiteral("editor/fontSize"), m_editorFontSize);
-    settings.sync();
+    for (const QString &path : editorSettingsFilePaths()) {
+        QDir().mkpath(QFileInfo(path).absolutePath());
+        QSettings settings(path, QSettings::IniFormat);
+        settings.setValue(QStringLiteral("editor/fontSize"), m_editorFontSize);
+        settings.sync();
+    }
     emit editorFontSizeChanged();
 }
 
