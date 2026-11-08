@@ -764,6 +764,19 @@ void WebView2Item::refreshGeometry()
     syncNativeBounds();
 }
 
+void WebView2Item::releaseNativeFocus()
+{
+    // A hidden WebView2 HWND can retain Win32 keyboard focus even after QML
+    // hides it.  Return focus to the Qt window so the editor can receive keys.
+#ifdef Q_OS_WIN
+    if (!window())
+        return;
+    const HWND parent = reinterpret_cast<HWND>(window()->winId());
+    if (parent)
+        SetFocus(parent);
+#endif
+}
+
 void WebView2Item::clearCookies()
 {
 #ifdef Q_OS_WIN

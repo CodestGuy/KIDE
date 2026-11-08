@@ -22,6 +22,39 @@ ApplicationWindow {
     onWidthChanged: problemSheet.scheduleNativeRefresh()
     onHeightChanged: problemSheet.scheduleNativeRefresh()
 
+    function restoreEditorFocus() {
+        // Hidden native WebView2 surfaces can retain Win32 focus even when
+        // their QML item is no longer focused.  Release that focus first.
+        if (luoguBrowserDialog.autoHidden)
+            luoguBrowserDialog.releaseNativeFocus()
+        if (problemSheet.minimized)
+            problemSheet.releaseNativeFocus()
+        if (!window.visible)
+            window.show()
+        window.requestActivate()
+        Qt.callLater(function() { editorPane.forceEditorFocus() })
+    }
+
+    Connections {
+        target: luoguBrowserDialog
+        function onAutoHiddenChanged() {
+            if (luoguBrowserDialog.autoHidden)
+                window.restoreEditorFocus()
+        }
+        function onOpenedChanged() {
+            if (!luoguBrowserDialog.opened)
+                window.restoreEditorFocus()
+        }
+    }
+
+    Connections {
+        target: problemSheet
+        function onMinimizedChanged() {
+            if (problemSheet.minimized)
+                window.restoreEditorFocus()
+        }
+    }
+
     // The window can become active before the QML editor has received focus
     // (notably when launched through a file association).  Restore editor focus
     // only when no QML item owns focus, so explicit focus in the console or a

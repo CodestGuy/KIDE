@@ -315,6 +315,10 @@ Dialog {
             })
     }
 
+    function releaseNativeFocus() {
+        web.releaseNativeFocus()
+    }
+
     function showCurrentPage() {
         // Set this before opening so Main.qml hides the ProblemSheet/native
         // problem WebView2 immediately, not one event-loop turn later.
@@ -980,7 +984,9 @@ Dialog {
     }
 
     modal: true
-    focus: true
+    // The hidden auto-submit page must not retain QML focus after its result
+    // card appears; otherwise the code editor stops receiving keystrokes.
+    focus: !autoHidden
     closePolicy: Popup.CloseOnEscape
     width: captchaOnly
            ? Math.min(620, parent ? parent.width - 20 : 600)

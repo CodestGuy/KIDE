@@ -30,6 +30,10 @@ Item {
         return Math.max(headerHeight, Math.min(maxSheetHeight, value))
     }
 
+    function releaseNativeFocus() {
+        problemWeb.releaseNativeFocus()
+    }
+
     function openSheet() {
         if (!OJ.ensureAccessChoice())
             return

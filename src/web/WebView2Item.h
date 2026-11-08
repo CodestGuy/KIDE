@@ -66,6 +66,8 @@ public:
     // Re-sync native bounds after a QML ancestor (ProblemSheet) was resized or
     // moved.  Native child HWNDs do not automatically follow a QML reparent.
     Q_INVOKABLE void refreshGeometry();
+    // Return Win32 focus to the Qt window after a native browser is hidden.
+    Q_INVOKABLE void releaseNativeFocus();
 
 signals:
     void urlChanged();
