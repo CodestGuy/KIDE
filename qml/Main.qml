@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Dialogs
 import QtQuick.Layouts
+import QtQuick.Window
 import KIDE 1.0
 import KIDE.Backend 1.0
 
@@ -12,6 +13,9 @@ ApplicationWindow {
     height: 800
     minimumWidth: 900
     minimumHeight: 600
+    // Open at the same size as the window's title-bar maximize button.  The
+    // startup overlay and its Canvas fill the maximized client area.
+    visibility: Window.Maximized
     visible: true
     color: Theme.background
     title: "KIDE — " + App.documentFileName + (App.documentModified ? " *" : "")
