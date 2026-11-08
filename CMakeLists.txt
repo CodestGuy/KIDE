@@ -12,6 +12,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 if(WIN32)
     enable_language(RC)
+    # KIDE.rc refers to KIDE.ico by a path relative to the resource directory.
+    set(CMAKE_RC_FLAGS "${CMAKE_RC_FLAGS} -I${CMAKE_CURRENT_SOURCE_DIR}/windows")
 endif()
 
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Network Qml Quick QuickControls2 QuickDialogs2)
@@ -105,6 +107,15 @@ if(WIN32)
 endif()
 
 set_source_files_properties(qml/theme/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+
+# Application icon used by the runtime window and QGuiApplication.  The same
+# artwork is embedded into KIDE.exe as a Windows icon resource via KIDE.rc.
+if(WIN32)
+    qt_add_resources(KIDE "kide_branding"
+        PREFIX "/"
+        FILES KIDE.png
+    )
+endif()
 
 qt_add_qml_module(KIDE
     URI KIDE

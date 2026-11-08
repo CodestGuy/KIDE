@@ -52,6 +52,7 @@ $shortcut = $shell.CreateShortcut($shortcutPath)
 $shortcut.TargetPath = $destinationExe
 $shortcut.WorkingDirectory = $Destination
 $shortcut.Description = 'KIDE - C++ contest IDE'
+$shortcut.IconLocation = $destinationExe + ',0'
 $shortcut.Save()
 
 # Keep Windows "Open with KIDE" pointed at this Medium-integrity,

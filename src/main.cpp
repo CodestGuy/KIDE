@@ -11,6 +11,7 @@
 #include <QBuffer>
 #include <QFileInfo>
 #include <QGuiApplication>
+#include <QIcon>
 #include <QImage>
 #include <QPainter>
 #include <QQmlApplicationEngine>
@@ -52,6 +53,7 @@ int main(int argc, char *argv[])
     QCoreApplication::setApplicationName(QStringLiteral("KIDE"));
     QCoreApplication::setApplicationVersion(QString::fromLatin1(kApplicationVersion));
     QGuiApplication::setApplicationDisplayName(QStringLiteral("KIDE"));
+    QGuiApplication::setWindowIcon(QIcon(QStringLiteral(":/KIDE.png")));
     migrateLegacySettings();
 
     // A predictable, customisable base style; every visible control is drawn by
@@ -165,6 +167,11 @@ int main(int argc, char *argv[])
         engine.loadFromModule("KIDE", "Main");
     if (engine.rootObjects().isEmpty())
         return 2;
+
+    // QQuickWindow does not automatically inherit the application icon on all
+    // Windows styles; apply the same embedded KIDE artwork explicitly.
+    if (auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst()))
+        window->setIcon(app.windowIcon());
 
     QObject::connect(&app, &QCoreApplication::aboutToQuit, &controller, &AppController::shutdown);
 
