@@ -33,6 +33,9 @@ qt_add_library(kide_core STATIC
     src/app/AppController.h
     src/app/AppController.cpp
 
+    src/account/KideLocalAccountManager.h
+    src/account/KideLocalAccountManager.cpp
+
     src/compiler/CompileSettings.h
     src/compiler/CompilerManager.h
     src/compiler/CompilerManager.cpp
@@ -91,6 +94,9 @@ target_link_libraries(kide_core
         Qt6::Qml
         Qt6::Quick
 )
+if (WIN32)
+    target_link_libraries(kide_core PUBLIC Advapi32)
+endif()
 
 if (MSVC)
     target_compile_options(kide_core PRIVATE /W4 /permissive-)
@@ -142,8 +148,11 @@ qt_add_qml_module(KIDE
         qml/components/ThinScrollBar.qml
         qml/components/Toast.qml
         qml/components/TopBar.qml
+        qml/components/account/KideAccountStatus.qml
         qml/components/startup/KideLightScan.qml
+        qml/components/startup/KideLoginView.qml
         qml/components/startup/KideMaskedSweep.qml
+        qml/components/startup/KideStartupOverlay.qml
         qml/theme/Theme.qml
     RESOURCES
         qml/components/startup/assets/k_outline.png

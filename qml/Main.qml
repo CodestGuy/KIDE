@@ -25,7 +25,6 @@ ApplicationWindow {
     // Only the supplied LightScan package is available.  The constant keeps the
     // splash swappable without touching the main-window flow.
     readonly property string startupAnimationStyle: "light-scan"
-    property bool startupUiReady: false
 
     onWidthChanged: problemSheet.scheduleNativeRefresh()
     onHeightChanged: problemSheet.scheduleNativeRefresh()
@@ -33,12 +32,8 @@ ApplicationWindow {
     function replayStartupAnimation() {
         if (startupAnimationStyle !== "light-scan")
             return
-        startupUiReady = false
         startupSplashLoader.active = false
-        Qt.callLater(function() {
-            startupSplashLoader.active = true
-            startupReadyTimer.restart()
-        })
+        Qt.callLater(function() { startupSplashLoader.active = true })
     }
 
     function restoreEditorFocus() {
@@ -196,9 +191,8 @@ ApplicationWindow {
         anchors.fill: parent
         z: 9999
         active: window.startupAnimationStyle === "light-scan"
-        sourceComponent: KideLightScan {
+        sourceComponent: KideStartupOverlay {
             anchors.fill: parent
-            readyToDismiss: window.startupUiReady
             onFinished: {
                 startupSplashLoader.active = false
                 Qt.callLater(window.restoreEditorFocus)
@@ -460,19 +454,9 @@ ApplicationWindow {
         }
     }
 
-    // The window is constructed and the event loop is running by this point;
-    // the splash still enforces its full 1.98s intro before accepting this flag.
-    Timer {
-        id: startupReadyTimer
-        interval: 250
-        repeat: false
-        onTriggered: window.startupUiReady = true
-    }
-
     Component.onCompleted: {
         editorPane.forceEditorFocus()
         editorPane.placeCursorInMainBody()
         startupCursorTimer.start()
-        startupReadyTimer.start()
     }
 }

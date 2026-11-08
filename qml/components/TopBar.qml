@@ -55,6 +55,10 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         spacing: 8
 
+        KideAccountStatus {
+            anchors.verticalCenter: parent.verticalCenter
+        }
+
         OJSelector {
             id: ojSelector
             anchors.verticalCenter: parent.verticalCenter

@@ -10,6 +10,12 @@ Item {
     property int scanDuration: 1350
     property real scanProgress: 0
     property bool introComplete: false
+    // Scene-graph-only transform used by KideStartupOverlay.  It never
+    // recreates or repaints the Canvas while moving the completed K.
+    property real logoOffsetX: 0
+    property real logoOffsetY: 0
+    property real logoScale: 1
+    signal introFinished()
     signal finished()
 
     visible: true
@@ -32,6 +38,11 @@ Item {
             dismiss.start()
     }
 
+    function dismissNow() {
+        if (!dismiss.running)
+            dismiss.start()
+    }
+
     onReadyToDismissChanged: requestDismiss()
     Component.onCompleted: { if (autoStart) start() }
 
@@ -41,7 +52,10 @@ Item {
         id: logoStage
         width: splash.logoSize
         height: width
-        anchors.centerIn: parent
+        x: (splash.width - width) / 2 + splash.logoOffsetX
+        y: (splash.height - height) / 2 + splash.logoOffsetY
+        scale: splash.logoScale
+        transformOrigin: Item.Center
         clip: false
 
         // Subtle initial outline while the scan approaches from offscreen.
@@ -85,6 +99,7 @@ Item {
         ScriptAction {
             script: {
                 splash.introComplete = true
+                splash.introFinished()
                 splash.requestDismiss()
             }
         }

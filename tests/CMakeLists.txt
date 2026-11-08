@@ -25,6 +25,7 @@ kide_add_unit_test(tst_appcontroller tst_appcontroller.cpp TestSupport.h)
 kide_add_unit_test(tst_smartedit tst_smartedit.cpp)
 kide_add_unit_test(tst_luogu tst_luogu.cpp)
 kide_add_unit_test(tst_ojauth tst_ojauth.cpp)
+kide_add_unit_test(tst_account tst_account.cpp)
 kide_add_unit_test(tst_captcha tst_captcha.cpp)
 kide_add_unit_test(tst_samplejudge tst_samplejudge.cpp TestSupport.h)
 
