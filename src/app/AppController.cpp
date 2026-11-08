@@ -14,6 +14,7 @@
 #include <QQuickTextDocument>
 #include <QRegularExpression>
 #include <QSaveFile>
+#include <QSettings>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTemporaryFile>
@@ -21,12 +22,43 @@
 #include <QTextDocument>
 #include <QTextCharFormat>
 
+#include <algorithm>
 #include <utility>
 
 namespace {
 
 constexpr qsizetype kConsoleLimitChars = 2 * 1024 * 1024;
 constexpr qsizetype kConsoleKeepChars = 1536 * 1024;
+constexpr int kEditorFontSizeMin = 8;
+constexpr int kEditorFontSizeMax = 36;
+constexpr int kEditorFontSizeDefault = 15;
+
+int clampedEditorFontSize(int size)
+{
+    return std::clamp(size, kEditorFontSizeMin, kEditorFontSizeMax);
+}
+
+QString editorSettingsFilePath()
+{
+    // AppLocalDataLocation is writable in normal Medium-integrity launches and
+    // in the managed Low-integrity development environment.  AppConfigLocation
+    // can be redirected to LocalLow when the process is Low integrity, which
+    // makes the preference appear to vanish on the next process launch.
+    const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+    return QDir(dir).filePath(QStringLiteral("settings.ini"));
+}
+
+int loadEditorFontSize()
+{
+    // Use the same writable INI configuration file as the compiler preference.
+    // The default QSettings native registry backend is not writable in every
+    // managed/Low-integrity launch environment.
+    QSettings settings(editorSettingsFilePath(), QSettings::IniFormat);
+    if (settings.contains(QStringLiteral("editor/fontSize")))
+        return clampedEditorFontSize(
+            settings.value(QStringLiteral("editor/fontSize"), kEditorFontSizeDefault).toInt());
+    return kEditorFontSizeDefault;
+}
 
 QString localPathFromUrl(const QUrl &url)
 {
@@ -70,6 +102,7 @@ AppController::AppController(QObject *parent)
     : QObject(parent)
     , m_monoFontFamily(chooseMonoFont())
 {
+    m_editorFontSize = loadEditorFontSize();
     m_statusMessage = QStringLiteral("就绪");
 
     connect(&m_document, &DocumentManager::contentReplaced, this, [this](const QString &text) {
@@ -207,6 +240,20 @@ QUrl AppController::saveDialogFile() const
     }
     return QUrl::fromLocalFile(
         QDir(defaultSaveDirectory()).filePath(m_document.fileName()));
+}
+
+void AppController::setEditorFontSize(int size)
+{
+    const int clamped = clampedEditorFontSize(size);
+    if (m_editorFontSize == clamped)
+        return;
+    m_editorFontSize = clamped;
+    const QString path = editorSettingsFilePath();
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    QSettings settings(path, QSettings::IniFormat);
+    settings.setValue(QStringLiteral("editor/fontSize"), m_editorFontSize);
+    settings.sync();
+    emit editorFontSizeChanged();
 }
 
 QUrl AppController::openDialogFolder() const

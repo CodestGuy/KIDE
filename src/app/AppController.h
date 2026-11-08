@@ -50,6 +50,8 @@ class AppController : public QObject
     Q_PROPERTY(QUrl saveDialogFolder READ saveDialogFolder NOTIFY saveDialogDefaultsChanged)
     Q_PROPERTY(QUrl saveDialogFile READ saveDialogFile NOTIFY saveDialogDefaultsChanged)
     Q_PROPERTY(QUrl openDialogFolder READ openDialogFolder NOTIFY saveDialogDefaultsChanged)
+    Q_PROPERTY(int editorFontSize READ editorFontSize WRITE setEditorFontSize
+                   NOTIFY editorFontSizeChanged)
 
     Q_PROPERTY(QString statusMessage READ statusMessage NOTIFY statusMessageChanged)
     Q_PROPERTY(QString compilerPath READ compilerPath NOTIFY toolchainChanged)
@@ -92,6 +94,7 @@ public:
     Q_INVOKABLE void clearConsole();
     Q_INVOKABLE void requestCompilerConfiguration();
     Q_INVOKABLE void setCompilerPath(const QUrl &url);
+    void setEditorFontSize(int size);
 
     void shutdown();
 
@@ -102,6 +105,7 @@ public:
     bool documentModified() const { return m_document.isModified(); }
     QString cppStandard() const;
     QString monoFontFamily() const { return m_monoFontFamily; }
+    int editorFontSize() const { return m_editorFontSize; }
 
     bool isCompiling() const { return m_compileInProgress; }
     bool compileSucceeded() const { return m_compileSucceeded; }
@@ -144,6 +148,7 @@ signals:
     void runStateChanged();
     void statusMessageChanged();
     void saveDialogDefaultsChanged();
+    void editorFontSizeChanged();
     void toolchainChanged();
     void consoleTextChanged();
     void consoleTruncatedChanged();
@@ -223,5 +228,6 @@ private:
 
     PendingIntent m_pendingIntent = PendingIntent::None;
     QString m_monoFontFamily;
+    int m_editorFontSize = 15;
     bool m_shuttingDown = false;
 };

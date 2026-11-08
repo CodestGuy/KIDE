@@ -18,6 +18,34 @@ Item {
 
     property int lineNumber: 1
     property int columnNumber: 1
+    property real wheelZoomAccumulator: 0
+
+    function handleEditorWheelZoom(event) {
+        let delta = event.angleDelta.y
+        if (delta === 0) {
+            // Pixel deltas are used by high-resolution touchpads.  Convert
+            // them to the same 120-unit step scale as a standard wheel.
+            delta = event.pixelDelta.y * 3
+        }
+        if (delta === 0)
+            return
+
+        root.wheelZoomAccumulator += delta
+        let steps = 0
+        while (root.wheelZoomAccumulator >= 120) {
+            root.wheelZoomAccumulator -= 120
+            steps++
+        }
+        while (root.wheelZoomAccumulator <= -120) {
+            root.wheelZoomAccumulator += 120
+            steps--
+        }
+        if (steps === 0)
+            return
+
+        App.editorFontSize = Math.max(8, Math.min(36, App.editorFontSize + steps))
+        Qt.callLater(root.ensureCursorVisible)
+    }
 
     readonly property int lineDigits: Math.max(2, String(codeArea.lineCount).length)
     readonly property real gutterWidth: Math.max(48,
@@ -102,6 +130,18 @@ Item {
         font: codeArea.font
     }
 
+    Connections {
+        target: App
+        function onEditorFontSizeChanged() {
+            Qt.callLater(root.ensureCursorVisible)
+        }
+    }
+
+    Shortcut {
+        sequence: "Ctrl+0"
+        onActivated: App.editorFontSize = 15
+    }
+
     Rectangle {
         id: gutter
         width: root.gutterWidth
@@ -156,7 +196,7 @@ Item {
             background: null
 
             font.family: App.monoFontFamily
-            font.pixelSize: 15
+            font.pixelSize: App.editorFontSize
             tabStopDistance: 4 * metrics.averageCharacterWidth
 
             leftPadding: 14
@@ -220,6 +260,17 @@ Item {
                         event.accepted = true
                         return
                     }
+                }
+            }
+
+            WheelHandler {
+                target: null
+                acceptedModifiers: Qt.ControlModifier
+                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                blocking: true
+                onWheel: function(event) {
+                    root.handleEditorWheelZoom(event)
+                    event.accepted = true
                 }
             }
         }
