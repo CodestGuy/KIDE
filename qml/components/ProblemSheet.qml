@@ -428,22 +428,23 @@ Item {
 
                 Rectangle {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 48
+                    Layout.preferredHeight: 64
                     color: Theme.surface
 
                     RowLayout {
                         anchors.fill: parent
                         anchors.leftMargin: 16
                         anchors.rightMargin: 12
-                        spacing: 8
+                        spacing: 10
 
                         TextField {
                             id: problemInput
-                            Layout.preferredWidth: 280
-                            Layout.maximumWidth: 420
-                            height: 30
+                            Layout.preferredWidth: 460
+                            Layout.maximumWidth: 560
+                            Layout.alignment: Qt.AlignVCenter
+                            height: 40
                             placeholderText: "题号 P1001 / P17810 / B2007 或官方链接"
-                            font.pixelSize: 12
+                            font.pixelSize: 15
                             color: Theme.textPrimary
                             placeholderTextColor: Theme.textMuted
                             selectByMouse: true
@@ -460,15 +461,20 @@ Item {
                         ActionButton {
                             text: OJ.loading ? "获取中…" : "加载"
                             compact: true
+                            implicitWidth: 110
+                            implicitHeight: 40
+                            textPixelSize: 15
+                            Layout.alignment: Qt.AlignVCenter
                             enabled: !OJ.loading
                             onClicked: root.loadProblem()
                         }
 
                         Text {
                             Layout.fillWidth: true
+                            Layout.alignment: Qt.AlignVCenter
                             text: OJ.statusText
                             color: OJ.errorText.length > 0 ? Theme.error : Theme.textMuted
-                            font.pixelSize: 10
+                            font.pixelSize: 12
                             elide: Text.ElideRight
                         }
                     }

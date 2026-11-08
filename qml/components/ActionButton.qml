@@ -9,6 +9,8 @@ AbstractButton {
     property bool compact: false
     property bool danger: false
     property bool emphasized: false
+    // Optional override for callers that need a larger primary action.
+    property int textPixelSize: compact ? 11 : 13
 
     implicitWidth: compact ? 62 : 88
     implicitHeight: compact ? 26 : 34
@@ -53,7 +55,7 @@ AbstractButton {
                 return Theme.accent
             return Theme.textPrimary
         }
-        font.pixelSize: root.compact ? 11 : 13
+        font.pixelSize: root.textPixelSize
         font.weight: Font.Medium
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
