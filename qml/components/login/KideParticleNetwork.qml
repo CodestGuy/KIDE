@@ -39,8 +39,12 @@ Item {
     property real attractionStrength: 0.03
     // Attraction is a smoothly accelerated velocity, never a positional
     // teleport.  The speed cap also protects against a large frame gap.
-    property real attractionMaxSpeed: 65
-    property real attractionRelease: 0.18
+    property real attractionMaxSpeed: 90
+    property real attractionRelease: 0.20
+    // Run the small Canvas a little faster only while the pointer is actually
+    // interacting, which keeps the smooth attraction responsive without
+    // making idle login screen use the same extra CPU.
+    readonly property int effectiveFps: hoverActive ? 45 : targetFps
 
     property int minParticles: 50
     property int maxParticles: 105
@@ -242,26 +246,6 @@ Item {
             canvas.requestPaint()
     }
 
-    HoverHandler {
-        id: hover
-        acceptedDevices: PointerDevice.Mouse
-        onHoveredChanged: {
-            root.hoverActive = hovered
-            root.mouseInside = hovered
-            if (!hovered)
-                root.clearMouse()
-            else
-                canvas.requestPaint()
-        }
-        onPointChanged: {
-            if (hovered) {
-                root.mouseX = point.position.x
-                root.mouseY = point.position.y
-                root.mouseInside = true
-            }
-        }
-    }
-
     Canvas {
         id: canvas
         anchors.fill: parent
@@ -344,7 +328,7 @@ Item {
     // the unnecessary 60 Hz scene-graph render loop on the login screen.
     Timer {
         id: frameTimer
-        interval: Math.max(16, Math.round(1000 / Math.max(1, root.targetFps)))
+        interval: Math.max(16, Math.round(1000 / Math.max(1, root.effectiveFps)))
         repeat: true
         running: root.active && root.visible && !root.windowMinimized
         onRunningChanged: {

@@ -67,19 +67,13 @@ Item {
                 splash.clearParticleHover()
         }
 
-        HoverHandler {
-            id: particleHover
-            acceptedDevices: PointerDevice.Mouse
-            onHoveredChanged: {
-                if (hovered)
-                    splash.setParticleHover(point.position.x, point.position.y)
-                else
-                    splash.clearParticleHover()
-            }
-            onPointChanged: {
-                if (hovered)
-                    splash.setParticleHover(point.position.x, point.position.y)
-            }
+        MouseArea {
+            anchors.fill: parent
+            hoverEnabled: true
+            acceptedButtons: Qt.AllButtons
+            onEntered: splash.setParticleHover(mouse.x, mouse.y)
+            onPositionChanged: splash.setParticleHover(mouse.x, mouse.y)
+            onExited: splash.clearParticleHover()
         }
     }
 
