@@ -28,6 +28,10 @@ Item {
         }
     }
     readonly property color actionColor: logoutMode ? Theme.error : Theme.success
+    // Perform the action only after the native popup has actually closed.
+    // Popup.Window.close() is asynchronous; opening the official login dialog
+    // from inside onClicked can otherwise be lost behind the closing popup.
+    property string pendingAuthAction: ""
 
     function closeMenu() {
         authMenu.close()
@@ -100,7 +104,16 @@ Item {
         modal: false
         focus: true
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-        onClosed: statusButton.forceActiveFocus()
+        onClosed: {
+            const action = root.pendingAuthAction
+            root.pendingAuthAction = ""
+            statusButton.forceActiveFocus()
+            if (action === "login") {
+                Qt.callLater(function() { OJ.beginLogin() })
+            } else if (action === "logout") {
+                Qt.callLater(function() { OJ.requestLogout() })
+            }
+        }
 
         background: Rectangle {
             color: Theme.surface
@@ -151,11 +164,8 @@ Item {
                 }
 
                 onClicked: {
+                    root.pendingAuthAction = root.logoutMode ? "logout" : "login"
                     authMenu.close()
-                    if (root.logoutMode)
-                        OJ.requestLogout()
-                    else
-                        OJ.beginLogin()
                 }
             }
 

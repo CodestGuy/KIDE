@@ -339,7 +339,9 @@ ApplicationWindow {
         }
 
         function onLoginDialogRequested() {
-            luoguBrowserDialog.openLogin()
+            // Let any native auth popup finish closing before opening the
+            // modal WebView2 dialog.
+            Qt.callLater(function() { luoguBrowserDialog.openLogin() })
         }
 
         function onLogoutDialogRequested() {
