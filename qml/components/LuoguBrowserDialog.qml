@@ -97,7 +97,10 @@ Dialog {
         languageText = ""
         codeLengthText = ""
         pointsText = ""
-        statusText = "请在官方页面完成登录；IDE 不读取或保存密码。"
+        statusText = "正在打开洛谷官方登录页…"
+        // Show the login window first.  WebView2 navigation is deferred by one
+        // event-loop turn so a click on the freshly shown auth menu never waits
+        // for page creation before the login window becomes visible.
         open()
         Qt.callLater(function() {
             // The logout flow moves the dialog off-screen.  QML moves the
@@ -106,11 +109,11 @@ Dialog {
             web.refreshGeometry()
             web.ensureVisible()
             web.raiseToTop()
+            if (String(web.currentUrl).indexOf("/auth/login") >= 0)
+                web.reload()
+            else
+                web.url = loginUrl
         })
-        if (String(web.currentUrl).indexOf("/auth/login") >= 0)
-            web.reload()
-        else
-            web.url = loginUrl
     }
 
     function openSubmission(id, code) {

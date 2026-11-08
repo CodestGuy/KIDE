@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Window
 import KIDE 1.0
 import KIDE.Backend 1.0
 
@@ -49,7 +50,7 @@ Item {
 
     Timer {
         id: authActionFallbackTimer
-        interval: 200
+        interval: 50
         repeat: false
         onTriggered: root.runPendingAuthAction()
     }
@@ -121,6 +122,16 @@ Item {
         modal: false
         focus: true
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        onOpened: {
+            // Popup.Window is a separate native window.  Activate it as soon
+            // as it is shown so the very first click lands on the green button
+            // rather than merely activating the popup window.
+            Qt.callLater(function() {
+                actionButton.forceActiveFocus()
+                if (actionButton.Window.window)
+                    actionButton.Window.window.requestActivate()
+            })
+        }
         onClosed: {
             root.runPendingAuthAction()
             statusButton.forceActiveFocus()
