@@ -34,13 +34,15 @@ Item {
     property real maxLineOpacity: 0.18
     property real maxMouseLineOpacity: 0.15
 
-    property real attractionInnerRadius: 100
-    property real attractionOuterRadius: 140
-    property real attractionStrength: 0.03
+    // A small dead core prevents every node collapsing onto exactly one point;
+    // the previous 100px core made the cursor neighbourhood appear inert.
+    property real attractionInnerRadius: 35
+    property real attractionOuterRadius: 220
+    property real attractionStrength: 0.06
     // Attraction is a smoothly accelerated velocity, never a positional
     // teleport.  The speed cap also protects against a large frame gap.
-    property real attractionMaxSpeed: 90
-    property real attractionRelease: 0.20
+    property real attractionMaxSpeed: 150
+    property real attractionRelease: 0.18
     // Run the small Canvas a little faster only while the pointer is actually
     // interacting, which keeps the smooth attraction responsive without
     // making idle login screen use the same extra CPU.
@@ -171,8 +173,8 @@ Item {
         // in/out smoothly at both ring edges.
         var response = 1 - Math.pow(1 - attractionStrength, dt * 60)
         var release = Math.exp(-dt / Math.max(0.02, attractionRelease))
-        var innerFade = 28
-        var outerFade = 32
+        var innerFade = 18
+        var outerFade = 40
 
         for (var i = 0; i < count; ++i) {
             var p = list[i]
