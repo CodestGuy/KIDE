@@ -37,6 +37,10 @@ Item {
     property real attractionInnerRadius: 100
     property real attractionOuterRadius: 140
     property real attractionStrength: 0.03
+    // Attraction is a smoothly accelerated velocity, never a positional
+    // teleport.  The speed cap also protects against a large frame gap.
+    property real attractionMaxSpeed: 65
+    property real attractionRelease: 0.18
 
     property int minParticles: 50
     property int maxParticles: 105
@@ -102,6 +106,8 @@ Item {
                 y: margin + Math.random() * Math.max(1, height - 2 * margin),
                 vx: Math.cos(angle) * speed,
                 vy: Math.sin(angle) * speed,
+                axv: 0,
+                ayv: 0,
                 radius: radius,
                 opacity: opacity
             })
@@ -155,8 +161,14 @@ Item {
         var my = mouseY
         var inner2 = attractionInnerRadius * attractionInnerRadius
         var outer2 = attractionOuterRadius * attractionOuterRadius
-        // Frame-rate-corrected attraction: the same convergence at 60/120/144Hz.
-        var k = 1 - Math.pow(1 - attractionStrength, dt * 60)
+        // The old implementation moved particles directly toward the cursor,
+        // which caused a visible jump whenever a particle entered the ring.
+        // Attraction is now an independently accelerated velocity and is faded
+        // in/out smoothly at both ring edges.
+        var response = 1 - Math.pow(1 - attractionStrength, dt * 60)
+        var release = Math.exp(-dt / Math.max(0.02, attractionRelease))
+        var innerFade = 28
+        var outerFade = 32
 
         for (var i = 0; i < count; ++i) {
             var p = list[i]
@@ -164,16 +176,40 @@ Item {
             p.y += p.vy * dt
             clampParticle(p)
 
+            var influence = 0
+            var dx = 0
+            var dy = 0
+            var d2 = 0
             if (mouse) {
-                var dx = mx - p.x
-                var dy = my - p.y
-                var d2 = dx * dx + dy * dy
-                if (d2 >= inner2 && d2 < outer2) {
-                    p.x += dx * k
-                    p.y += dy * k
-                    clampParticle(p)
+                dx = mx - p.x
+                dy = my - p.y
+                d2 = dx * dx + dy * dy
+                if (d2 > 0.0001 && d2 >= inner2 && d2 < outer2) {
+                    var d = Math.sqrt(d2)
+                    var enterT = Math.min(1, Math.max(0, (attractionOuterRadius - d) / outerFade))
+                    var leaveT = Math.min(1, Math.max(0, (d - attractionInnerRadius) / innerFade))
+                    // Smoothstep both edges; no position discontinuity when a
+                    // particle crosses either ring boundary.
+                    enterT = enterT * enterT * (3 - 2 * enterT)
+                    leaveT = leaveT * leaveT * (3 - 2 * leaveT)
+                    influence = enterT * leaveT
                 }
             }
+
+            if (influence > 0) {
+                var inv = 1 / Math.sqrt(d2)
+                var desiredVx = dx * inv * attractionMaxSpeed * influence
+                var desiredVy = dy * inv * attractionMaxSpeed * influence
+                p.axv += (desiredVx - p.axv) * response
+                p.ayv += (desiredVy - p.ayv) * response
+            } else {
+                p.axv *= release
+                p.ayv *= release
+            }
+
+            p.x += p.axv * dt
+            p.y += p.ayv * dt
+            clampParticle(p)
         }
     }
 
