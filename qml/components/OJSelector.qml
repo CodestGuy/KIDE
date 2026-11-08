@@ -10,7 +10,7 @@ import KIDE.Backend 1.0
 Item {
     id: root
 
-    implicitWidth: 176
+    implicitWidth: 194
     implicitHeight: 34
 
     AbstractButton {
@@ -41,19 +41,16 @@ Item {
         onClicked: {
             if (!OJ.ensureAccessChoice())
                 return
+            authStatus.closeMenu()
             platformPopup.open()
         }
     }
 
-    Text {
+    OJAuthStatusButton {
+        id: authStatus
         anchors.left: button.right
         anchors.leftMargin: 8
         anchors.verticalCenter: parent.verticalCenter
-        width: root.width - button.width - 8
-        text: OJ.authStateText
-        color: OJ.guest ? Theme.textMuted : Theme.textSecondary
-        font.pixelSize: 11
-        elide: Text.ElideRight
     }
 
     Popup {
@@ -66,6 +63,7 @@ Item {
         modal: false
         focus: true
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        onOpened: authStatus.closeMenu()
 
         background: Rectangle {
             color: Theme.surface
@@ -124,6 +122,7 @@ Item {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
+                        authStatus.closeMenu()
                         OJ.selectPlatform("luogu")
                         platformPopup.close()
                     }

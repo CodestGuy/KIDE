@@ -224,6 +224,18 @@ ApplicationWindow {
         onLoginRequested: problemSheet.openSheet()
     }
 
+    OJLogoutConfirmDialog {
+        id: ojLogoutConfirmDialog
+        onContinueRequested: {
+            window.nativeModalActive = false
+            luoguBrowserDialog.startLogout()
+        }
+        onCancelRequested: {
+            window.nativeModalActive = false
+            OJ.cancelLogout()
+        }
+    }
+
     LuoguBrowserDialog {
         id: luoguBrowserDialog
     }
@@ -328,6 +340,15 @@ ApplicationWindow {
 
         function onLoginDialogRequested() {
             luoguBrowserDialog.openLogin()
+        }
+
+        function onLogoutDialogRequested() {
+            if (luoguBrowserDialog.submissionInProgress) {
+                window.nativeModalActive = true
+                ojLogoutConfirmDialog.open()
+            } else {
+                luoguBrowserDialog.startLogout()
+            }
         }
 
         function onSubmissionDialogRequested(problemId) {

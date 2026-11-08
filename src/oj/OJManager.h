@@ -2,6 +2,7 @@
 
 #include "luogu/LuoguProblemProvider.h"
 #include "luogu/LuoguProvider.h"
+#include "oj/OJAuthStore.h"
 
 #include <QObject>
 #include <QVariantList>
@@ -15,8 +16,12 @@ class OJManager : public QObject
     Q_PROPERTY(QString platformId READ platformId NOTIFY platformChanged)
     Q_PROPERTY(QString platformName READ platformName NOTIFY platformChanged)
     Q_PROPERTY(QString authStateText READ authStateText NOTIFY authChanged)
+    Q_PROPERTY(QString authStateName READ authStateName NOTIFY authChanged)
     Q_PROPERTY(bool guest READ isGuest NOTIFY authChanged)
     Q_PROPERTY(bool loggedIn READ isLoggedIn NOTIFY authChanged)
+    Q_PROPERTY(bool authBusy READ isAuthBusy NOTIFY authChanged)
+    Q_PROPERTY(bool canLogin READ canLogin NOTIFY authChanged)
+    Q_PROPERTY(bool canLogout READ canLogout NOTIFY authChanged)
     Q_PROPERTY(bool remoteSubmitAvailable READ remoteSubmitAvailable CONSTANT)
     Q_PROPERTY(QString remoteSubmitReason READ remoteSubmitReason CONSTANT)
     Q_PROPERTY(bool needsAccessChoice READ needsAccessChoice NOTIFY authChanged)
@@ -47,7 +52,21 @@ public:
     Q_INVOKABLE void requestRemoteSubmit();
     // Called only after a real official page has exposed a logged-in user.
     Q_INVOKABLE void confirmLogin(const QString &user);
+    Q_INVOKABLE void confirmLoginForPlatform(const QString &platformId,
+                                              const QString &user);
     Q_INVOKABLE void markLoginUnconfirmed(const QString &reason = {});
+    Q_INVOKABLE void markLoginUnconfirmedForPlatform(const QString &platformId,
+                                                      const QString &reason = {});
+    Q_INVOKABLE void markSessionExpired(const QString &reason = {});
+    // Starts the real platform logout flow; the platform is captured now.
+    Q_INVOKABLE void requestLogout();
+    Q_INVOKABLE void beginLogout();
+    Q_INVOKABLE void confirmLogout();
+    Q_INVOKABLE void confirmLogoutForPlatform(const QString &platformId);
+    Q_INVOKABLE void failLogout(const QString &reason = {});
+    Q_INVOKABLE void failLogoutForPlatform(const QString &platformId,
+                                            const QString &reason = {});
+    Q_INVOKABLE void cancelLogout();
     Q_INVOKABLE void logout();
     Q_INVOKABLE void copyToClipboard(const QString &text);
     Q_INVOKABLE void requestSubmissionDialog(const QString &problemId);
@@ -62,11 +81,15 @@ public:
     QString platformId() const { return m_provider.id(); }
     QString platformName() const { return m_provider.displayName(); }
     QString authStateText() const;
-    bool isGuest() const { return m_provider.authState() == OJProvider::AuthState::Guest; }
-    bool isLoggedIn() const { return m_provider.authState() == OJProvider::AuthState::LoggedIn; }
+    QString authStateName() const;
+    bool isGuest() const;
+    bool isLoggedIn() const;
+    bool isAuthBusy() const;
+    bool canLogin() const;
+    bool canLogout() const;
     bool remoteSubmitAvailable() const { return m_provider.supportsRemoteSubmit(); }
     QString remoteSubmitReason() const { return m_provider.remoteSubmitUnavailableReason(); }
-    bool needsAccessChoice() const { return m_provider.authState() == OJProvider::AuthState::Unknown; }
+    bool needsAccessChoice() const;
     QString loggedInUser() const { return m_loggedInUser; }
 
     QString problemId() const { return m_problem.problemId; }
@@ -92,6 +115,7 @@ signals:
     void statusChanged();
     void accessDialogRequested();
     void loginDialogRequested();
+    void logoutDialogRequested();
     void submissionDialogRequested(const QString &problemId);
     void autoPreviewRequested(const QString &problemId);
     void resultPreviewRequested(const QString &recordId);
@@ -101,12 +125,21 @@ signals:
     void notificationRequested(const QString &message, bool isError);
 
 private:
+    OJProvider::AuthState currentAuthState() const;
+    void setStateForPlatform(const QString &platformId, OJProvider::AuthState state,
+                             const QString &user = {});
+    void setAuthStateHint(const QString &state);
     void setLoading(bool loading);
     void setError(const QString &error);
     void setStatus(const QString &status);
     void handleProblemLoaded(const ProblemData &problem);
     void handleLoadFailed(const QString &message);
 
+    OJAuthStore m_authStore;
+    QString m_loginPlatformId;
+    QString m_logoutPlatformId;
+    quint64 m_loginRequestToken = 0;
+    quint64 m_logoutRequestToken = 0;
     LuoguProvider m_provider;
     LuoguProblemProvider m_problemProvider;
     ProblemData m_problem;

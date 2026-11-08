@@ -64,11 +64,27 @@ Dialog {
     property int fillRequestId: 0
     property int languageRetries: 0
     property int fillVerifyRetries: 0
+    property bool logoutActive: false
+    property string logoutPlatformId: ""
+    property int logoutAttempts: 0
+    property bool logoutPostIssued: false
+    readonly property bool submissionInProgress: autoActive
+        && autoPhase !== "Finished" && autoPhase !== "Failed"
+        && autoPhase !== "Cancelled" && autoPhase !== "NeedLogin"
 
     readonly property string loginUrl: "https://www.luogu.com.cn/auth/login"
     readonly property string baseProblemUrl: "https://www.luogu.com.cn/problem/"
 
+    function resetDialogForVisibleUse() {
+        root.opacity = 1
+        root.autoHidden = false
+        root.modal = true
+        root.x = parent ? Math.round((parent.width - width) / 2) : 0
+        root.y = parent ? Math.round((parent.height - height) / 2) : 0
+    }
+
     function openLogin() {
+        resetDialogForVisibleUse()
         pageVisible = true
         mode = "login"
         problemId = ""
@@ -83,6 +99,14 @@ Dialog {
         pointsText = ""
         statusText = "请在官方页面完成登录；IDE 不读取或保存密码。"
         open()
+        Qt.callLater(function() {
+            // The logout flow moves the dialog off-screen.  QML moves the
+            // dialog back on open, but the native WebView2 child must be
+            // explicitly rebound to the new scene position.
+            web.refreshGeometry()
+            web.ensureVisible()
+            web.raiseToTop()
+        })
         if (String(web.currentUrl).indexOf("/auth/login") >= 0)
             web.reload()
         else
@@ -90,6 +114,7 @@ Dialog {
     }
 
     function openSubmission(id, code) {
+        resetDialogForVisibleUse()
         pageVisible = true
         mode = "submit"
         problemId = id
@@ -104,7 +129,146 @@ Dialog {
         pointsText = ""
         statusText = "代码快照已创建；请在官方页面检查语言并手动提交。"
         open()
+        Qt.callLater(function() {
+            web.refreshGeometry()
+            web.ensureVisible()
+            web.raiseToTop()
+        })
         web.url = baseProblemUrl + id
+    }
+
+    function startLogout() {
+        if (root.logoutActive || OJ.authStateName !== "loggingOut")
+            return
+        root.logoutActive = true
+        root.logoutPlatformId = OJ.platformId
+        root.logoutAttempts = 0
+        root.logoutPostIssued = false
+        root.mode = "logout"
+        root.statusText = "正在请求洛谷官方退出登录…"
+        root.pageVisible = false
+        root.captchaOnly = false
+        root.autoHidden = false
+        // Stop pending submission/captcha polling, but keep autoSubmitTriggered
+        // and recordId intact so an already accepted submission is never resent.
+        autoConfirmTimer.stop()
+        judgePollTimer.stop()
+        openPageTimer.stop()
+        fillTimer.stop()
+        languageTimer.stop()
+        fillTimeoutTimer.stop()
+        fillVerifyTimer.stop()
+        extractTimer.stop()
+        autoTriggerTimer.stop()
+        captchaProbeTimer.stop()
+        captchaRefreshTimer.stop()
+        captchaVerifyTimer.stop()
+        captchaCssTimer.stop()
+        if (root.autoActive) {
+            root.autoActive = false
+            root.autoPhase = "Cancelled"
+            root.autoMessage = "已请求退出登录；未完成的页面操作已停止。"
+        }
+        // Keep the native controller visible for initialization, but move the
+        // whole dialog off-screen.  Logout is an official-page operation and
+        // must not disrupt the public problem sheet.
+        root.opacity = 0
+        root.modal = false
+        root.x = -10000
+        root.y = -10000
+        root.open()
+        logoutPageTimer.start()
+        logoutVerifyTimer.stop()
+        if (String(web.currentUrl).indexOf("https://www.luogu.com.cn/") === 0)
+            web.reload()
+        else
+            web.navigateTo("https://www.luogu.com.cn/")
+    }
+
+    function performOfficialLogout() {
+        if (!root.logoutActive)
+            return
+        logoutVerifyTimer.stop()
+        logoutPageTimer.restart()
+        root.statusText = "正在调用洛谷官方退出接口…"
+        web.runJavaScript(
+            "(function(){" +
+            "try{" +
+            " const visible=function(e){const r=e.getBoundingClientRect();return r.width>1&&r.height>1;};" +
+            " const nodes=Array.from(document.querySelectorAll('a,button'));" +
+            " const logout=nodes.find(function(e){return /退出登录/.test((e.textContent||'').trim())&&visible(e);});" +
+            " if(logout){window.__kideLogoutState='clicked';logout.click();return 'clicked';}" +
+            " const token=(document.querySelector('meta[name=\"csrf-token\"]')||{}).content||'';" +
+            " if(!token){window.__kideLogoutState='no-token';return 'no-token';}" +
+            " window.__kideLogoutState='posting';" +
+            " fetch('/auth/logout',{method:'POST',credentials:'same-origin',headers:{'X-CSRF-Token':token,'X-Requested-With':'XMLHttpRequest'}})" +
+            "  .then(function(r){window.__kideLogoutState='status:'+r.status;return r.text();})" +
+            "  .then(function(){window.__kideLogoutStateDone=true;})" +
+            "  .catch(function(e){window.__kideLogoutState='error';});" +
+            " return 'posted';" +
+            "}catch(e){window.__kideLogoutState='exception';return 'error';}})()",
+            function(result) {
+                const value = String(root.decodedResult(result))
+                root.logoutPostIssued = value === "posted" || value === "clicked"
+                root.statusText = value === "no-token"
+                    ? "未找到官方安全令牌，正在检查会话结果…"
+                    : "等待洛谷确认退出结果…"
+                logoutVerifyTimer.start()
+            })
+    }
+
+    function verifyLogout() {
+        if (!root.logoutActive)
+            return
+        logoutVerifyTimer.stop()
+        web.runJavaScript(
+            "(function(){" +
+            "try{" +
+            " const visible=function(e){const r=e.getBoundingClientRect();return r.width>1&&r.height>1;};" +
+            " const login=document.querySelector('a[href*=\"/auth/login\"]');" +
+            " if(login&&visible(login))return '';" +
+            " const links=Array.from(document.querySelectorAll('a[href]'));" +
+            " const labels=/^(个人中心|用户设置|练习情况|我的题库|收藏夹|通知|主页|个人主页|退出登录|登录|注册)$/;" +
+            " for(const e of links){" +
+            "  const href=e.getAttribute('href')||'';" +
+            "  if(!/^\\/user\\/[0-9]+$/.test(href)||!visible(e))continue;" +
+            "  const t=(e.getAttribute('data-user-name')||e.textContent||'').trim();" +
+            "  if(t&&!labels.test(t))return t;" +
+            " }" +
+            " const named=document.querySelector('.user-name, [data-user-name]');" +
+            " if(named){const t=(named.getAttribute('data-user-name')||named.textContent||'').trim();if(t&&!labels.test(t))return t;}" +
+            " return '';" +
+            "}catch(e){return '';}})()",
+            function(result) {
+                if (!root.logoutActive)
+                    return
+                const user = String(root.decodedResult(result)).trim()
+                if (user.length === 0) {
+                    root.logoutActive = false
+                    root.logoutPostIssued = false
+                    logoutPageTimer.stop()
+                    root.statusText = "已通过洛谷官方退出登录。"
+                    OJ.confirmLogoutForPlatform(root.logoutPlatformId)
+                    root.close()
+                    return
+                }
+
+                // The official page still exposes a logged-in user.  Do not
+                // clear cookies: report a retryable failure instead.
+                root.finishLogoutFailure("官方页面仍显示已登录账号：" + user)
+            })
+    }
+
+    function finishLogoutFailure(message) {
+        if (!root.logoutActive)
+            return
+        root.logoutActive = false
+        root.logoutPostIssued = false
+        logoutVerifyTimer.stop()
+        logoutPageTimer.stop()
+        root.statusText = message
+        OJ.failLogoutForPlatform(root.logoutPlatformId, message)
+        root.close()
     }
 
     function startAutoSubmission(id, code, title, preview) {
@@ -1065,14 +1229,10 @@ Dialog {
                     onClicked: OJ.copyToClipboard(root.sourceCode)
                 }
                 ActionButton {
-                    visible: OJ.loggedIn
+                    visible: OJ.canLogout
                     text: "退出登录"
                     compact: true
-                    onClicked: {
-                        web.clearCookies()
-                        OJ.logout()
-                        root.close()
-                    }
+                    onClicked: OJ.requestLogout()
                 }
                 ActionButton {
                     text: "关闭"
@@ -1093,6 +1253,22 @@ Dialog {
 
             onLoadFinished: function(success, error) {
                 openPageTimer.stop()
+                if (root.logoutActive) {
+                    if (!success) {
+                        root.finishLogoutFailure("洛谷官方退出页面加载失败：" + error)
+                        return
+                    }
+                    if (root.logoutPostIssued) {
+                        logoutVerifyTimer.start()
+                        return
+                    }
+                    if (root.logoutAttempts++ > 1) {
+                        root.finishLogoutFailure("洛谷官方退出流程未能完成。")
+                        return
+                    }
+                    root.performOfficialLogout()
+                    return
+                }
                 if (!success) {
                     root.statusText = "官方页面加载失败：" + error
                     if (root.autoActive) {
@@ -1110,6 +1286,7 @@ Dialog {
                     } else if (String(web.currentUrl).indexOf("/auth/login") >= 0) {
                         root.autoPhase = "NeedLogin"
                         root.autoMessage = "登录会话已失效；不会提交，也不会自动显示官方网页。请通过顶部登录入口重新登录。"
+                        OJ.markSessionExpired("自动提交流程发现洛谷登录会话已失效。")
                     } else if (root.mode === "submit") {
                         root.autoPhase = "WaitingForEditor"
                         root.autoMessage = "官方提交页已加载，正在准备编辑器…"
@@ -1196,9 +1373,23 @@ Dialog {
         interval: 900
         repeat: false
         onTriggered: {
-            if (!OJ.loggedIn && root.opened)
+            if (!root.logoutActive && !OJ.loggedIn && root.opened)
                 root.checkLogin()
         }
+    }
+
+    Timer {
+        id: logoutVerifyTimer
+        interval: 1000
+        repeat: false
+        onTriggered: root.verifyLogout()
+    }
+
+    Timer {
+        id: logoutPageTimer
+        interval: 12000
+        repeat: false
+        onTriggered: root.finishLogoutFailure("等待洛谷官方退出结果超时。")
     }
 
     Timer {
@@ -1477,6 +1668,13 @@ Dialog {
     }
 
     onClosed: {
+        logoutVerifyTimer.stop()
+        logoutPageTimer.stop()
+        if (root.logoutActive) {
+            // The hidden browser was closed before the official result arrived.
+            root.logoutActive = false
+            OJ.cancelLogout()
+        }
         loginProbeTimer.stop()
         fillTimer.stop()
         languageTimer.stop()
@@ -1497,7 +1695,9 @@ Dialog {
             autoMessage = "自动提交已取消，未执行正式提交。"
             autoActive = false
         }
-        if (!OJ.loggedIn)
+        if (!OJ.loggedIn
+                && OJ.authStateName !== "loggedOut"
+                && OJ.authStateName !== "logoutFailed")
             OJ.markLoginUnconfirmed("登录未完成")
     }
 }

@@ -47,28 +47,120 @@ OJManager::OJManager(QObject *parent)
         m_loggedInUser = rememberedUser;
         m_provider.applyAuthState(OJProvider::AuthState::LoggedIn);
         m_status = QStringLiteral("已恢复洛谷登录：%1").arg(rememberedUser);
+    } else {
+        // Preserve the clearly-known signed-out state across restarts instead
+        // of showing "状态未知" after a successful official logout.  Unknown is
+        // still used on a first run, where the access chooser is appropriate.
+        const QString hint =
+            settings.value(QStringLiteral("oj/luoguAuthState")).toString();
+        if (hint == QStringLiteral("loggedOut")
+            || hint == QStringLiteral("guest")) {
+            m_provider.applyAuthState(OJProvider::AuthState::LoggedOut);
+            m_status = QStringLiteral("当前未登录洛谷。");
+        } else if (hint == QStringLiteral("sessionExpired")) {
+            m_provider.applyAuthState(OJProvider::AuthState::SessionExpired);
+            m_status = QStringLiteral("洛谷登录会话已过期，请重新登录。");
+        }
     }
+    m_authStore.setState(platformId(), m_provider.authState(), m_loggedInUser);
+}
+
+OJProvider::AuthState OJManager::currentAuthState() const
+{
+    return m_authStore.stateFor(platformId());
 }
 
 QString OJManager::authStateText() const
 {
-    switch (m_provider.authState()) {
+    switch (currentAuthState()) {
     case OJProvider::AuthState::Guest:
-        return QStringLiteral("仅浏览");
+    case OJProvider::AuthState::LoggedOut:
+        return QStringLiteral("未登录");
     case OJProvider::AuthState::LoggedIn:
         return QStringLiteral("已登录");
     case OJProvider::AuthState::Checking:
-        return QStringLiteral("检查中");
+        return QStringLiteral("检查中…");
     case OJProvider::AuthState::LoggingIn:
-        return QStringLiteral("登录中");
+        return QStringLiteral("登录中…");
+    case OJProvider::AuthState::LoggingOut:
+        return QStringLiteral("退出中…");
     case OJProvider::AuthState::SessionExpired:
-        return QStringLiteral("会话过期");
+        return QStringLiteral("登录已过期");
     case OJProvider::AuthState::LoginFailed:
         return QStringLiteral("登录失败");
+    case OJProvider::AuthState::LogoutFailed:
+        return QStringLiteral("退出失败");
     case OJProvider::AuthState::Unknown:
     default:
-        return QStringLiteral("未确认");
+        return QStringLiteral("状态未知");
     }
+}
+
+QString OJManager::authStateName() const
+{
+    switch (currentAuthState()) {
+    case OJProvider::AuthState::Guest:
+        return QStringLiteral("guest");
+    case OJProvider::AuthState::LoggedOut:
+        return QStringLiteral("loggedOut");
+    case OJProvider::AuthState::Checking:
+        return QStringLiteral("checking");
+    case OJProvider::AuthState::LoggingIn:
+        return QStringLiteral("loggingIn");
+    case OJProvider::AuthState::LoggedIn:
+        return QStringLiteral("loggedIn");
+    case OJProvider::AuthState::LoggingOut:
+        return QStringLiteral("loggingOut");
+    case OJProvider::AuthState::SessionExpired:
+        return QStringLiteral("sessionExpired");
+    case OJProvider::AuthState::LoginFailed:
+        return QStringLiteral("loginFailed");
+    case OJProvider::AuthState::LogoutFailed:
+        return QStringLiteral("logoutFailed");
+    case OJProvider::AuthState::Unknown:
+    default:
+        return QStringLiteral("unknown");
+    }
+}
+
+bool OJManager::isGuest() const
+{
+    const auto state = currentAuthState();
+    return state == OJProvider::AuthState::Guest
+        || state == OJProvider::AuthState::LoggedOut;
+}
+
+bool OJManager::isLoggedIn() const
+{
+    return currentAuthState() == OJProvider::AuthState::LoggedIn;
+}
+
+bool OJManager::isAuthBusy() const
+{
+    const auto state = currentAuthState();
+    return state == OJProvider::AuthState::Checking
+        || state == OJProvider::AuthState::LoggingIn
+        || state == OJProvider::AuthState::LoggingOut;
+}
+
+bool OJManager::canLogin() const
+{
+    const auto state = currentAuthState();
+    return !isAuthBusy() && state != OJProvider::AuthState::LoggedIn
+        && state != OJProvider::AuthState::LogoutFailed;
+}
+
+bool OJManager::canLogout() const
+{
+    const auto state = currentAuthState();
+    return !isAuthBusy()
+        && (state == OJProvider::AuthState::LoggedIn
+            || state == OJProvider::AuthState::LogoutFailed);
+}
+
+bool OJManager::needsAccessChoice() const
+{
+    return currentAuthState() == OJProvider::AuthState::Unknown;
 }
 
 QString OJManager::webAssetsDirectory() const
@@ -94,6 +186,13 @@ void OJManager::selectPlatform(const QString &platformId)
         setStatus(QStringLiteral("当前版本只支持洛谷。"));
         return;
     }
+
+    // Luogu is currently the only registered provider.  Keeping the current
+    // state in the per-platform store still makes the selected-platform lookup
+    // explicit and leaves the future provider registry isolated by ID.
+    const auto state = m_authStore.stateFor(platformId);
+    m_loggedInUser = m_authStore.userFor(platformId);
+    m_provider.applyAuthState(state);
     emit platformChanged();
     if (needsAccessChoice())
         ensureAccessChoice();
@@ -101,7 +200,7 @@ void OJManager::selectPlatform(const QString &platformId)
 
 bool OJManager::ensureAccessChoice()
 {
-    if (m_provider.authState() == OJProvider::AuthState::Unknown) {
+    if (needsAccessChoice()) {
         emit accessDialogRequested();
         return false;
     }
@@ -110,9 +209,40 @@ bool OJManager::ensureAccessChoice()
 
 void OJManager::setGuestMode()
 {
+    m_authStore.setState(platformId(), OJProvider::AuthState::Guest);
+    m_authStore.clearUser(platformId());
+    m_loggedInUser.clear();
+    QSettings().remove(QStringLiteral("oj/luoguUser"));
+    QSettings(QStringLiteral("ContestIDE"), QStringLiteral("ContestIDE"))
+        .remove(QStringLiteral("oj/luoguUser"));
     m_provider.setGuestMode();
+    setAuthStateHint(QStringLiteral("guest"));
     m_status = QStringLiteral("仅浏览模式：可阅读题面、运行本地样例，不能提交。");
     emit statusChanged();
+}
+
+void OJManager::setAuthStateHint(const QString &state)
+{
+    if (platformId() == QStringLiteral("luogu"))
+        QSettings().setValue(QStringLiteral("oj/luoguAuthState"), state);
+}
+
+void OJManager::setStateForPlatform(const QString &platformId,
+                                    OJProvider::AuthState state,
+                                    const QString &user)
+{
+    if (platformId.isEmpty())
+        return;
+    m_authStore.setState(platformId, state, user);
+    if (platformId == this->platformId()) {
+        m_loggedInUser = m_authStore.userFor(platformId);
+        // OJProvider is retained as the per-provider compatibility surface;
+        // OJAuthStore remains the source of truth for platform isolation.
+        m_provider.applyAuthState(state);
+    } else {
+        emit authChanged();
+        emit statusChanged();
+    }
 }
 
 void OJManager::requestRemoteSubmit()
@@ -127,9 +257,11 @@ void OJManager::requestRemoteSubmit()
 
 void OJManager::beginLogin()
 {
-    if (isLoggedIn())
+    if (isLoggedIn() || isAuthBusy())
         return;
-    m_provider.applyAuthState(OJProvider::AuthState::LoggingIn);
+    m_loginPlatformId = platformId();
+    m_loginRequestToken = m_authStore.beginRequest(m_loginPlatformId);
+    setStateForPlatform(m_loginPlatformId, OJProvider::AuthState::LoggingIn);
     m_status = QStringLiteral("请在 IDE 内的洛谷官方登录页完成登录。");
     emit statusChanged();
     emit loginDialogRequested();
@@ -142,47 +274,198 @@ void OJManager::requestLogin()
 
 void OJManager::confirmLogin(const QString &user)
 {
+    confirmLoginForPlatform(m_loginPlatformId.isEmpty() ? platformId()
+                                                        : m_loginPlatformId,
+                            user);
+}
+
+void OJManager::confirmLoginForPlatform(const QString &platformId,
+                                        const QString &user)
+{
     const QString trimmed = user.trimmed();
     if (trimmed.isEmpty()) {
-        markLoginUnconfirmed(QStringLiteral("官方页面没有提供可确认的登录用户。"));
+        markLoginUnconfirmedForPlatform(
+            platformId, QStringLiteral("官方页面没有提供可确认的登录用户。"));
         return;
     }
-    m_loggedInUser = trimmed;
-    QSettings settings;
-    settings.setValue(QStringLiteral("oj/luoguUser"), trimmed);
-    QSettings(QStringLiteral("ContestIDE"), QStringLiteral("ContestIDE"))
-        .setValue(QStringLiteral("oj/luoguUser"), trimmed);
-    m_provider.applyAuthState(OJProvider::AuthState::LoggedIn);
-    m_status = QStringLiteral("已登录洛谷：%1").arg(trimmed);
-    emit authChanged();
-    emit statusChanged();
-    emit notificationRequested(QStringLiteral("已确认洛谷登录状态：%1").arg(trimmed), false);
+    if (platformId == m_loginPlatformId
+        && m_loginRequestToken != 0
+        && !m_authStore.isRequestCurrent(platformId, m_loginRequestToken)) {
+        return;
+    }
+
+    setStateForPlatform(platformId, OJProvider::AuthState::LoggedIn, trimmed);
+    if (platformId == QStringLiteral("luogu")) {
+        QSettings settings;
+        settings.setValue(QStringLiteral("oj/luoguUser"), trimmed);
+        setAuthStateHint(QStringLiteral("loggedIn"));
+        QSettings(QStringLiteral("ContestIDE"), QStringLiteral("ContestIDE"))
+            .setValue(QStringLiteral("oj/luoguUser"), trimmed);
+    }
+    if (platformId == this->platformId()) {
+        m_loggedInUser = trimmed;
+        m_status = QStringLiteral("已登录%1：%2").arg(platformName(), trimmed);
+        emit statusChanged();
+        emit notificationRequested(
+            QStringLiteral("已确认%1登录状态：%2").arg(platformName(), trimmed), false);
+    }
+    m_authStore.invalidateRequests(platformId);
+    m_loginPlatformId.clear();
+    m_loginRequestToken = 0;
 }
 
 void OJManager::markLoginUnconfirmed(const QString &reason)
 {
+    markLoginUnconfirmedForPlatform(
+        m_loginPlatformId.isEmpty() ? platformId() : m_loginPlatformId, reason);
+}
+
+void OJManager::markLoginUnconfirmedForPlatform(const QString &platformId,
+                                                const QString &reason)
+{
+    if (platformId.isEmpty())
+        return;
+    m_authStore.clearUser(platformId);
+    setStateForPlatform(platformId, OJProvider::AuthState::Guest);
+    if (platformId == QStringLiteral("luogu")) {
+        // A cancelled login must not leave a remembered user that would make
+        // the next launch look logged in without a usable session.
+        QSettings().remove(QStringLiteral("oj/luoguUser"));
+        setAuthStateHint(QStringLiteral("loggedOut"));
+        QSettings(QStringLiteral("ContestIDE"), QStringLiteral("ContestIDE"))
+            .remove(QStringLiteral("oj/luoguUser"));
+    }
+    if (platformId == this->platformId()) {
+        m_loggedInUser.clear();
+        m_status = reason.isEmpty()
+            ? QStringLiteral("登录状态未确认；当前为未登录。")
+            : QStringLiteral("登录状态未确认：%1").arg(reason);
+        emit statusChanged();
+    }
+    m_authStore.invalidateRequests(platformId);
+    m_loginPlatformId.clear();
+    m_loginRequestToken = 0;
+}
+
+void OJManager::markSessionExpired(const QString &reason)
+{
+    m_authStore.clearUser(platformId());
+    setStateForPlatform(platformId(), OJProvider::AuthState::SessionExpired);
+    if (platformId() == QStringLiteral("luogu")) {
+        QSettings().remove(QStringLiteral("oj/luoguUser"));
+        setAuthStateHint(QStringLiteral("sessionExpired"));
+        QSettings(QStringLiteral("ContestIDE"), QStringLiteral("ContestIDE"))
+            .remove(QStringLiteral("oj/luoguUser"));
+    }
     m_loggedInUser.clear();
-    QSettings().remove(QStringLiteral("oj/luoguUser"));
-    QSettings(QStringLiteral("ContestIDE"), QStringLiteral("ContestIDE"))
-        .remove(QStringLiteral("oj/luoguUser"));
-    m_provider.applyAuthState(OJProvider::AuthState::Guest);
     m_status = reason.isEmpty()
-        ? QStringLiteral("登录状态未确认；当前仅浏览。")
-        : QStringLiteral("登录状态未确认：%1").arg(reason);
-    emit authChanged();
+        ? QStringLiteral("洛谷登录会话已过期，请重新登录。")
+        : reason;
     emit statusChanged();
+    emit notificationRequested(m_status, true);
+}
+
+void OJManager::requestLogout()
+{
+    beginLogout();
+}
+
+void OJManager::beginLogout()
+{
+    if (isAuthBusy())
+        return;
+    const auto state = currentAuthState();
+    if (state != OJProvider::AuthState::LoggedIn
+        && state != OJProvider::AuthState::LogoutFailed) {
+        return;
+    }
+    m_logoutPlatformId = platformId();
+    m_logoutRequestToken = m_authStore.beginRequest(m_logoutPlatformId);
+    setStateForPlatform(m_logoutPlatformId, OJProvider::AuthState::LoggingOut);
+    m_status = QStringLiteral("正在退出%1登录…").arg(platformName());
+    emit statusChanged();
+    // Main.qml asks the real WebView2 auth flow to perform the logout.  The
+    // store remains LoggingOut until the official page has confirmed it.
+    emit logoutDialogRequested();
+}
+
+void OJManager::confirmLogout()
+{
+    confirmLogoutForPlatform(m_logoutPlatformId.isEmpty() ? platformId()
+                                                          : m_logoutPlatformId);
+}
+
+void OJManager::confirmLogoutForPlatform(const QString &platformId)
+{
+    if (platformId.isEmpty())
+        return;
+    if (platformId == m_logoutPlatformId && m_logoutRequestToken != 0
+        && !m_authStore.isRequestCurrent(platformId, m_logoutRequestToken)) {
+        return;
+    }
+
+    m_authStore.clearUser(platformId);
+    setStateForPlatform(platformId, OJProvider::AuthState::LoggedOut);
+    if (platformId == QStringLiteral("luogu")) {
+        QSettings().remove(QStringLiteral("oj/luoguUser"));
+        setAuthStateHint(QStringLiteral("loggedOut"));
+        QSettings(QStringLiteral("ContestIDE"), QStringLiteral("ContestIDE"))
+            .remove(QStringLiteral("oj/luoguUser"));
+    }
+    if (platformId == this->platformId()) {
+        m_loggedInUser.clear();
+        m_status = QStringLiteral("已退出%1登录，当前为未登录。").arg(platformName());
+        emit statusChanged();
+        emit notificationRequested(m_status, false);
+    }
+    m_authStore.invalidateRequests(platformId);
+    m_logoutPlatformId.clear();
+    m_logoutRequestToken = 0;
+}
+
+void OJManager::failLogout(const QString &reason)
+{
+    failLogoutForPlatform(m_logoutPlatformId.isEmpty() ? platformId()
+                                                       : m_logoutPlatformId,
+                          reason);
+}
+
+void OJManager::failLogoutForPlatform(const QString &platformId,
+                                      const QString &reason)
+{
+    if (platformId.isEmpty())
+        return;
+    setStateForPlatform(platformId, OJProvider::AuthState::LogoutFailed);
+    if (platformId == this->platformId()) {
+        m_status = reason.isEmpty()
+            ? QStringLiteral("退出登录失败；会话可能仍然有效，请重试。")
+            : QStringLiteral("退出登录失败：%1").arg(reason);
+        emit statusChanged();
+        emit notificationRequested(m_status, true);
+    }
+    m_authStore.invalidateRequests(platformId);
+    m_logoutPlatformId.clear();
+    m_logoutRequestToken = 0;
+}
+
+void OJManager::cancelLogout()
+{
+    if (m_logoutPlatformId.isEmpty())
+        return;
+    setStateForPlatform(m_logoutPlatformId, OJProvider::AuthState::LoggedIn);
+    setAuthStateHint(QStringLiteral("loggedIn"));
+    m_status = QStringLiteral("已取消退出登录。");
+    emit statusChanged();
+    m_authStore.invalidateRequests(m_logoutPlatformId);
+    m_logoutPlatformId.clear();
+    m_logoutRequestToken = 0;
 }
 
 void OJManager::logout()
 {
-    m_loggedInUser.clear();
-    QSettings().remove(QStringLiteral("oj/luoguUser"));
-    QSettings(QStringLiteral("ContestIDE"), QStringLiteral("ContestIDE"))
-        .remove(QStringLiteral("oj/luoguUser"));
-    m_provider.applyAuthState(OJProvider::AuthState::Guest);
-    m_status = QStringLiteral("已退出洛谷登录，当前为仅浏览。");
-    emit authChanged();
-    emit statusChanged();
+    // Compatibility entry point; the actual official logout is requested via
+    // logoutDialogRequested and confirmed by LuoguBrowserDialog.
+    requestLogout();
 }
 
 void OJManager::copyToClipboard(const QString &text)

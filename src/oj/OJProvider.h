@@ -14,10 +14,13 @@ public:
         Unknown,
         Checking,
         Guest,
+        LoggedOut,
         LoggingIn,
         LoggedIn,
+        LoggingOut,
         SessionExpired,
         LoginFailed,
+        LogoutFailed,
     };
     Q_ENUM(AuthState)
 

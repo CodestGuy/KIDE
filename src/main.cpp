@@ -93,6 +93,9 @@ int main(int argc, char *argv[])
     const QCommandLineOption luoguLoginOption(
         QStringLiteral("luogu-login"),
         QStringLiteral("Open the embedded official Luogu login page at startup."));
+    const QCommandLineOption ojLogoutOption(
+        QStringLiteral("oj-logout"),
+        QStringLiteral("Run the real current-OJ logout flow (test only)."));
     const QCommandLineOption luoguSubmitOption(
         QStringLiteral("luogu-submit"),
         QStringLiteral("Open the embedded official submission page for <problemId>."),
@@ -119,6 +122,7 @@ int main(int argc, char *argv[])
     parser.addOption(ojAccessOption);
     parser.addOption(webViewProbeOption);
     parser.addOption(luoguLoginOption);
+    parser.addOption(ojLogoutOption);
     parser.addOption(luoguSubmitOption);
     parser.addOption(autoPreviewOption);
     parser.addOption(previewRecordOption);
@@ -181,6 +185,10 @@ int main(int argc, char *argv[])
 
     if (parser.isSet(luoguLoginOption)) {
         QTimer::singleShot(0, &oj, [&oj] { oj.beginLogin(); });
+    }
+
+    if (parser.isSet(ojLogoutOption)) {
+        QTimer::singleShot(1500, &oj, [&oj] { oj.requestLogout(); });
     }
 
     if (parser.isSet(luoguSubmitOption)) {

@@ -48,6 +48,7 @@ qt_add_library(kide_core STATIC
 
     src/oj/ProblemData.h
     src/oj/OJProvider.h
+    src/oj/OJAuthStore.h
     src/oj/OJManager.h
     src/oj/OJManager.cpp
     src/oj/ProblemRenderer.h
@@ -132,6 +133,8 @@ qt_add_qml_module(KIDE
         qml/components/LuoguBrowserDialog.qml
         qml/components/LuoguCaptchaDialog.qml
         qml/components/OJAccessDialog.qml
+        qml/components/OJAuthStatusButton.qml
+        qml/components/OJLogoutConfirmDialog.qml
         qml/components/OJSelector.qml
         qml/components/ProblemSheet.qml
         qml/components/RemoteJudgePanel.qml
