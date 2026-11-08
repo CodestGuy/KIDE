@@ -65,6 +65,36 @@ New-ItemProperty -Path $applicationKey -Name 'FriendlyAppName' -Value 'KIDE' -Pr
 New-Item -Path (Join-Path $applicationKey 'DefaultIcon') -Force | Out-Null
 Set-Item -Path (Join-Path $applicationKey 'DefaultIcon') -Value ($destinationExe + ',0')
 
+# Existing Windows "Open with ContestIDE" entries are part of the user's
+# per-extension history.  Point that legacy entry at KIDE too, so opening a
+# saved .cpp cannot accidentally launch the old deployment (which has neither
+# the KIDE name nor the current editor features).
+$legacyApplicationKey = 'HKCU:\Software\Classes\Applications\ContestIDE.exe'
+New-Item -Path (Join-Path $legacyApplicationKey 'shell\open\command') -Force | Out-Null
+Set-Item -Path (Join-Path $legacyApplicationKey 'shell\open\command') -Value ('"' + $destinationExe + '" "%1"')
+New-ItemProperty -Path $legacyApplicationKey -Name 'FriendlyAppName' -Value 'KIDE' -PropertyType String -Force | Out-Null
+New-Item -Path (Join-Path $legacyApplicationKey 'DefaultIcon') -Force | Out-Null
+Set-Item -Path (Join-Path $legacyApplicationKey 'DefaultIcon') -Value ($destinationExe + ',0')
+
+# Register a real .cpp ProgID and add KIDE to the current Open With/MRU list.
+# Do not rewrite the user's UserChoice default; Windows may still use another
+# registered editor until the user explicitly selects KIDE as default.
+$cppProgId = 'HKCU:\Software\Classes\KIDE.cpp'
+New-Item -Path (Join-Path $cppProgId 'shell\open\command') -Force | Out-Null
+Set-Item -Path (Join-Path $cppProgId 'shell\open\command') -Value ('"' + $destinationExe + '" "%1"')
+New-ItemProperty -Path $cppProgId -Name 'FriendlyTypeName' -Value 'KIDE C++ Source' -PropertyType String -Force | Out-Null
+$cppOpenWithProgids = 'HKCU:\Software\Classes\.cpp\OpenWithProgids'
+New-Item -Path $cppOpenWithProgids -Force | Out-Null
+New-ItemProperty -Path $cppOpenWithProgids -Name 'KIDE.cpp' -Value ([byte[]]@()) -PropertyType None -Force | Out-Null
+
+$openWithList = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.cpp\OpenWithList'
+New-Item -Path $openWithList -Force | Out-Null
+New-ItemProperty -Path $openWithList -Name 'd' -Value 'KIDE.exe' -PropertyType String -Force | Out-Null
+$currentMru = (Get-ItemProperty -Path $openWithList -Name MRUList -ErrorAction SilentlyContinue).MRUList
+if ($null -eq $currentMru) { $currentMru = '' }
+$currentMru = $currentMru.Replace('d', '')
+Set-ItemProperty -Path $openWithList -Name 'MRUList' -Value ('d' + $currentMru) -Type String -Force
+
 Write-Host "Deployed: $destinationExe"
 Write-Host "Shortcut: $shortcutPath"
 Write-Host "Launch KIDE from the Desktop shortcut so it runs at Medium integrity."
