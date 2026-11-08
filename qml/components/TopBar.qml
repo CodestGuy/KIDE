@@ -55,23 +55,6 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         spacing: 8
 
-        Rectangle {
-            width: 6
-            height: 6
-            radius: 2
-            color: Theme.accent
-            opacity: 0.9
-            anchors.verticalCenter: parent.verticalCenter
-        }
-
-        Text {
-            text: "KIDE"
-            color: Theme.textMuted
-            font.pixelSize: 12
-            font.letterSpacing: 1.4
-            anchors.verticalCenter: parent.verticalCenter
-        }
-
         OJSelector {
             id: ojSelector
             anchors.verticalCenter: parent.verticalCenter

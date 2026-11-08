@@ -470,14 +470,7 @@ Item {
                             onClicked: root.loadProblem()
                         }
 
-                        Text {
-                            Layout.fillWidth: true
-                            Layout.alignment: Qt.AlignVCenter
-                            text: OJ.statusText
-                            color: OJ.errorText.length > 0 ? Theme.error : Theme.textMuted
-                            font.pixelSize: 12
-                            elide: Text.ElideRight
-                        }
+                        Item { Layout.fillWidth: true }
                     }
                 }
 
@@ -624,15 +617,7 @@ Item {
                             onClicked: root.runSamples()
                         }
 
-                        Text {
-                            Layout.fillWidth: true
-                            text: OJ.loggedIn
-                                  ? "登录账号：" + OJ.loggedInUser
-                                  : "远程提交通过 IDE 内官方页面完成；Guest 仍可读题和本地评测。"
-                            color: Theme.textMuted
-                            font.pixelSize: 9
-                            elide: Text.ElideRight
-                        }
+                        Item { Layout.fillWidth: true }
 
                         ActionButton {
                             text: OJ.loggedIn ? "提交至洛谷" : "登录后提交"
