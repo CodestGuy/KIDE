@@ -83,11 +83,14 @@ after verification.
    - HTTP 308
    - HTTPS 200, verify=0
    - register 201, login 200, `/me` 200, logout 204, old token 401
-8. Stopped the old API container after a final old-server dump. Old Caddy and
-   PostgreSQL remain up; old Caddy returns 502 for cached DNS traffic. The old
-   ECS was not released or reinstalled.
+8. Stopped the old API container after a final old-server dump, then stopped the
+   old Caddy container once the new certificate/state was verified. Only the
+   old PostgreSQL container remains up (0 users, 0 sessions, 0 user_data);
+   cached DNS no longer reaches a writable old service. The old ECS was not
+   released, reinstalled, or deleted.
 9. Updated only the `api` A record in DNSPod from `47.93.142.205` to
    `39.109.110.152`; no second A record was added; no `api` AAAA record exists.
+   DNS was confirmed from 119.29.29.29, 8.8.8.8, 1.1.1.1, and 223.5.5.5.
 10. Verified DNS from Tencent, Google, Cloudflare, and Alibaba resolvers.
 11. Ran the unchanged `D:\KIDE-Publish\KIDE.exe` without a tunnel, hosts edit,
     environment variable, private CA, or manual API URL. Registration, login,
@@ -104,17 +107,35 @@ path. `D:\KIDE-Publish\KIDE.exe` SHA-256 remained:
 6C667B1FE09E99630A814B48F6CBF12387A161A0492D230169910D8F4B4E51D0
 ```
 
+Final public GUI test, with no SSH tunnel, hosts edit, private CA, or
+`KIDE_ACCOUNT_*` environment variable:
+
+- registration through `https://api.kide-dev.com.cn` -> 201; new DB row; email
+  unverified; returned to login without watercolor;
+- login -> 200; five-color watercolor animation; IDE; real username;
+- restart -> “继续使用上次账号” -> public `/me` -> 200 -> IDE;
+- logout -> public `/logout` -> 204; Credential Manager token removed;
+- nonexistent user -> 401; login page remains; no watercolor/IDE;
+- direct HTTPS latency from the current Windows network was approximately
+  0.20–0.50 seconds over five samples; verify result 0.
+
+The test user was deleted after verification; final counts are
+`users=0/sessions=0/user_data=0`. Old active sessions were also zero before the
+migration, so no live token required preservation.
+
 ## Rollback
 
 The old ECS is retained with its PostgreSQL volume and final backup.
-The old API container is stopped; old Caddy/DB remain.
+The old API and Caddy containers are stopped; only the old DB remains up.
+The old public 80/443 listeners are gone, so cached DNS cannot write to the old
+database.
 
 If rollback is required **before any new-server user data is created**:
 
 ```bash
 # Old server
 cd /opt/kide/deploy
-docker compose start api
+docker compose start api caddy
 # DNSPod: change the single api A record back to 47.93.142.205
 ```
 
@@ -137,8 +158,15 @@ approval.
   disk with ~32 GiB free.
 - PostgreSQL/API have no host ports. Host listeners are SSH 22, Caddy 80/443,
   and loopback 8443. 5432/8080/8443/2375/2376/2019 are not public.
-- UFW is inactive; Docker publishes only the intended Caddy ports. Do not
-  enable UFW blindly without preserving SSH and testing Docker's rules.
+- The `ufw` service is active but `/etc/ufw/ufw.conf` has `ENABLED=no` and no
+  UFW filter rules are loaded. Docker publishes only the intended Caddy ports.
+  Do not enable UFW blindly without preserving SSH and testing Docker's rules.
+- External checks from Windows: TCP 22/80/443 reachable; 5432/8080/8443/
+  2375/2376/2019 unreachable. HTTPS health checks returned 200 with
+  `ssl_verify_result=0`; HTTP returned 308.
+- XFF regression on the new Caddy: `401` ten times followed by `429`; a forged
+  `X-Forwarded-For`/`Forwarded` request also returned `429`.
+- The new server's Caddy access log shows `Authorization` as `REDACTED`.
 - The initial root password was displayed in the provider console. It must be
   rotated from the noVNC console with `passwd`; do not send it in chat or commit
   it. Root password login is currently enabled.
