@@ -9,6 +9,15 @@ const QString kBaseUrlKey = QStringLiteral("kideAccount/apiBaseUrl");
 const QString kCaFileKey = QStringLiteral("kideAccount/apiCaFile");
 const char kBaseUrlEnvironment[] = "KIDE_ACCOUNT_API_BASE_URL";
 const char kCaFileEnvironment[] = "KIDE_ACCOUNT_API_CA_FILE";
+const char kAllowOverrideEnvironment[] = "KIDE_ACCOUNT_API_ALLOW_OVERRIDE";
+
+bool isDevelopmentHost(const QString &host)
+{
+    return host.compare(QStringLiteral("localhost"), Qt::CaseInsensitive) == 0
+        || host == QStringLiteral("127.0.0.1")
+        || host == QStringLiteral("::1")
+        || host.compare(QStringLiteral("kide.internal"), Qt::CaseInsensitive) == 0;
+}
 
 QString normalizeHttpsBaseUrl(const QString &raw, QString *error)
 {
@@ -33,6 +42,12 @@ QString normalizeHttpsBaseUrl(const QString &raw, QString *error)
     if (!url.userInfo().isEmpty() || !url.query().isEmpty() || !url.fragment().isEmpty()) {
         if (error)
             *error = QStringLiteral("API 基础地址不能包含用户信息、查询参数或片段");
+        return {};
+    }
+    if (!isDevelopmentHost(url.host())
+        && qEnvironmentVariable(kAllowOverrideEnvironment).trimmed() != QStringLiteral("1")) {
+        if (error)
+            *error = QStringLiteral("该 KIDE 构建不允许连接未授权的账号服务器主机");
         return {};
     }
 

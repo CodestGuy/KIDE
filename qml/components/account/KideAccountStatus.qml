@@ -3,13 +3,13 @@ import QtQuick.Controls
 import KIDE 1.0
 import KIDE.Backend 1.0
 
-// Compact local KIDE account badge.  This is intentionally separate from the
-// OJ platform selector and has no effect on OJ authentication.
-Item {
+// Compact KIDE account badge; independent from the OJ selector/session.
+AbstractButton {
     id: root
 
     visible: KideAccount.loggedIn
-    implicitWidth: Math.min(180, 26 + nameText.implicitWidth + 18)
+    hoverEnabled: true
+    implicitWidth: Math.min(190, 26 + nameText.implicitWidth + 18)
     implicitHeight: 30
 
     Rectangle {
@@ -58,11 +58,38 @@ Item {
 
     HoverHandler {
         id: accountHover
-        cursorShape: Qt.ArrowCursor
+        cursorShape: Qt.PointingHandCursor
     }
 
-    ToolTip.visible: accountHover.hovered
+    onClicked: accountMenu.popup()
+
+    ToolTip.visible: accountHover.hovered && !accountMenu.visible
     ToolTip.text: KideAccount.currentUser
-    Accessible.role: Accessible.StaticText
-    Accessible.name: "KIDE 本地账号：" + KideAccount.currentUser
+
+    Menu {
+        id: accountMenu
+        y: root.height + 4
+        width: 240
+
+        MenuItem {
+            text: KideAccount.currentUser
+            enabled: false
+        }
+        MenuItem {
+            text: KideAccount.email.length > 0 ? KideAccount.email : "未设置邮箱"
+            enabled: false
+        }
+        MenuItem {
+            text: KideAccount.emailVerified ? "邮箱已验证" : "邮箱未验证"
+            enabled: false
+        }
+        MenuSeparator {}
+        MenuItem {
+            text: "退出登录"
+            enabled: !KideAccount.busy
+            onTriggered: KideAccount.logout()
+        }
+    }
+
+    Accessible.name: "KIDE 账号：" + KideAccount.currentUser
 }

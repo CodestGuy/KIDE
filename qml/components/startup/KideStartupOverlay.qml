@@ -16,6 +16,15 @@ Item {
     property real particleReveal: 0
     property bool loginStarted: false
     property bool exiting: false
+    property bool authSucceeded: false
+
+    function handleAuthSucceeded() {
+        if (root.exiting || root.authSucceeded)
+            return
+        root.authSucceeded = true
+        // This is reached only from a server-verified login/session signal.
+        loginView.playSuccessWatercolor()
+    }
 
     // Keep mouse events away from the IDE below until the overlay is gone.
     MouseArea {
@@ -43,15 +52,13 @@ Item {
         visible: false
         revealProgress: 0
         onLoginRequested: function(username, password) {
-            if (KideAccount.login(username, password)) {
-                // Login has been accepted.  Keep the overlay alive while the
-                // pigment reveal runs; only its finished signal starts the
-                // original exit transition.
-                loginView.playSuccessWatercolor()
-            } else {
-                loginView.showError(KideAccount.lastError)
-            }
+            // The controller decides success only from the server response.
+            KideAccount.login(username, password)
         }
+        onRegistrationRequested: function(username, email, password) {
+            KideAccount.registerAccount(username, email, password)
+        }
+        onContinueSessionRequested: KideAccount.continueSession()
         onWatercolorFinished: root.finishLogin()
     }
 
@@ -86,6 +93,18 @@ Item {
         function onCredentialsLoadedChanged() {
             loginView.applyCredentials()
             root.maybeStartLogin()
+        }
+        function onLoginSucceeded() {
+            root.handleAuthSucceeded()
+        }
+        function onLoginFailed(message) {
+            loginView.showError(message)
+        }
+        function onRegistrationSucceeded(username) {
+            loginView.registrationSucceeded(username)
+        }
+        function onRegistrationFailed(message) {
+            loginView.showRegistrationError(message)
         }
     }
 

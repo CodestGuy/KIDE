@@ -75,6 +75,10 @@ ssh -N -L 8443:127.0.0.1:8443 `
   -o IdentitiesOnly=yes kide-deploy@47.93.142.205
 ```
 
+Caddy listens internally for both `kide.internal` and `localhost`.  The
+localhost SAN lets the Qt client verify TLS through the tunnel without
+editing the Windows hosts file:
+
 On the server, export Caddy's local CA certificate without exposing any
 private key:
 
@@ -87,9 +91,15 @@ Copy that public CA certificate to the test machine and verify TLS explicitly:
 
 ```powershell
 curl.exe --cacert .\kide-local-ca.crt `
-  --resolve kide.internal:8443:127.0.0.1 `
-  https://kide.internal:8443/healthz
+  https://localhost:8443/healthz
 ```
+
+The Qt client uses the same CA file and verifies the `localhost` certificate;
+it never disables certificate or hostname validation.  The development build
+accepts only `localhost`, loopback, and `kide.internal` API hosts by default;
+setting any other host requires the explicit
+`KIDE_ACCOUNT_API_ALLOW_OVERRIDE=1` development opt-in.  A future public
+release must use the official production host rather than a user-supplied URL.
 
 The API intentionally does not bind a public port; `ss -ltnp` should show
 only SSH 22 and `127.0.0.1:8443`.
@@ -130,7 +140,7 @@ send credentials to an unconfigured/insecure endpoint.
 Example for the SSH-tunnel test:
 
 ```powershell
-$env:KIDE_ACCOUNT_API_BASE_URL = "https://kide.internal:8443"
+$env:KIDE_ACCOUNT_API_BASE_URL = "https://localhost:8443"
 $env:KIDE_ACCOUNT_API_CA_FILE = "D:\path\to\kide-local-ca.crt"
 ```
 
@@ -152,6 +162,30 @@ system trust store. Never set it to plain HTTP.
 4. Verify with the domain's publicly trusted certificate; do not disable TLS
    verification.
 5. Update KIDE's `KIDE_ACCOUNT_API_BASE_URL` to the HTTPS domain.
+
+## Local automatic backup
+
+`backup.sh` creates a verified PostgreSQL custom dump under
+`/opt/kide/backups`, keeps 14 days, and appends a success line to
+`backup.log`.  It is installed as a systemd timer at 03:15 local time with a
+random delay:
+
+```bash
+systemctl list-timers kide-backup.timer
+systemctl status kide-backup.service
+/opt/kide/deploy/backup.sh       # optional manual run
+```
+
+The backup is verified with `pg_restore --list` before it is promoted.
+The migration and post-migration dumps can be restored into an isolated
+PostgreSQL container; a production restore drill must be performed before any
+real user data is entrusted to the service.
+
+**Limitations:** backups are local to the same ECS and are not encrypted or
+copied to external object storage.  The timer therefore provides recoverability
+against an accidental migration/query but not against loss of the ECS itself.
+An encrypted off-host copy is still a P1 item for production disaster
+recovery.
 
 ## Operations
 

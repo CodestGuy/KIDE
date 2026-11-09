@@ -1,4 +1,5 @@
-#include "account/KideLocalAccountManager.h"
+#include "account/KideAccountController.h"
+#include "account/KideRemoteApiConfig.h"
 
 #include <QtTest>
 
@@ -7,30 +8,45 @@ class KideAccountTest : public QObject
     Q_OBJECT
 
 private slots:
-    void asciiValidation()
+    void usernameMatchesServerRules()
     {
-        KideLocalAccountManager account;
-        QVERIFY(!account.validate(QString()));
-        QVERIFY(!account.validate(QStringLiteral("A B")));
-        QVERIFY(!account.validate(QStringLiteral("中文")));
-        QVERIFY(!account.validate(QStringLiteral("line\nbreak")));
-        QVERIFY(account.validate(QStringLiteral("User_123")));
-        QVERIFY(account.validate(QStringLiteral("abc!123")));
-        QVERIFY(account.validate(QStringLiteral("!@#$%^&*()-+=.?")));
+        KideRemoteApiConfig config;
+        KideAccountController account(&config);
+        QVERIFY(!account.validateUsername(QString()));
+        QVERIFY(!account.validateUsername(QStringLiteral("ab")));
+        QVERIFY(!account.validateUsername(QStringLiteral("_invalid")));
+        QVERIFY(!account.validateUsername(QStringLiteral("has space")));
+        QVERIFY(!account.validateUsername(QStringLiteral("中文名字")));
+        QVERIFY(account.validateUsername(QStringLiteral("abc")));
+        QVERIFY(account.validateUsername(QStringLiteral("User_123")));
+        QVERIFY(account.validateUsername(QStringLiteral("a.b-c_1")));
+        QVERIFY(account.validateUsername(QString(32, QLatin1Char('a'))));
+        QVERIFY(!account.validateUsername(QString(33, QLatin1Char('a'))));
     }
 
-    void emptyAndInvalidLoginAreRejected()
+    void emailRules()
     {
-        KideLocalAccountManager account;
-        QVERIFY(!account.login(QString(), QStringLiteral("abc!123")));
-        QCOMPARE(account.lastError(), QStringLiteral("请输入用户名"));
-        QVERIFY(!account.login(QStringLiteral("User_123"), QString()));
-        QCOMPARE(account.lastError(), QStringLiteral("请输入密码"));
-        QVERIFY(!account.login(QStringLiteral("中文"), QStringLiteral("abc!123")));
-        QCOMPARE(account.lastError(), QStringLiteral("用户名或密码包含不支持的字符"));
-        QVERIFY(!account.loggedIn());
+        KideRemoteApiConfig config;
+        KideAccountController account(&config);
+        QVERIFY(!account.validateEmail(QString()));
+        QVERIFY(!account.validateEmail(QStringLiteral("not-an-email")));
+        QVERIFY(!account.validateEmail(QStringLiteral("a@b")));
+        QVERIFY(!account.validateEmail(QStringLiteral("a..b@example.com")));
+        QVERIFY(account.validateEmail(QStringLiteral("name+tag@example.com")));
+        QVERIFY(account.validateEmail(QStringLiteral("first.last-name@example.co.uk")));
+    }
+
+    void passwordUsesUtf8Bytes()
+    {
+        KideRemoteApiConfig config;
+        KideAccountController account(&config);
+        QVERIFY(!account.validatePassword(QStringLiteral("short")));
+        QVERIFY(account.validatePassword(QStringLiteral("long-enough")));
+        QVERIFY(!account.validatePassword(QString(129, QLatin1Char('x'))));
+        // Eight Chinese characters are 24 UTF-8 bytes and are valid.
+        QVERIFY(account.validatePassword(QStringLiteral("密码密码密码密码")));
     }
 };
 
-QTEST_MAIN(KideAccountTest)
+QTEST_GUILESS_MAIN(KideAccountTest)
 #include "tst_account.moc"

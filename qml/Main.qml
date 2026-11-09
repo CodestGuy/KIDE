@@ -200,8 +200,21 @@ ApplicationWindow {
         }
     }
 
+    Connections {
+        target: KideAccount
+        function onLogoutFinished(serverRevoked, message) {
+            // Reuse the existing in-window login overlay.  The K/particle
+            // objects are recreated only when the user explicitly logs out;
+            // login/registration switching never recreates them.
+            if (!startupSplashLoader.active)
+                startupSplashLoader.active = true
+            toast.show(message, !serverRevoked)
+        }
+    }
+
     Toast {
         id: toast
+        z: 10000
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.rightMargin: 18

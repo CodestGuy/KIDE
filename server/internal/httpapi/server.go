@@ -9,6 +9,7 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"os"
 	"strings"
 	"sync"
 	"time"
@@ -18,13 +19,16 @@ import (
 )
 
 type Server struct {
-	store       *store.Store
-	sessionTTL  time.Duration
-	maxBody     int64
-	logger      *log.Logger
-	limiter     *ipLimiter
-	hashSlots   chan struct{}
-	dummyHash   string
+	store           *store.Store
+	sessionTTL      time.Duration
+	maxBody         int64
+	logger          *log.Logger
+	loginLimiter    *ipLimiter
+	registerLimiter *ipLimiter
+	usernameLimiter *ipLimiter
+	trustedProxies  []*net.IPNet
+	hashSlots       chan struct{}
+	dummyHash       string
 }
 
 type authState struct {
@@ -42,13 +46,16 @@ func New(st *store.Store, sessionTTL time.Duration, maxBody int64, logger *log.L
 		dummy = ""
 	}
 	return &Server{
-		store:      st,
-		sessionTTL: sessionTTL,
-		maxBody:    maxBody,
-		logger:     logger,
-		limiter:    newIPLimiter(10, time.Minute),
-		hashSlots:  make(chan struct{}, 2),
-		dummyHash:  dummy,
+		store:           st,
+		sessionTTL:      sessionTTL,
+		maxBody:         maxBody,
+		logger:          logger,
+		loginLimiter:    newIPLimiter(10, time.Minute),
+		registerLimiter: newIPLimiter(5, time.Minute),
+		usernameLimiter: newIPLimiter(8, time.Minute),
+		trustedProxies:  parseTrustedProxies(os.Getenv("KIDE_TRUSTED_PROXY_CIDRS")),
+		hashSlots:       make(chan struct{}, 2),
+		dummyHash:       dummy,
 	}
 }
 
@@ -77,13 +84,16 @@ func (s *Server) health(w http.ResponseWriter, r *http.Request) {
 
 type authRequest struct {
 	Username string `json:"username"`
+	Email    string `json:"email"`
 	Password string `json:"password"`
 }
 
 type userResponse struct {
-	ID        string    `json:"id"`
-	Username  string    `json:"username"`
-	CreatedAt time.Time `json:"createdAt"`
+	ID            string    `json:"id"`
+	Username      string    `json:"username"`
+	Email         string    `json:"email"`
+	EmailVerified bool      `json:"emailVerified"`
+	CreatedAt     time.Time `json:"createdAt"`
 }
 
 type authResponse struct {
@@ -93,8 +103,9 @@ type authResponse struct {
 }
 
 func (s *Server) register(w http.ResponseWriter, r *http.Request) {
-	if !s.limiter.allow(clientIP(r)) {
-		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many authentication attempts")
+	if !s.registerLimiter.allow(s.clientIP(r)) {
+		retryAfter(w)
+		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many registration attempts")
 		return
 	}
 	var req authRequest
@@ -107,6 +118,11 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid_username", "username must be 3-32 ASCII letters, digits, '.', '_' or '-', and start with a letter or digit")
 		return
 	}
+	email, emailNormalized, ok := normalizeEmail(req.Email)
+	if !ok {
+		writeError(w, http.StatusBadRequest, "invalid_email", "a valid email address is required")
+		return
+	}
 	if !validPassword(req.Password) {
 		writeError(w, http.StatusBadRequest, "invalid_password", "password must be 8-128 bytes")
 		return
@@ -116,7 +132,7 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusServiceUnavailable, "busy", "authentication service is busy")
 		return
 	}
-	user, err := s.store.CreateUser(r.Context(), username, normalized, hash)
+	user, err := s.store.CreateUser(r.Context(), username, normalized, email, emailNormalized, hash)
 	if errors.Is(err, store.ErrUserExists) {
 		writeError(w, http.StatusConflict, "username_taken", "username is already registered")
 		return
@@ -126,11 +142,17 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "internal_error", "could not create account")
 		return
 	}
-	s.issueSession(w, r, user, http.StatusCreated)
+	// Registration deliberately returns no session.  The user must perform a
+	// real login, which makes the success animation trigger unambiguous.
+	writeJSON(w, http.StatusCreated, map[string]any{"user": userResponse{
+		ID: user.ID, Username: user.Username, Email: user.Email,
+		EmailVerified: user.EmailVerified, CreatedAt: user.CreatedAt,
+	}})
 }
 
 func (s *Server) login(w http.ResponseWriter, r *http.Request) {
-	if !s.limiter.allow(clientIP(r)) {
+	if !s.loginLimiter.allow(s.clientIP(r)) {
+		retryAfter(w)
 		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many authentication attempts")
 		return
 	}
@@ -142,6 +164,11 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	_, normalized, ok := normalizeUsername(req.Username)
 	if !ok || !validPassword(req.Password) {
 		writeError(w, http.StatusUnauthorized, "invalid_credentials", "invalid username or password")
+		return
+	}
+	if !s.usernameLimiter.allow("username:"+normalized) {
+		retryAfter(w)
+		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many authentication attempts for this account")
 		return
 	}
 	record, err := s.store.FindUser(r.Context(), normalized)
@@ -180,9 +207,11 @@ func (s *Server) issueSession(w http.ResponseWriter, r *http.Request, user store
 		Token:     token,
 		ExpiresAt: expiresAt,
 		User: userResponse{
-			ID:        user.ID,
-			Username:  user.Username,
-			CreatedAt: user.CreatedAt,
+			ID:            user.ID,
+			Username:      user.Username,
+			Email:         user.Email,
+			EmailVerified: user.EmailVerified,
+			CreatedAt:     user.CreatedAt,
 		},
 	})
 }
@@ -191,9 +220,11 @@ func (s *Server) me(w http.ResponseWriter, r *http.Request) {
 	state, _ := r.Context().Value(authStateKey).(authState)
 	writeJSON(w, http.StatusOK, map[string]any{
 		"user": userResponse{
-			ID:        state.User.ID,
-			Username:  state.User.Username,
-			CreatedAt: state.User.CreatedAt,
+			ID:            state.User.ID,
+			Username:      state.User.Username,
+			Email:         state.User.Email,
+			EmailVerified: state.User.EmailVerified,
+			CreatedAt:     state.User.CreatedAt,
 		},
 	})
 }
@@ -378,18 +409,105 @@ func writeError(w http.ResponseWriter, status int, code, message string) {
 	})
 }
 
-func clientIP(r *http.Request) string {
-	if forwarded := r.Header.Get("X-Forwarded-For"); forwarded != "" {
-		first := strings.TrimSpace(strings.Split(forwarded, ",")[0])
-		if net.ParseIP(first) != nil {
-			return first
+func normalizeEmail(raw string) (string, string, bool) {
+	email := strings.TrimSpace(raw)
+	if email == "" || len(email) > 254 || strings.ContainsAny(email, " \t\r\n") {
+		return "", "", false
+	}
+	if strings.Count(email, "@") != 1 {
+		return "", "", false
+	}
+	at := strings.IndexByte(email, '@')
+	local, domain := email[:at], email[at+1:]
+	if len(local) == 0 || len(local) > 64 || len(domain) == 0 || len(domain) > 253 {
+		return "", "", false
+	}
+	if local[0] == '.' || local[len(local)-1] == '.' || strings.Contains(local, "..") {
+		return "", "", false
+	}
+	for i := 0; i < len(local); i++ {
+		ch := local[i]
+		if (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') ||
+			(ch >= '0' && ch <= '9') ||
+			strings.ContainsRune("!#$%&'*+/=?^_`{|}~.-", rune(ch)) {
+			continue
+		}
+		return "", "", false
+	}
+	if domain[0] == '.' || domain[len(domain)-1] == '.' || strings.Contains(domain, "..") ||
+		!strings.Contains(domain, ".") {
+		return "", "", false
+	}
+	labels := strings.Split(domain, ".")
+	for _, label := range labels {
+		if len(label) == 0 || len(label) > 63 || label[0] == '-' || label[len(label)-1] == '-' {
+			return "", "", false
+		}
+		for i := 0; i < len(label); i++ {
+			ch := label[i]
+			if !((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') ||
+				(ch >= '0' && ch <= '9') || ch == '-') {
+				return "", "", false
+			}
 		}
 	}
-	host, _, err := net.SplitHostPort(r.RemoteAddr)
-	if err == nil {
-		return host
+	tld := labels[len(labels)-1]
+	if len(tld) < 2 {
+		return "", "", false
 	}
-	return r.RemoteAddr
+	for i := 0; i < len(tld); i++ {
+		if !((tld[i] >= 'A' && tld[i] <= 'Z') || (tld[i] >= 'a' && tld[i] <= 'z')) {
+			return "", "", false
+		}
+	}
+	return email, strings.ToLower(email), true
+}
+
+func parseTrustedProxies(raw string) []*net.IPNet {
+	if strings.TrimSpace(raw) == "" {
+		raw = "172.16.0.0/12,127.0.0.0/8,::1/128"
+	}
+	var out []*net.IPNet
+	for _, value := range strings.Split(raw, ",") {
+		value = strings.TrimSpace(value)
+		if value == "" {
+			continue
+		}
+		if _, network, err := net.ParseCIDR(value); err == nil {
+			out = append(out, network)
+		}
+	}
+	return out
+}
+
+func (s *Server) clientIP(r *http.Request) string {
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		host = r.RemoteAddr
+	}
+	remote := net.ParseIP(host)
+	trusted := false
+	if remote != nil {
+		for _, network := range s.trustedProxies {
+			if network.Contains(remote) {
+				trusted = true
+				break
+			}
+		}
+	}
+	if trusted {
+		if forwarded := r.Header.Get("X-Forwarded-For"); forwarded != "" {
+			first := strings.TrimSpace(strings.Split(forwarded, ",")[0])
+			if net.ParseIP(first) != nil {
+				return first
+			}
+		}
+	}
+	return host
+}
+
+func retryAfter(w http.ResponseWriter) {
+	w.Header().Set("Retry-After", "60")
 }
 
 type ipLimiter struct {

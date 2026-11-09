@@ -3,11 +3,11 @@
 #include <QObject>
 #include <QString>
 
-// Configuration for the future/remote KIDE account API.  The local account
-// manager remains the offline fallback; this object deliberately does not
-// perform network I/O yet.  It centralises the one rule that matters for
-// credentials: a non-empty API endpoint must be HTTPS and is never silently
-// downgraded.
+// Configuration for the remote KIDE account API.  A non-empty endpoint must
+// be HTTPS and is never silently downgraded.  The default build only accepts
+// loopback/internal development hosts; any other host requires the explicit
+// KIDE_ACCOUNT_API_ALLOW_OVERRIDE=1 development opt-in.  A future public build
+// must replace this with the official production host.
 class KideRemoteApiConfig : public QObject
 {
     Q_OBJECT

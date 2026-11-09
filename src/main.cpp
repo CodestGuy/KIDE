@@ -2,7 +2,7 @@
 #include "editor/LineNumberGutter.h"
 #include "editor/SmartEditController.h"
 #include "judge/SampleJudge.h"
-#include "account/KideLocalAccountManager.h"
+#include "account/KideAccountController.h"
 #include "account/KideRemoteApiConfig.h"
 #include "luogu/LuoguCaptchaController.h"
 #include "oj/OJManager.h"
@@ -149,8 +149,8 @@ int main(int argc, char *argv[])
     SmartEditController smartEdit;
     OJManager oj;
     SampleJudge localJudge;
-    KideLocalAccountManager account;
     KideRemoteApiConfig remoteApi;
+    KideAccountController account(&remoteApi);
 
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "App", &controller);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "SmartEdit", &smartEdit);

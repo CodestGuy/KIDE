@@ -27,9 +27,11 @@ type Store struct {
 }
 
 type User struct {
-	ID        string
-	Username  string
-	CreatedAt time.Time
+	ID            string
+	Username      string
+	Email         string
+	EmailVerified bool
+	CreatedAt     time.Time
 }
 
 type UserRecord struct {
@@ -62,32 +64,65 @@ func (s *Store) Ping(ctx context.Context) error {
 }
 
 func (s *Store) Migrate(ctx context.Context) error {
+	if _, err := s.db.ExecContext(ctx, `
+		CREATE TABLE IF NOT EXISTS schema_migrations (
+			version integer PRIMARY KEY,
+			applied_at timestamptz NOT NULL DEFAULT now()
+		)`); err != nil {
+		return fmt.Errorf("create schema_migrations: %w", err)
+	}
 	names, err := fs.Glob(migrationFiles, "migrations/*.sql")
 	if err != nil {
 		return err
 	}
 	sort.Strings(names)
 	for _, name := range names {
+		var version int
+		if _, err := fmt.Sscanf(name, "migrations/%03d_", &version); err != nil || version <= 0 {
+			return fmt.Errorf("invalid migration filename %s", name)
+		}
+		var applied bool
+		if err := s.db.QueryRowContext(ctx,
+			`SELECT EXISTS (SELECT 1 FROM schema_migrations WHERE version = $1)`, version,
+		).Scan(&applied); err != nil {
+			return fmt.Errorf("check migration %d: %w", version, err)
+		}
+		if applied {
+			continue
+		}
 		body, err := migrationFiles.ReadFile(name)
 		if err != nil {
 			return fmt.Errorf("read %s: %w", name, err)
 		}
-		if _, err := s.db.ExecContext(ctx, string(body)); err != nil {
+		tx, err := s.db.BeginTx(ctx, nil)
+		if err != nil {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx, string(body)); err != nil {
+			_ = tx.Rollback()
 			return fmt.Errorf("apply %s: %w", name, err)
+		}
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO schema_migrations(version) VALUES ($1)`, version); err != nil {
+			_ = tx.Rollback()
+			return fmt.Errorf("record migration %d: %w", version, err)
+		}
+		if err := tx.Commit(); err != nil {
+			return fmt.Errorf("commit migration %d: %w", version, err)
 		}
 	}
 	return nil
 }
 
-func (s *Store) CreateUser(ctx context.Context, username, normalized, passwordHash string) (User, error) {
+func (s *Store) CreateUser(ctx context.Context, username, normalized, email, emailNormalized, passwordHash string) (User, error) {
 	var user User
 	err := s.db.QueryRowContext(ctx, `
-		INSERT INTO users (id, username, username_normalized, password_hash)
-		VALUES ($1, $2, $3, $4)
+		INSERT INTO users (id, username, username_normalized, email, email_normalized, password_hash)
+		VALUES ($1, $2, $3, $4, $5, $6)
 		ON CONFLICT (username_normalized) DO NOTHING
-		RETURNING id, username, created_at`,
-		newUUID(), username, normalized, passwordHash,
-	).Scan(&user.ID, &user.Username, &user.CreatedAt)
+		RETURNING id, username, COALESCE(email, ''), (email_verified_at IS NOT NULL), created_at`,
+		newUUID(), username, normalized, email, emailNormalized, passwordHash,
+	).Scan(&user.ID, &user.Username, &user.Email, &user.EmailVerified, &user.CreatedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return User{}, ErrUserExists
 	}
@@ -100,10 +135,12 @@ func (s *Store) CreateUser(ctx context.Context, username, normalized, passwordHa
 func (s *Store) FindUser(ctx context.Context, normalized string) (UserRecord, error) {
 	var user UserRecord
 	err := s.db.QueryRowContext(ctx, `
-		SELECT id, username, password_hash, created_at
+		SELECT id, username, COALESCE(email, ''), (email_verified_at IS NOT NULL),
+		       password_hash, created_at
 		FROM users
 		WHERE username_normalized = $1`, normalized,
-	).Scan(&user.ID, &user.Username, &user.PasswordHash, &user.CreatedAt)
+	).Scan(&user.ID, &user.Username, &user.Email, &user.EmailVerified,
+		&user.PasswordHash, &user.CreatedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return UserRecord{}, ErrNotFound
 	}
@@ -125,11 +162,12 @@ func (s *Store) CreateSession(ctx context.Context, userID string, tokenHash []by
 func (s *Store) SessionUser(ctx context.Context, tokenHash []byte) (User, error) {
 	var user User
 	err := s.db.QueryRowContext(ctx, `
-		SELECT u.id, u.username, u.created_at
+		SELECT u.id, u.username, COALESCE(u.email, ''),
+		       (u.email_verified_at IS NOT NULL), u.created_at
 		FROM sessions s
 		JOIN users u ON u.id = s.user_id
 		WHERE s.token_hash = $1 AND s.expires_at > now()`, tokenHash,
-	).Scan(&user.ID, &user.Username, &user.CreatedAt)
+	).Scan(&user.ID, &user.Username, &user.Email, &user.EmailVerified, &user.CreatedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return User{}, ErrNotFound
 	}

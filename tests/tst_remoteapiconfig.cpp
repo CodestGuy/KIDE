@@ -14,6 +14,7 @@ private slots:
     void acceptsOnlyHttpsAndNormalizes();
     void environmentOverridesSettings();
     void malformedEnvironmentFailsClosed();
+    void arbitraryHostRequiresExplicitOverride();
 };
 
 void TestRemoteApiConfig::initTestCase()
@@ -50,8 +51,8 @@ void TestRemoteApiConfig::acceptsOnlyHttpsAndNormalizes()
     QVERIFY(config.valid());
     QCOMPARE(config.source(), QStringLiteral("settings"));
 
-    config.setBaseUrl(QStringLiteral("https://api.example.test/v1/"));
-    QCOMPARE(config.baseUrl(), QStringLiteral("https://api.example.test/v1"));
+    config.setBaseUrl(QStringLiteral("https://localhost:9443/v1/"));
+    QCOMPARE(config.baseUrl(), QStringLiteral("https://localhost:9443/v1"));
     QVERIFY(config.valid());
 }
 
@@ -59,10 +60,10 @@ void TestRemoteApiConfig::environmentOverridesSettings()
 {
     QSettings().clear();
     QSettings().setValue(QStringLiteral("kideAccount/apiBaseUrl"),
-                         QStringLiteral("https://settings.example.test"));
-    qputenv("KIDE_ACCOUNT_API_BASE_URL", "https://env.example.test");
+                         QStringLiteral("https://localhost:9443"));
+    qputenv("KIDE_ACCOUNT_API_BASE_URL", "https://localhost:8443");
     KideRemoteApiConfig config;
-    QCOMPARE(config.baseUrl(), QStringLiteral("https://env.example.test"));
+    QCOMPARE(config.baseUrl(), QStringLiteral("https://localhost:8443"));
     QCOMPARE(config.source(), QStringLiteral("environment"));
     QVERIFY(config.valid());
     qunsetenv("KIDE_ACCOUNT_API_BASE_URL");
@@ -76,6 +77,25 @@ void TestRemoteApiConfig::malformedEnvironmentFailsClosed()
     QVERIFY(!config.valid());
     QVERIFY(!config.lastError().isEmpty());
     qunsetenv("KIDE_ACCOUNT_API_BASE_URL");
+}
+
+void TestRemoteApiConfig::arbitraryHostRequiresExplicitOverride()
+{
+    qunsetenv("KIDE_ACCOUNT_API_BASE_URL");
+    qunsetenv("KIDE_ACCOUNT_API_ALLOW_OVERRIDE");
+    QSettings().clear();
+    KideRemoteApiConfig config;
+    config.setBaseUrl(QStringLiteral("https://accounts.example.test"));
+    QVERIFY(config.baseUrl().isEmpty());
+    QVERIFY(!config.valid());
+    QVERIFY(!config.lastError().isEmpty());
+
+    qputenv("KIDE_ACCOUNT_API_ALLOW_OVERRIDE", "1");
+    config.setBaseUrl(QStringLiteral("https://accounts.example.test"));
+    QCOMPARE(config.baseUrl(), QStringLiteral("https://accounts.example.test"));
+    QVERIFY(config.valid());
+    qunsetenv("KIDE_ACCOUNT_API_ALLOW_OVERRIDE");
+    QSettings().clear();
 }
 
 QTEST_GUILESS_MAIN(TestRemoteApiConfig)
