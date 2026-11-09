@@ -18,8 +18,11 @@ Item {
     property bool showLoginPassword: false
     property bool showRegisterPassword: false
     property bool showRegisterConfirm: false
+    // Set synchronously on the first press so the button feedback does not
+    // depend on the network/controller event round-trip.
+    property bool loginSubmitting: false
 
-    readonly property bool busy: KideAccount.busy
+    readonly property bool busy: KideAccount.busy || root.loginSubmitting
     readonly property real splitX: width * 0.40
     readonly property real formWidth: Math.min(400, Math.max(300, width * 0.60 - 96))
 
@@ -37,6 +40,7 @@ Item {
     }
 
     function showError(message) {
+        loginSubmitting = false
         loginError = message
         registerError = ""
     }
@@ -47,11 +51,13 @@ Item {
     }
 
     function showNotice(message) {
+        loginSubmitting = false
         loginNotice = message
         loginError = ""
     }
 
     function registrationSucceeded(username) {
+        loginSubmitting = false
         registerMode = false
         loginUsername.text = username
         loginPassword.text = ""
@@ -64,6 +70,7 @@ Item {
     function playSuccessWatercolor(seed) {
         if (successAnimating)
             return
+        loginSubmitting = false
         successAnimating = true
         formArea.enabled = false
         loginError = ""
@@ -92,6 +99,10 @@ Item {
             loginPassword.forceActiveFocus()
             return
         }
+        // Show "正在登录…" and lock the form immediately, before the
+        // asynchronous controller/network work begins.  The controller's
+        // success/failure signal clears this state.
+        loginSubmitting = true
         loginRequested(loginUsername.text, loginPassword.text)
     }
 
@@ -173,6 +184,10 @@ Item {
         function onUsernameChanged() {
             if (!root.credentialsApplied && KideAccount.credentialsLoaded)
                 root.applyCredentials()
+        }
+        function onBusyChanged() {
+            if (!KideAccount.busy)
+                root.loginSubmitting = false
         }
     }
 
@@ -390,6 +405,9 @@ Item {
                         verticalAlignment: Text.AlignVCenter
                     }
 
+                    // Start on press so a single physical click is never lost
+                    // while the button/network state is changing.
+                    onPressed: root.submitLogin()
                     onClicked: root.submitLogin()
                 }
 
