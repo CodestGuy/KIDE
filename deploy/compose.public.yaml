@@ -1,0 +1,12 @@
+# Public-domain override. Do not use before DNS and the cloud security group
+# are ready. Example:
+#   docker compose -f compose.yaml -f compose.public.yaml up -d
+services:
+  caddy:
+    ports: !override
+      - "80:80"
+      - "443:443"
+    volumes: !override
+      - ./Caddyfile.public:/etc/caddy/Caddyfile:ro
+      - kide_caddy_data:/data
+      - kide_caddy_config:/config

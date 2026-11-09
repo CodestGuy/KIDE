@@ -1,0 +1,16 @@
+# Future public deployment only after a real domain points at this server.
+# Use this file instead of Caddyfile and expose 80/443 in a public compose
+# override so Caddy can obtain a publicly trusted certificate.
+{$KIDE_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy api:8080
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+	}
+	log {
+		output stdout
+		format console
+	}
+}

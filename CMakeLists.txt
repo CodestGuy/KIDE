@@ -35,6 +35,8 @@ qt_add_library(kide_core STATIC
 
     src/account/KideLocalAccountManager.h
     src/account/KideLocalAccountManager.cpp
+    src/account/KideRemoteApiConfig.h
+    src/account/KideRemoteApiConfig.cpp
 
     src/compiler/CompileSettings.h
     src/compiler/CompilerManager.h

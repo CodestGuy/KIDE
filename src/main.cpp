@@ -3,6 +3,7 @@
 #include "editor/SmartEditController.h"
 #include "judge/SampleJudge.h"
 #include "account/KideLocalAccountManager.h"
+#include "account/KideRemoteApiConfig.h"
 #include "luogu/LuoguCaptchaController.h"
 #include "oj/OJManager.h"
 #include "web/WebView2Item.h"
@@ -149,12 +150,14 @@ int main(int argc, char *argv[])
     OJManager oj;
     SampleJudge localJudge;
     KideLocalAccountManager account;
+    KideRemoteApiConfig remoteApi;
 
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "App", &controller);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "SmartEdit", &smartEdit);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "OJ", &oj);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "LocalJudge", &localJudge);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "KideAccount", &account);
+    qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "KideRemoteApi", &remoteApi);
     qmlRegisterType<LineNumberGutter>("KIDE.Widgets", 1, 0, "LineNumberGutter");
     qmlRegisterType<WebView2Item>("KIDE.Web", 1, 0, "WebView2Item");
 
