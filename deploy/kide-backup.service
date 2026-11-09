@@ -1,0 +1,15 @@
+[Unit]
+Description=KIDE PostgreSQL local backup
+Documentation=file:/opt/kide/deploy/README.md
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=kide-deploy
+Group=kide-deploy
+WorkingDirectory=/opt/kide/deploy
+ExecStart=/opt/kide/deploy/backup.sh
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=6

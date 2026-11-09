@@ -1,0 +1,18 @@
+{
+	auto_https disable_redirects
+}
+
+kide.internal:8443, https://localhost:8443 {
+	tls internal
+	encode zstd gzip
+	reverse_proxy api:8080 {
+		header_up X-Forwarded-For {http.request.remote.host}
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+	}
+	log {
+		output stdout
+		format console
+	}
+}
