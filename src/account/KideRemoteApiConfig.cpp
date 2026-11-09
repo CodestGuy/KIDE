@@ -10,13 +10,17 @@ const QString kCaFileKey = QStringLiteral("kideAccount/apiCaFile");
 const char kBaseUrlEnvironment[] = "KIDE_ACCOUNT_API_BASE_URL";
 const char kCaFileEnvironment[] = "KIDE_ACCOUNT_API_CA_FILE";
 const char kAllowOverrideEnvironment[] = "KIDE_ACCOUNT_API_ALLOW_OVERRIDE";
+constexpr auto kOfficialBaseUrl = "https://api.kide-dev.com.cn";
+constexpr auto kOfficialHost = "api.kide-dev.com.cn";
 
-bool isDevelopmentHost(const QString &host)
+bool allowOverride()
 {
-    return host.compare(QStringLiteral("localhost"), Qt::CaseInsensitive) == 0
-        || host == QStringLiteral("127.0.0.1")
-        || host == QStringLiteral("::1")
-        || host.compare(QStringLiteral("kide.internal"), Qt::CaseInsensitive) == 0;
+    return qEnvironmentVariable(kAllowOverrideEnvironment).trimmed() == QStringLiteral("1");
+}
+
+bool isOfficialHost(const QString &host)
+{
+    return host.compare(QString::fromLatin1(kOfficialHost), Qt::CaseInsensitive) == 0;
 }
 
 QString normalizeHttpsBaseUrl(const QString &raw, QString *error)
@@ -44,10 +48,10 @@ QString normalizeHttpsBaseUrl(const QString &raw, QString *error)
             *error = QStringLiteral("API 基础地址不能包含用户信息、查询参数或片段");
         return {};
     }
-    if (!isDevelopmentHost(url.host())
-        && qEnvironmentVariable(kAllowOverrideEnvironment).trimmed() != QStringLiteral("1")) {
+
+    if (!allowOverride() && !isOfficialHost(url.host())) {
         if (error)
-            *error = QStringLiteral("该 KIDE 构建不允许连接未授权的账号服务器主机");
+            *error = QStringLiteral("发布版只允许连接官方 KIDE 账号服务器");
         return {};
     }
 
@@ -73,6 +77,10 @@ KideRemoteApiConfig::KideRemoteApiConfig(QObject *parent)
 
 void KideRemoteApiConfig::setBaseUrl(const QString &value)
 {
+    if (!allowOverride()) {
+        setLastError(QStringLiteral("当前发布版固定使用官方 KIDE 账号服务，禁止覆盖 API 地址"));
+        return;
+    }
     if (m_environmentOverride) {
         setLastError(QStringLiteral("API 地址当前由环境变量 KIDE_ACCOUNT_API_BASE_URL 覆盖"));
         return;
@@ -91,12 +99,19 @@ void KideRemoteApiConfig::setBaseUrl(const QString &value)
     else
         settings.setValue(kBaseUrlKey, normalized);
     settings.sync();
-    applyBaseUrl(normalized, normalized.isEmpty() ? QStringLiteral("unset")
-                                                   : QStringLiteral("settings"));
+    const QString applied = normalized.isEmpty()
+        ? QString::fromLatin1(kOfficialBaseUrl)
+        : normalized;
+    applyBaseUrl(applied, normalized.isEmpty() ? QStringLiteral("official")
+                                               : QStringLiteral("settings"));
 }
 
 void KideRemoteApiConfig::setCaFile(const QString &value)
 {
+    if (!allowOverride()) {
+        setLastError(QStringLiteral("当前发布版使用系统可信 CA，禁止配置自定义 CA"));
+        return;
+    }
     const QString trimmed = value.trimmed();
     if (!trimmed.isEmpty() && !QFileInfo::exists(trimmed)) {
         setLastError(QStringLiteral("API CA 文件不存在"));
@@ -113,6 +128,21 @@ void KideRemoteApiConfig::setCaFile(const QString &value)
 
 void KideRemoteApiConfig::reload()
 {
+    const bool override = allowOverride();
+    m_environmentOverride = false;
+
+    if (!override) {
+        // Production rule: the compiled official endpoint wins.  Legacy
+        // QSettings/environment values (including localhost and the internal
+        // CA) are deliberately ignored so an old tunnel test cannot redirect
+        // a released client.
+        applyBaseUrl(QString::fromLatin1(kOfficialBaseUrl), QStringLiteral("official"));
+        setLastError({});
+        applyCaFile({});
+        updateValidity();
+        return;
+    }
+
     const QString envBase = qEnvironmentVariable(kBaseUrlEnvironment).trimmed();
     m_environmentOverride = !envBase.isEmpty();
     if (m_environmentOverride) {
@@ -132,9 +162,10 @@ void KideRemoteApiConfig::reload()
         if (!error.isEmpty()) {
             setLastError(error);
             applyBaseUrl({}, QStringLiteral("settings"));
+        } else if (normalized.isEmpty()) {
+            applyBaseUrl(QString::fromLatin1(kOfficialBaseUrl), QStringLiteral("official"));
         } else {
-            applyBaseUrl(normalized, normalized.isEmpty() ? QStringLiteral("unset")
-                                                           : QStringLiteral("settings"));
+            applyBaseUrl(normalized, QStringLiteral("settings"));
         }
     }
 

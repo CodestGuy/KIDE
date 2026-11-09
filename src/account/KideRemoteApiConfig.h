@@ -3,11 +3,10 @@
 #include <QObject>
 #include <QString>
 
-// Configuration for the remote KIDE account API.  A non-empty endpoint must
-// be HTTPS and is never silently downgraded.  The default build only accepts
-// loopback/internal development hosts; any other host requires the explicit
-// KIDE_ACCOUNT_API_ALLOW_OVERRIDE=1 development opt-in.  A future public build
-// must replace this with the official production host.
+// Configuration for the public KIDE account API.  Release builds always use
+// the compiled official endpoint and the system trust store.  Development
+// overrides are possible only with KIDE_ACCOUNT_API_ALLOW_OVERRIDE=1; legacy
+// QSettings or tunnel values cannot redirect a released client.
 class KideRemoteApiConfig : public QObject
 {
     Q_OBJECT
@@ -46,7 +45,7 @@ private:
 
     QString m_baseUrl;
     QString m_caFile;
-    QString m_source = QStringLiteral("unset");
+    QString m_source = QStringLiteral("official");
     QString m_lastError;
     bool m_valid = false;
     bool m_environmentOverride = false;

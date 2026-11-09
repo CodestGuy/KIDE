@@ -1,0 +1,45 @@
+{
+	admin off
+}
+
+# Public production entry point. Caddy obtains and renews a publicly trusted
+# certificate for this exact hostname via ACME (HTTP-01 or TLS-ALPN-01).
+api.kide-dev.com.cn {
+	encode zstd gzip
+	reverse_proxy api:8080 {
+		# Overwrite, never append to, a client-supplied X-Forwarded-For.
+		header_up X-Forwarded-For {http.request.remote.host}
+		header_up X-Real-IP {http.request.remote.host}
+		transport http {
+			dial_timeout 5s
+			response_header_timeout 20s
+		}
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		Cache-Control "no-store"
+		-Server
+	}
+	log {
+		output stdout
+		format console
+	}
+}
+
+# Keep a loopback-only internal test endpoint.  It is never published by the
+# public compose override, and it uses the existing local CA, not the public
+# certificate.
+https://localhost:8443 {
+	tls internal
+	encode zstd gzip
+	reverse_proxy api:8080 {
+		header_up X-Forwarded-For {http.request.remote.host}
+		header_up X-Real-IP {http.request.remote.host}
+	}
+	log {
+		output stdout
+		format console
+	}
+}

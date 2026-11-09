@@ -375,8 +375,9 @@ QNetworkRequest KideAccountController::makeRequest(const QString &path, bool jso
     }
     QNetworkRequest request(url);
     request.setTransferTimeout(kTransferTimeoutMs);
+    // Never forward credentials to a different host if a server/proxy redirects.
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
-                         QNetworkRequest::NoLessSafeRedirectPolicy);
+                         QNetworkRequest::SameOriginRedirectPolicy);
     request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("KIDE/0.1"));
     if (json)
         request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
