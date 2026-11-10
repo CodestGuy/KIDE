@@ -54,21 +54,28 @@ K 光线扫描结束
 
 `loginPresented` 在 `loginView.visible = true` 的同一处发出，因此黑色启动扫描阶段不会提前出声。
 
-认证成功只由 `KideAccountController::loginSucceeded` 触发：
+认证成功只由 `KideAccountController::loginSucceeded` 接受：
 
 - 密码登录服务器成功
 - `/v1/auth/me` 继续会话成功
 
-点击登录按钮、HTTP 请求中、失败响应均不会触发淡出。该信号同时驱动 QML 水彩动画和 C++ 音乐淡出。
+点击登录按钮、HTTP 请求中、失败响应均不会启动成功动画或淡出。
+
+该信号只启动水彩动画，**不直接淡出音乐**。水彩动画完成后才触发：
 
 ```text
 服务器认证成功
-→ fadeOutAndStop()（450ms，OutCubic）
+→ 水彩泼洒动画（650ms）完整播放
+→ watercolorFinished
+→ KideStartupOverlay.finishLogin()
+   ├─ fadeOutAndStop()（450ms，OutCubic）
+   └─ exitAnimation（500ms）
 → QMediaPlayer.stop()
-→ 进入 IDE 后音量为 0、状态 stopped
+→ 登录层退出完成后进入 IDE
 ```
 
 淡出起始值读取 `m_audio->volume()` 的当前实际值，不假设一定已经达到目标音量。
+视觉退出为 500ms，比 450ms 音频淡出多 50ms 余量，因此 IDE 出现时播放器已经停止。
 
 ## 4. 状态机
 
@@ -85,9 +92,9 @@ Error
 约束：
 
 - 同一时间只有一个 `QPropertyAnimation` 音量动画。
-- 登录成功只触发一次淡出。
+- 水彩动画结束只触发一次淡出。
 - 淡出过程中重复信号直接忽略。
-- 淡入中登录成功时停止淡入，从当前值淡出。
+- 淡出仍从当前实际音量开始；如果淡入尚未完成，也不会跳到目标值。
 - 播放器只创建一次；注销后重新进入登录页复用同一实例，从 0 开始。
 - 退出程序时 `aboutToQuit` 停止播放器。
 - 音频错误只记录日志并禁用音乐控件，不阻断登录。
@@ -176,37 +183,35 @@ KIDE login music looped at 0 ms
 
 登录 ↔ 注册切换期间状态保持 `playing`，没有新的 `source`/`starting` 日志。
 
-### 认证成功淡出
+### 认证成功：水彩结束后才淡出
 
 使用有效 KIDE 会话点击“继续使用上次账号”：
 
 ```text
+KIDE login music state: playing
+（水彩动画完整播放 650ms）
 KIDE login music state: fadingOut
 KIDE login music fade-out complete; output volume 0
 KIDE login music state: stopped
 ```
 
-系统回放峰值：
+点击后系统回放峰值（秒:峰值）：
 
 ```text
-before: 0.1044, 0.1135, 0.1036
-during: 0.0643, 0.0571, 0.0520, 0.1074, 0.0755, 0.0603, 0.0382, 0.0236, 0.0106
-after:  0, 0, 0
+0.0:0.005, 0.2:0.032, 0.4:0.007, 0.5:0.037,
+0.6:0.011, 0.7:0.046, 0.8:0.032, 0.9:0.011,
+1.0:0.008, 1.1:0.030, 1.2:0.007,
+1.4:0.003, 1.5:0.001,
+1.6:0.000, 1.7:0.000, 1.8:0.000, 1.9:0.000, 2.0:0.000
 ```
 
-水彩动画在淡出开始的同一认证信号上启动。进入 IDE 后峰值为 0。
+音频在水彩结束前保持有声，之后开始衰减，约 1.6 秒时完全静音；视觉退出完成后
+IDE 才出现。
 
-### 快速登录
+### 水彩期间不提前淡出
 
-在淡入尚未完成时立即使用有效会话登录：
-
-```text
-starting
-fadingIn
-fadingOut
-```
-
-没有出现 `playing`，也没有先跳到 0.20 再淡出；说明使用了当前实际音量。
+认证成功后、水彩动画的 650ms 期间，音乐状态保持 `playing`；没有在
+`loginSucceeded` 时提前调用 `fadeOutAndStop()`。
 
 ### 停止后重新开始
 
@@ -241,8 +246,8 @@ state: starting → fadingIn → playing
 ## 8. 未完成/限制
 
 - 未使用真实 KIDE 密码完成“输入密码登录成功”的实测；已验证服务器
-  `/v1/auth/me` 会话恢复成功会触发淡出，且两条路径共用同一个
-  `loginSucceeded` 信号。
+  `/v1/auth/me` 会话恢复成功会启动水彩，水彩结束会触发淡出，且两条路径共用
+  同一个 `loginSucceeded` 信号。
 - 未对正式 KIDE 账号执行破坏性注销来验证注销后重播；注销路径复用同一个
   `KideStartupOverlay::loginPresented` 信号，控制器 `startForLogin()` 支持
   `Stopped → Starting` 重入，并已用 `--music-restart-test` 实测该控制器重入。

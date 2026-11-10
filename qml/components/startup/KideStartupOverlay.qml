@@ -153,7 +153,7 @@ Item {
                 property: "opacity"
                 from: 1
                 to: 0
-                duration: 300
+                duration: 500
                 easing.type: Easing.InOutQuad
             }
             ScriptAction { script: splash.dismissNow() }
@@ -178,6 +178,11 @@ Item {
         exiting = true
         particleRevealAnimation.stop()
         loginView.enabled = false
+        // Authentication succeeded, but the music must stay alive until the
+        // watercolor animation has fully finished.  Start both the 450ms audio
+        // fade and the visual exit here; the visual exit is 500ms, so the IDE
+        // is revealed only after the player has stopped.
+        KideLoginMusic.fadeOutAndStop()
         exitAnimation.start()
     }
 

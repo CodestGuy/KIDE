@@ -138,7 +138,7 @@ Item {
             property: "opacity"
             from: 1
             to: 0
-            duration: 300
+            duration: 500
             easing.type: Easing.InOutQuad
         }
         ScriptAction {

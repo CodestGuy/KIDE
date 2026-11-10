@@ -208,12 +208,8 @@ int main(int argc, char *argv[])
     QObject::connect(&app, &QCoreApplication::aboutToQuit, &controller, &AppController::shutdown);
     QObject::connect(&app, &QCoreApplication::aboutToQuit, &loginMusic,
                      &KideLoginMusicController::stopImmediately);
-    // KideAccountController emits loginSucceeded only after the server has
-    // accepted /v1/auth/login, /v1/auth/me or /v1/auth/continue.  Starting the
-    // fade here keeps it in lockstep with the QML watercolor transition and
-    // guarantees a failed/loading request can never fade the music.
-    QObject::connect(&account, &KideAccountController::loginSucceeded,
-                     &loginMusic, &KideLoginMusicController::fadeOutAndStop);
+    // The fade is intentionally triggered by KideStartupOverlay only after the
+    // watercolor animation reports finished, not directly by loginSucceeded.
 
     if (parser.isSet(ojAccessOption)) {
         QTimer::singleShot(0, &oj, [&oj] { oj.ensureAccessChoice(); });

@@ -760,7 +760,9 @@ Item {
         to: 1
         value: KideLoginMusic.volume
         Accessible.name: "背景音乐音量"
-        onMoved: KideLoginMusic.volume = value
+        // Only a real drag changes the user preference.  This prevents value
+        // initialization/layout from accidentally writing 1.0 to QSettings.
+        onMoved: if (pressed) KideLoginMusic.volume = value
 
         background: Rectangle {
             x: musicVolume.leftPadding
