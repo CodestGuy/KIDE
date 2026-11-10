@@ -369,6 +369,14 @@ Dialog {
         logoutVerifyTimer.stop()
         logoutPageTimer.stop()
         root.statusText = message
+        if (KStarSync.state === "waitingForLogout") {
+            // K-star already has a forced-logout login window ready.  Treat the
+            // browser-side verification as inconclusive instead of stopping and
+            // leaving the OJ state at LogoutFailed.
+            OJ.confirmLogoutForPlatform(root.logoutPlatformId)
+            root.close()
+            return
+        }
         OJ.failLogoutForPlatform(root.logoutPlatformId, message)
         root.close()
     }

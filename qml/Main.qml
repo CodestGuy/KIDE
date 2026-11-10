@@ -25,6 +25,7 @@ ApplicationWindow {
     property bool kstarsActive: false
     property bool kstarCookieRequestActive: false
     property bool kstarReloginCookiePending: false
+    property bool kstarLoginExpected: false
     // Only the supplied LightScan package is available.  The constant keeps the
     // splash swappable without touching the main-window flow.
     readonly property string startupAnimationStyle: "light-scan"
@@ -130,7 +131,8 @@ ApplicationWindow {
                 window.restoreEditorFocus()
                 if (KStarSync.state === "waitingForLogin" && !OJ.loggedIn
                         && !kstarCookieRequestActive
-                        && !kstarReloginCookiePending) {
+                        && !kstarReloginCookiePending
+                        && !kstarLoginExpected) {
                     kstarReloginCookiePending = false
                     kstarCookieRequestActive = false
                     KStarSync.luoguLoginCancelled()
@@ -516,9 +518,11 @@ ApplicationWindow {
                     // The login window clears the stale profile cookies before
                     // showing /auth/login, so a page-level logout verification
                     // failure must not block the re-login and sync.
+                    kstarLoginExpected = true
                     KStarSync.luoguLogoutCompleted()
                 } else if (OJ.authStateName === "loggedOut"
                            || OJ.authStateName === "guest") {
+                    kstarLoginExpected = true
                     KStarSync.luoguLogoutCompleted()
                 }
             } else if (KStarSync.state === "waitingForLogin") {
@@ -541,6 +545,7 @@ ApplicationWindow {
         function onLoginDialogRequested() {
             // A K-star relogin must keep the native dialog open until the new
             // session Cookie has been read, so the same sync can continue.
+            kstarLoginExpected = false
             luoguBrowserDialog.requireSessionCookiesOnLogin =
                 (KStarSync.state === "waitingForLogin")
             // Let any native auth popup finish closing before opening the
@@ -618,6 +623,7 @@ ApplicationWindow {
             // the real login page is not closed here.
             kstarReloginCookiePending = false
             kstarCookieRequestActive = false
+            kstarLoginExpected = false
             luoguBrowserDialog.requireSessionCookiesOnLogin = false
             luoguBrowserDialog.closeSyncCookieProbe()
             toast.show(message, error)
