@@ -1,6 +1,7 @@
 #include "kstars/KStarFieldItem.h"
 
 #include <QByteArray>
+#include <QColor>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -35,15 +36,21 @@ struct KStarVertex
     float u;
     float v;
     float alpha;
+    float tintR;
+    float tintG;
+    float tintB;
+    float whiteCore;
 };
 
 const QSGGeometry::Attribute kStarAttributes[] = {
     QSGGeometry::Attribute::create(0, 2, QSGGeometry::FloatType, true),
     QSGGeometry::Attribute::create(1, 2, QSGGeometry::FloatType),
-    QSGGeometry::Attribute::create(2, 1, QSGGeometry::FloatType)
+    QSGGeometry::Attribute::create(2, 1, QSGGeometry::FloatType),
+    QSGGeometry::Attribute::create(3, 3, QSGGeometry::FloatType),
+    QSGGeometry::Attribute::create(4, 1, QSGGeometry::FloatType)
 };
 const QSGGeometry::AttributeSet kStarAttributeSet = {
-    3, sizeof(KStarVertex), kStarAttributes
+    5, sizeof(KStarVertex), kStarAttributes
 };
 
 qreal smoothstep01(qreal value)
@@ -212,6 +219,12 @@ void KStarFieldItem::loadAtlas()
             sprite.v0 = static_cast<float>(entry.value(QStringLiteral("v0")).toDouble(0.0));
             sprite.u1 = static_cast<float>(entry.value(QStringLiteral("u1")).toDouble(1.0));
             sprite.v1 = static_cast<float>(entry.value(QStringLiteral("v1")).toDouble(1.0));
+            const QColor tint(entry.value(QStringLiteral("hex")).toString());
+            if (tint.isValid()) {
+                sprite.tintR = static_cast<float>(tint.redF());
+                sprite.tintG = static_cast<float>(tint.greenF());
+                sprite.tintB = static_cast<float>(tint.blueF());
+            }
             m_sprites[difficulty].insert(style, sprite);
         }
     }
@@ -382,6 +395,10 @@ void KStarFieldItem::rebuildStarsLocked()
         star.nx = 0.035 + 0.93 * unit(mix64(base ^ 0x8a5cd789ULL));
         star.ny = 0.045 + 0.91 * unit(mix64(base ^ 0x2c1b3c6dULL));
         star.sizeFactor = 0.86 + 0.28 * unit(mix64(base ^ 0x9e3779b9ULL));
+        // Keeping the white core on the larger soft/radiant sprites preserves
+        // the "big star" look; tiny pinpoint sprites become pure color.
+        star.whiteCore = star.style != QStringLiteral("pinpoint")
+            && star.sizeFactor >= 1.08;
         star.driftX = 3.0 + 6.0 * unit(mix64(base ^ 0x7f4a7c15ULL));
         star.driftY = 3.0 + 6.0 * unit(mix64(base ^ 0x85ebca77ULL));
         // Base periods are intentionally shorter than the original 8-24s.
@@ -471,19 +488,24 @@ QSGNode *KStarFieldItem::updatePaintNode(QSGNode *oldNode, UpdatePaintNodeData *
             + std::sin(warpedTime * 2.0 * kPi / star.periodY + star.phase * 1.37) * star.driftY;
         const qreal half = spriteSize * star.sizeFactor * 0.5;
         const Sprite sprite = spriteFor(star.difficulty, star.style);
+        const float whiteCore = star.whiteCore ? 1.0f : 0.0f;
         const int base = i * 4;
         vertices[base + 0] = { static_cast<float>(x - half),
                                static_cast<float>(y - half),
-                               sprite.u0, sprite.v0, alpha };
+                               sprite.u0, sprite.v0, alpha,
+                               sprite.tintR, sprite.tintG, sprite.tintB, whiteCore };
         vertices[base + 1] = { static_cast<float>(x + half),
                                static_cast<float>(y - half),
-                               sprite.u1, sprite.v0, alpha };
+                               sprite.u1, sprite.v0, alpha,
+                               sprite.tintR, sprite.tintG, sprite.tintB, whiteCore };
         vertices[base + 2] = { static_cast<float>(x + half),
                                static_cast<float>(y + half),
-                               sprite.u1, sprite.v1, alpha };
+                               sprite.u1, sprite.v1, alpha,
+                               sprite.tintR, sprite.tintG, sprite.tintB, whiteCore };
         vertices[base + 3] = { static_cast<float>(x - half),
                                static_cast<float>(y + half),
-                               sprite.u0, sprite.v1, alpha };
+                               sprite.u0, sprite.v1, alpha,
+                               sprite.tintR, sprite.tintG, sprite.tintB, whiteCore };
         const int indexBase = i * 4;
         indices[i * 6 + 0] = indexBase + 0;
         indices[i * 6 + 1] = indexBase + 1;

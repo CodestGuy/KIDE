@@ -65,6 +65,9 @@ private:
         qreal speedWobblePhase = 0.0;
         qreal birth = 0.2;
         qreal fade = 0.3;
+        // Only the larger soft/radiant stars keep the atlas' white-hot core.
+        // Small stars get their difficulty tint in the shader instead.
+        bool whiteCore = true;
     };
 
     struct Sprite {
@@ -72,6 +75,9 @@ private:
         float v0 = 0.0f;
         float u1 = 1.0f;
         float v1 = 1.0f;
+        float tintR = 1.0f;
+        float tintG = 1.0f;
+        float tintB = 1.0f;
     };
 
     void loadAtlas();
