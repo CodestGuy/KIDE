@@ -55,14 +55,14 @@ private:
         qreal nx = 0.5;
         qreal ny = 0.5;
         qreal sizeFactor = 1.0;
-        qreal driftX = 4.0;
-        qreal driftY = 4.0;
-        qreal periodX = 7.0;
-        qreal periodY = 8.0;
         qreal phase = 0.0;
-        qreal speedScale = 1.0;
-        qreal speedWobblePeriod = 8.0;
-        qreal speedWobblePhase = 0.0;
+        qreal speed = 16.0;
+        qreal angle = 0.0;
+        qreal x = 0.0;
+        qreal y = 0.0;
+        qreal vx = 0.0;
+        qreal vy = 0.0;
+        bool motionValid = false;
         qreal birth = 0.2;
         qreal fade = 0.3;
         // Only the larger soft/radiant stars keep the atlas' white-hot core.
@@ -82,6 +82,10 @@ private:
 
     void loadAtlas();
     void rebuildStarsLocked();
+    void initializeMotionLocked(qreal viewWidth, qreal viewHeight);
+    void remapMotionLocked(qreal viewWidth, qreal viewHeight);
+    void clampStarLocked(Star &star, qreal viewWidth, qreal viewHeight,
+                         qreal spriteSize);
     void tick();
     static quint64 mix64(quint64 value);
     static qreal unit(quint64 value);
@@ -104,4 +108,6 @@ private:
     QVector<int> m_frameDeltas;
     QElapsedTimer m_frameClock;
     QElapsedTimer m_clock;
+    qreal m_lastWidth = 0.0;
+    qreal m_lastHeight = 0.0;
 };

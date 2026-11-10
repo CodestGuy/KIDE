@@ -252,6 +252,12 @@ void KStarFieldItem::setStarted(bool started)
     if (started) {
         m_animMs.store(0, std::memory_order_relaxed);
         m_clock.restart();
+        {
+            QMutexLocker locker(&m_mutex);
+            m_lastWidth = 0.0;
+            m_lastHeight = 0.0;
+            initializeMotionLocked(width(), height());
+        }
         m_frameDeltas.clear();
         m_frameClock.restart();
         if (m_perfEnabled && window() && !m_frameSignalConnected) {
@@ -308,10 +314,41 @@ void KStarFieldItem::tick()
     // otherwise not visible.  Capping the delta also prevents a long UI stall
     // from turning into a visual jump.
     if (!window() || !window()->isVisible()
-        || window()->visibility() == QWindow::Minimized)
+        || window()->visibility() == QWindow::Minimized) {
+        // Do not accumulate the hidden interval into the next visible frame.
+        m_clock.restart();
+        return;
+    }
+    if (width() <= 0.0 || height() <= 0.0)
         return;
     qint64 delta = m_clock.isValid() ? m_clock.restart() : 16;
     delta = std::clamp<qint64>(delta, 0, 100);
+    if (delta > 0) {
+        QMutexLocker locker(&m_mutex);
+        const qreal viewWidth = width();
+        const qreal viewHeight = height();
+        if (m_lastWidth <= 0.0 || m_lastHeight <= 0.0)
+            initializeMotionLocked(viewWidth, viewHeight);
+        else if (std::abs(viewWidth - m_lastWidth) > 0.5
+                 || std::abs(viewHeight - m_lastHeight) > 0.5)
+            remapMotionLocked(viewWidth, viewHeight);
+
+        const qreal spriteSize = std::clamp(qMin(viewWidth, viewHeight) * 0.055,
+                                            38.0, 68.0);
+        const qreal dt = delta / 1000.0;
+        for (Star &star : m_stars) {
+            if (!star.motionValid) {
+                star.x = star.nx * viewWidth;
+                star.y = star.ny * viewHeight;
+                star.vx = std::cos(star.angle) * star.speed;
+                star.vy = std::sin(star.angle) * star.speed;
+                star.motionValid = true;
+            }
+            star.x += star.vx * dt;
+            star.y += star.vy * dt;
+            clampStarLocked(star, viewWidth, viewHeight, spriteSize);
+        }
+    }
     m_animMs.fetch_add(delta, std::memory_order_relaxed);
     update();
 }
@@ -373,8 +410,26 @@ void KStarFieldItem::setProblems(const QVariantList &problems)
     });
     {
         QMutexLocker locker(&m_mutex);
+        QHash<QString, Star> previousMotion;
+        for (const Star &oldStar : m_stars) {
+            if (oldStar.motionValid)
+                previousMotion.insert(oldStar.key, oldStar);
+        }
         m_stars = std::move(parsed);
         rebuildStarsLocked();
+        // A data refresh must not teleport stars that are already on screen.
+        // Preserve the live motion state for keys that still exist.
+        for (Star &star : m_stars) {
+            const auto previous = previousMotion.constFind(star.key);
+            if (previous == previousMotion.constEnd())
+                continue;
+            star.x = previous->x;
+            star.y = previous->y;
+            star.vx = previous->vx;
+            star.vy = previous->vy;
+            star.motionValid = true;
+        }
+        initializeMotionLocked(width(), height());
     }
     m_starCount = m_stars.size();
     emit starCountChanged();
@@ -399,20 +454,93 @@ void KStarFieldItem::rebuildStarsLocked()
         // the "big star" look; tiny pinpoint sprites become pure color.
         star.whiteCore = star.style != QStringLiteral("pinpoint")
             && star.sizeFactor >= 1.08;
-        star.driftX = 3.0 + 6.0 * unit(mix64(base ^ 0x7f4a7c15ULL));
-        star.driftY = 3.0 + 6.0 * unit(mix64(base ^ 0x85ebca77ULL));
-        // Base periods are intentionally shorter than the original 8-24s.
-        // A stable per-star multiplier then spreads the actual swim speed over
-        // a visibly different range instead of giving every star one pace.
-        star.periodX = 5.0 + 4.0 * unit(mix64(base ^ 0xc2b2ae3dULL));
-        star.periodY = 5.5 + 4.5 * unit(mix64(base ^ 0x27d4eb2fULL));
         star.phase = 2.0 * kPi * unit(mix64(base ^ 0x165667b1ULL));
-        star.speedScale = 0.85 + 0.50 * unit(mix64(base ^ 0x4cf5ad43ULL));
-        star.speedWobblePeriod = 6.0 + 8.0 * unit(mix64(base ^ 0x9e3779b9ULL));
-        star.speedWobblePhase = 2.0 * kPi * unit(mix64(base ^ 0x85ebca6bULL));
+        // Whole-field wandering: a stable direction and speed per star, with
+        // the same 9-25 px/s range as the login particle field.  No fixed
+        // home point and no tiny orbit around it.
+        star.speed = 9.0 + 16.0 * unit(mix64(base ^ 0x4cf5ad43ULL));
+        star.angle = 2.0 * kPi * unit(mix64(base ^ 0x85ebca6bULL));
+        star.motionValid = false;
+        star.x = 0.0;
+        star.y = 0.0;
+        star.vx = 0.0;
+        star.vy = 0.0;
         star.birth = 0.10 + 0.90 * unit(mix64(base ^ 0xd3a2646cULL));
         star.fade = 0.18 + 0.24 * unit(mix64(base ^ 0xfd7046c5ULL));
     }
+}
+
+void KStarFieldItem::clampStarLocked(Star &star, qreal viewWidth,
+                                     qreal viewHeight, qreal spriteSize)
+{
+    const qreal margin = std::max(2.0, spriteSize * star.sizeFactor * 0.5 + 1.0);
+    if (viewWidth <= 2.0 * margin) {
+        star.x = viewWidth * 0.5;
+        star.vx = 0.0;
+    } else {
+        if (star.x < margin) {
+            star.x = margin;
+            star.vx = std::abs(star.vx);
+        } else if (star.x > viewWidth - margin) {
+            star.x = viewWidth - margin;
+            star.vx = -std::abs(star.vx);
+        }
+    }
+    if (viewHeight <= 2.0 * margin) {
+        star.y = viewHeight * 0.5;
+        star.vy = 0.0;
+    } else {
+        if (star.y < margin) {
+            star.y = margin;
+            star.vy = std::abs(star.vy);
+        } else if (star.y > viewHeight - margin) {
+            star.y = viewHeight - margin;
+            star.vy = -std::abs(star.vy);
+        }
+    }
+}
+
+void KStarFieldItem::initializeMotionLocked(qreal viewWidth, qreal viewHeight)
+{
+    m_lastWidth = viewWidth;
+    m_lastHeight = viewHeight;
+    if (viewWidth <= 0.0 || viewHeight <= 0.0)
+        return;
+    const qreal spriteSize = std::clamp(qMin(viewWidth, viewHeight) * 0.055,
+                                        38.0, 68.0);
+    for (Star &star : m_stars) {
+        if (!star.motionValid) {
+            star.x = star.nx * viewWidth;
+            star.y = star.ny * viewHeight;
+            star.vx = std::cos(star.angle) * star.speed;
+            star.vy = std::sin(star.angle) * star.speed;
+            star.motionValid = true;
+        }
+        clampStarLocked(star, viewWidth, viewHeight, spriteSize);
+    }
+}
+
+void KStarFieldItem::remapMotionLocked(qreal viewWidth, qreal viewHeight)
+{
+    if (viewWidth <= 0.0 || viewHeight <= 0.0)
+        return;
+    if (m_lastWidth <= 0.0 || m_lastHeight <= 0.0) {
+        initializeMotionLocked(viewWidth, viewHeight);
+        return;
+    }
+    const qreal sx = viewWidth / m_lastWidth;
+    const qreal sy = viewHeight / m_lastHeight;
+    const qreal spriteSize = std::clamp(qMin(viewWidth, viewHeight) * 0.055,
+                                        38.0, 68.0);
+    for (Star &star : m_stars) {
+        if (star.motionValid) {
+            star.x *= sx;
+            star.y *= sy;
+        }
+        clampStarLocked(star, viewWidth, viewHeight, spriteSize);
+    }
+    m_lastWidth = viewWidth;
+    m_lastHeight = viewHeight;
 }
 
 QSGNode *KStarFieldItem::updatePaintNode(QSGNode *oldNode, UpdatePaintNodeData *)
@@ -475,17 +603,10 @@ QSGNode *KStarFieldItem::updatePaintNode(QSGNode *oldNode, UpdatePaintNodeData *
         const qreal breath = 0.86 + 0.14 * std::sin(time * 0.42 + star.phase);
         const float alpha = static_cast<float>(
             std::clamp(fadeIn * breath, 0.0, 1.0));
-        // Smoothly vary the per-star pace without changing its path shape.
-        // The bounded phase modulation is continuous (no teleporting) and is
-        // different for every star because both the scale and wobble phase are
-        // derived from the stable star seed.
-        const qreal warpedTime = time * star.speedScale
-            + 0.28 * std::sin(time * 2.0 * kPi / star.speedWobblePeriod
-                              + star.speedWobblePhase);
-        const qreal x = star.nx * viewWidth
-            + std::sin(warpedTime * 2.0 * kPi / star.periodX + star.phase) * star.driftX;
-        const qreal y = star.ny * viewHeight
-            + std::sin(warpedTime * 2.0 * kPi / star.periodY + star.phase * 1.37) * star.driftY;
+        // Positions are integrated and bounced by tick() on the GUI thread;
+        // the render thread consumes the latest snapshot.
+        const qreal x = star.motionValid ? star.x : star.nx * viewWidth;
+        const qreal y = star.motionValid ? star.y : star.ny * viewHeight;
         const qreal half = spriteSize * star.sizeFactor * 0.5;
         const Sprite sprite = spriteFor(star.difficulty, star.style);
         const float whiteCore = star.whiteCore ? 1.0f : 0.0f;
