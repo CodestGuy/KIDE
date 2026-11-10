@@ -173,7 +173,8 @@ func normalizeOJProblem(rawOJ, rawProblem string) (string, string, bool) {
 			hasDigit = true
 			continue
 		}
-		if ch < 'A' || ch > 'Z' {
+		// RemoteJudge IDs such as AT_abc123_a are valid Luogu problem IDs.
+		if (ch < 'A' || ch > 'Z') && ch != '_' && ch != '-' {
 			return "", "", false
 		}
 	}

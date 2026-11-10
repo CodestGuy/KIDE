@@ -70,53 +70,33 @@ KStarSyncController::KStarSyncController(KideAccountController *account,
 
     connect(m_reader, &LuoguPracticeReader::progressText, this,
             [this](const QString &text) {
-        if (m_state == State::CheckingPrivacy
-            || m_state == State::LoadingPractice)
+        if (m_state == State::LoadingPractice)
             setStatus(text);
     });
     connect(m_reader, &LuoguPracticeReader::finished, this,
             [this](const LuoguPracticeData &data) {
+        if (m_state != State::LoadingPractice)
+            return;
         if (data.uid != m_luoguUid) {
             fail(QStringLiteral("读取到的洛谷 UID 与当前登录 UID 不一致，"
                                 "为避免错误归属已停止同步。"));
             return;
         }
-        if (m_state == State::CheckingPrivacy) {
-            // The page is public and complete.  Only now may the flow continue
-            // to binding/logout/relogin and finally upload.
-            m_apiRetry = 0;
-            sendCheckBinding();
-            return;
-        }
-        if (m_state != State::LoadingPractice)
-            return;
         m_items = data.items;
         m_total = data.total;
+        m_cookieHeader.clear();
         m_added = 0;
         m_existing = 0;
         m_processed = 0;
         m_batchIndex = 0;
         m_batchRetry = 0;
         setProgress(0, m_total);
-        if (m_total == 0) {
-            setStatus(QStringLiteral("该洛谷账号暂无已通过题目，正在刷新 K 星…"));
-            startRefresh();
-            return;
-        }
-        setState(State::Uploading);
-        setStatus(QStringLiteral("正在同步 0 / %1 道题…").arg(m_total));
-        sendNextBatch();
-    });
-    connect(m_reader, &LuoguPracticeReader::privacyBlocked, this,
-            [this](const QString &message) {
-        if (m_state == State::CheckingPrivacy
-            || m_state == State::LoadingPractice)
-            showPrivacyReminder(message);
+        m_apiRetry = 0;
+        sendCheckBinding();
     });
     connect(m_reader, &LuoguPracticeReader::failed, this,
             [this](const QString &message) {
-        if (m_state == State::CheckingPrivacy
-            || m_state == State::LoadingPractice)
+        if (m_state == State::LoadingPractice)
             fail(message);
     });
 
@@ -152,8 +132,6 @@ QString KStarSyncController::state() const
 {
     switch (m_state) {
     case State::Idle: return QStringLiteral("idle");
-    case State::CheckingPrivacy: return QStringLiteral("checkingPrivacy");
-    case State::PrivacyBlocked: return QStringLiteral("privacyBlocked");
     case State::CheckingBinding: return QStringLiteral("checkingBinding");
     case State::WaitingForLogout: return QStringLiteral("waitingForLogout");
     case State::WaitingForLogin: return QStringLiteral("waitingForLogin");
@@ -255,7 +233,8 @@ bool KStarSyncController::validProblemId(const QString &raw)
     return hasDigit;
 }
 
-void KStarSyncController::startSync(const QString &luoguUid)
+void KStarSyncController::startSync(const QString &luoguUid,
+                                    const QString &cookieHeader)
 {
     if (m_busy) {
         setStatus(QStringLiteral("K 星同步正在进行中，请稍候。"));
@@ -277,6 +256,7 @@ void KStarSyncController::startSync(const QString &luoguUid)
     }
 
     m_luoguUid = uid;
+    m_cookieHeader = cookieHeader.trimmed();
     m_expectedUserId = m_account->currentUserId();
     m_lastError.clear();
     m_busy = true;
@@ -288,9 +268,9 @@ void KStarSyncController::startSync(const QString &luoguUid)
     m_existing = 0;
     m_processed = 0;
     setProgress(0, 0);
-    setState(State::CheckingPrivacy);
-    setStatus(QStringLiteral("正在检查洛谷练习记录是否公开…"));
-    m_reader->fetch(uid);
+    setState(State::LoadingPractice);
+    setStatus(QStringLiteral("正在读取当前洛谷账号的已通过题目…"));
+    m_reader->fetch(uid, m_cookieHeader);
 }
 
 void KStarSyncController::cancel()
@@ -412,25 +392,17 @@ void KStarSyncController::luoguSessionChanged(const QString &luoguUid)
     }
 }
 
-void KStarSyncController::showPrivacyReminder(const QString &message)
+void KStarSyncController::beginUpload()
 {
-    if (m_reader)
-        m_reader->cancel();
-    clearApiReply();
-    stopTimers();
-    m_busy = false;
-    setState(State::PrivacyBlocked);
-    setStatus(QStringLiteral("洛谷练习记录未公开，请打开公开记录后重新同步。"));
-    setError(message);
-    emit privacyRequired(message);
-}
-
-void KStarSyncController::beginPracticeRead()
-{
-    setState(State::LoadingPractice);
-    setStatus(QStringLiteral("正在后台读取洛谷公开练习页…"));
-    setProgress(0, 0);
-    m_reader->fetch(m_luoguUid);
+    setState(State::Uploading);
+    setProgress(0, m_total);
+    if (m_total == 0) {
+        setStatus(QStringLiteral("该洛谷账号暂无已通过题目，正在刷新 K 星…"));
+        startRefresh();
+        return;
+    }
+    setStatus(QStringLiteral("正在同步 0 / %1 道题…").arg(m_total));
+    sendNextBatch();
 }
 
 QNetworkRequest KStarSyncController::makeApiRequest(const QString &path) const
@@ -597,7 +569,7 @@ void KStarSyncController::handleCheckBindingReply(int status,
     const bool owned = root.value(QStringLiteral("owned_by_current")).toBool(false);
     if (bound && owned) {
         m_apiRetry = 0;
-        beginPracticeRead();
+        beginUpload();
         return;
     }
     if (bound) {
@@ -622,7 +594,7 @@ void KStarSyncController::handleClaimBindingReply(int status,
 {
     if (status == 200 || status == 201) {
         m_apiRetry = 0;
-        beginPracticeRead();
+        beginUpload();
         return;
     }
     failBindingResponse(status, root);

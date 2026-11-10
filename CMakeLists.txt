@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.21)
+﻿cmake_minimum_required(VERSION 3.21)
 
 project(KIDE
     VERSION 0.1.0
@@ -170,7 +170,6 @@ qt_add_qml_module(KIDE
         qml/components/Toast.qml
         qml/components/TopBar.qml
         qml/components/KStarSyncIndicator.qml
-        qml/components/KStarPrivacyDialog.qml
         qml/components/account/KideAccountStatus.qml
         qml/components/kstars/KStarsOverlay.qml
         qml/components/login/KideLoginSuccessWatercolor.qml
@@ -224,3 +223,4 @@ include(CTest)
 if (BUILD_TESTING)
     add_subdirectory(tests)
 endif()
+

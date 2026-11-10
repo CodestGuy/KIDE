@@ -35,7 +35,8 @@ bool validProblemId(const QString &raw, QString *normalized)
             hasDigit = true;
             continue;
         }
-        if (ch < QLatin1Char('A') || ch > QLatin1Char('Z'))
+        if ((ch < QLatin1Char('A') || ch > QLatin1Char('Z'))
+            && ch != QLatin1Char('_') && ch != QLatin1Char('-'))
             return false;
     }
     if (!hasDigit)
@@ -75,10 +76,11 @@ LuoguPracticeReader::LuoguPracticeReader(QObject *parent)
     });
 }
 
-void LuoguPracticeReader::fetch(const QString &uid)
+void LuoguPracticeReader::fetch(const QString &uid, const QString &cookieHeader)
 {
     cancel();
     m_uid = uid.trimmed();
+    m_cookieHeader = cookieHeader.trimmed();
     m_attempt = 0;
     m_redirects = 0;
     m_active = true;
@@ -91,6 +93,7 @@ void LuoguPracticeReader::cancel()
     m_active = false;
     m_timeout->stop();
     clearReply();
+    m_cookieHeader.clear();
 }
 
 void LuoguPracticeReader::clearReply()
@@ -118,6 +121,8 @@ void LuoguPracticeReader::startRequest(const QUrl &url, bool allowRedirectRetry)
     request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("KIDE/0.1 (Qt)"));
     request.setRawHeader("Accept", "text/html,application/xhtml+xml");
     request.setRawHeader("Accept-Language", "zh-CN,zh;q=0.9");
+    if (!m_cookieHeader.isEmpty())
+        request.setRawHeader("Cookie", m_cookieHeader.toUtf8());
     m_reply = m_network->get(request);
     connect(m_reply, &QNetworkReply::finished, this, [this, reply = m_reply] {
         if (reply == m_reply)
@@ -166,15 +171,8 @@ void LuoguPracticeReader::handleReply(QNetworkReply *reply)
         }
         LuoguPracticeData data;
         QString parseError;
-        bool privacy = false;
-        if (!parsePracticeHtml(body, m_uid, &data, &parseError, &privacy)) {
-            if (privacy) {
-                m_active = false;
-                clearReply();
-                emit privacyBlocked(parseError);
-            } else {
-                fail(parseError);
-            }
+        if (!parsePracticeHtml(body, m_uid, &data, &parseError)) {
+            fail(parseError);
             return;
         }
         m_active = false;
@@ -315,10 +313,11 @@ bool LuoguPracticeReader::parsePracticeHtml(const QByteArray &html,
         }
         const QJsonObject object = value.toObject();
         QString problemId;
-        if (!validProblemId(object.value(QStringLiteral("pid")).toString(),
-                            &problemId)) {
+        const QString rawProblemId = object.value(QStringLiteral("pid")).toString();
+        if (!validProblemId(rawProblemId, &problemId)) {
             if (error)
-                *error = QStringLiteral("已通过题目列表中存在非法题号。");
+                *error = QStringLiteral("已通过题目列表中存在非法题号：%1")
+                             .arg(rawProblemId.left(64));
             return false;
         }
         const QJsonValue difficultyValue = object.value(QStringLiteral("difficulty"));

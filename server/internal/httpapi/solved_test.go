@@ -15,6 +15,9 @@ func TestNormalizeOJProblem(t *testing.T) {
 	if _, _, ok := normalizeOJProblem("codeforces", "1800A"); ok {
 		t.Fatal("unsupported OJ must be rejected")
 	}
+	if _, _, ok := normalizeOJProblem("luogu", "AT_abc123_a"); !ok {
+		t.Fatal("RemoteJudge problem IDs with underscores must be accepted")
+	}
 	if _, _, ok := normalizeOJProblem("luogu", "P1001<script>"); ok {
 		t.Fatal("invalid characters must be rejected")
 	}

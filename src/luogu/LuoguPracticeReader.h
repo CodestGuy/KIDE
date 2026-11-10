@@ -36,7 +36,7 @@ class LuoguPracticeReader : public QObject
 public:
     explicit LuoguPracticeReader(QObject *parent = nullptr);
 
-    void fetch(const QString &uid);
+    void fetch(const QString &uid, const QString &cookieHeader = {});
     void cancel();
 
     // Exposed for unit tests.  Only the lentille-context payload generated for
@@ -49,7 +49,6 @@ public:
 signals:
     void progressText(const QString &text);
     void finished(const LuoguPracticeData &data);
-    void privacyBlocked(const QString &message);
     void failed(const QString &message);
 
 private:
@@ -63,6 +62,7 @@ private:
     QTimer *m_timeout = nullptr;
     QNetworkReply *m_reply = nullptr;
     QString m_uid;
+    QString m_cookieHeader;
     int m_attempt = 0;
     int m_redirects = 0;
     bool m_active = false;

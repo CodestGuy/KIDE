@@ -36,7 +36,15 @@ Dialog {
     // explicit terminal Accepted status for this exact record/problem.
     signal acceptedSubmission(string oj, string problemId, string recordId,
                               int difficulty, string kideUsername)
+    signal sessionCookiesReady(string uid, string cookieHeader)
+    signal sessionCookiesFailed(string reason)
 
+    property string cookieRequestUid: ""
+    property bool cookieProbeOpened: false
+    property real cookieProbeSavedX: 0
+    property real cookieProbeSavedY: 0
+    property real cookieProbeSavedOpacity: 1
+    property bool cookieProbeSavedModal: false
     property bool autoActive: false
     property bool autoHidden: false
     // True only when the full official page is intentionally shown to the
@@ -149,6 +157,44 @@ Dialog {
             web.raiseToTop()
         })
         web.url = baseProblemUrl + id
+    }
+
+    function requestSessionCookies(uid) {
+        if (String(uid).trim().length === 0) {
+            sessionCookiesFailed("未能确认当前洛谷 UID。")
+            return
+        }
+        root.cookieRequestUid = String(uid).trim()
+        cookieRequestTimer.restart()
+        if (!root.opened) {
+            // A closed Dialog's content item may not have a native host yet.
+            // Open it entirely off-screen and non-modal for the cookie read;
+            // no Luogu URL is ever assigned, so no page can be displayed.
+            root.cookieProbeSavedX = root.x
+            root.cookieProbeSavedY = root.y
+            root.cookieProbeSavedOpacity = root.opacity
+            root.cookieProbeSavedModal = root.modal
+            root.cookieProbeOpened = true
+            root.x = -10000
+            root.y = -10000
+            root.opacity = 0
+            root.modal = false
+            root.open()
+        }
+        // The WebView2 profile already contains the logged-in Luogu session.
+        // Reading its cookie jar does not navigate or display any page.
+        web.requestCookies("https://www.luogu.com.cn/")
+    }
+
+    function finishCookieProbe() {
+        if (!root.cookieProbeOpened)
+            return
+        root.cookieProbeOpened = false
+        root.close()
+        root.x = root.cookieProbeSavedX
+        root.y = root.cookieProbeSavedY
+        root.opacity = root.cookieProbeSavedOpacity
+        root.modal = root.cookieProbeSavedModal
     }
 
     function startLogout() {
@@ -1553,6 +1599,37 @@ Dialog {
             root.showPageTicks++
             if (root.showPageTicks >= 5)
                 showPageTimer.stop()
+        }
+    }
+
+    Timer {
+        id: cookieRequestTimer
+        interval: 12000
+        repeat: false
+        onTriggered: {
+            if (root.cookieRequestUid.length === 0)
+                return
+            root.cookieRequestUid = ""
+            root.finishCookieProbe()
+            root.sessionCookiesFailed("读取洛谷登录会话超时，请重新登录洛谷。")
+        }
+    }
+
+    Connections {
+        target: web
+        function onCookiesReady(url, cookieHeader) {
+            if (root.cookieRequestUid.length === 0)
+                return
+            cookieRequestTimer.stop()
+            const uid = root.cookieRequestUid
+            root.cookieRequestUid = ""
+            root.finishCookieProbe()
+            const header = String(cookieHeader || "").trim()
+            if (header.length === 0) {
+                root.sessionCookiesFailed("未取得洛谷登录会话，请重新登录洛谷。")
+                return
+            }
+            root.sessionCookiesReady(uid, header)
         }
     }
 

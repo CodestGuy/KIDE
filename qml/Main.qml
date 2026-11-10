@@ -23,6 +23,7 @@ ApplicationWindow {
     property bool forceClose: false
     property bool nativeModalActive: false
     property bool kstarsActive: false
+    property bool kstarCookieRequestActive: false
     // Only the supplied LightScan package is available.  The constant keeps the
     // splash swappable without touching the main-window flow.
     readonly property string startupAnimationStyle: "light-scan"
@@ -81,7 +82,13 @@ ApplicationWindow {
             toast.show("需要先重新登录洛谷以确认 UID，再同步 K 星。", true)
             return
         }
-        KStarSync.startSync(OJ.loggedInUid)
+        if (KStarSync.busy || kstarCookieRequestActive)
+            return
+        kstarCookieRequestActive = true
+        // Read the already logged-in WebView2 profile's Cookie header without
+        // navigating or displaying any Luogu page.  The controller then uses
+        // that authenticated session for the background practice request.
+        luoguBrowserDialog.requestSessionCookies(OJ.loggedInUid)
     }
 
     onWidthChanged: problemSheet.scheduleNativeRefresh()
@@ -120,6 +127,20 @@ ApplicationWindow {
                     KStarSync.luoguLoginCancelled()
             }
         }
+        function onSessionCookiesReady(uid, cookieHeader) {
+            kstarCookieRequestActive = false
+            if (!KideAccount.loggedIn || !OJ.loggedIn || uid !== OJ.loggedInUid) {
+                toast.show("洛谷登录状态已变化，请重新点击同步K星。", true)
+                return
+            }
+            KStarSync.startSync(uid, cookieHeader)
+        }
+
+        function onSessionCookiesFailed(reason) {
+            kstarCookieRequestActive = false
+            toast.show(reason, true)
+        }
+
         function onAcceptedSubmission(oj, problemId, recordId, difficulty, kideUsername) {
             // The dialog has already checked this is a terminal Accepted result
             // for the current KIDE account.  The controller rechecks auth and
@@ -524,20 +545,9 @@ ApplicationWindow {
             OJ.beginLogin()
         }
 
-        function onPrivacyRequired(message) {
-            window.nativeModalActive = true
-            privacyDialog.detail = message
-            privacyDialog.open()
-        }
-
         function onFinished(message, error) {
             toast.show(message, error)
         }
-    }
-
-    KStarPrivacyDialog {
-        id: privacyDialog
-        onClosed: window.nativeModalActive = false
     }
 
     Shortcut {

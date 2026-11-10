@@ -68,17 +68,19 @@ private slots:
     {
         const QByteArray json =
             "<html><script id=\"lentille-context\" type=\"application/json\">"
-            "{\"data\":{\"user\":{\"uid\":\"42\",\"passedProblemCount\":2},"
+            "{\"data\":{\"user\":{\"uid\":\"42\",\"passedProblemCount\":3},"
             "\"passed\":[{\"pid\":\"B2093\",\"difficulty\":1},"
-            "{\"pid\":\"CF1800A\",\"difficulty\":4}]}}</script></html>";
+            "{\"pid\":\"CF1800A\",\"difficulty\":4},"
+            "{\"pid\":\"AT_abc123_a\",\"difficulty\":2}]}}</script></html>";
         LuoguPracticeData data;
         QString error;
         QVERIFY2(LuoguPracticeReader::parsePracticeHtml(
                      json, QStringLiteral("42"), &data, &error),
                  qPrintable(error));
-        QCOMPARE(data.total, 2);
+        QCOMPARE(data.total, 3);
         QCOMPARE(data.items.at(0).problemId, QStringLiteral("B2093"));
         QCOMPARE(data.items.at(1).problemId, QStringLiteral("CF1800A"));
+        QCOMPARE(data.items.at(2).problemId, QStringLiteral("AT_ABC123_A"));
     }
 
     void rejectsUidMismatch()

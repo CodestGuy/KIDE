@@ -40,7 +40,8 @@ public:
     int progressTotal() const { return m_progressTotal; }
     QString lastError() const { return m_lastError; }
 
-    Q_INVOKABLE void startSync(const QString &luoguUid);
+    Q_INVOKABLE void startSync(const QString &luoguUid,
+                               const QString &cookieHeader = {});
     Q_INVOKABLE void cancel();
     Q_INVOKABLE void luoguLogoutCompleted();
     Q_INVOKABLE void luoguLoginConfirmed(const QString &luoguUid);
@@ -55,19 +56,16 @@ signals:
     void lastErrorChanged();
     void logoutRequested();
     void loginRequested();
-    void privacyRequired(const QString &message);
     void finished(const QString &message, bool error);
 
 private:
     enum class State {
         Idle,
-        CheckingPrivacy,
-        PrivacyBlocked,
+        LoadingPractice,
         CheckingBinding,
         WaitingForLogout,
         WaitingForLogin,
         BindingAccount,
-        LoadingPractice,
         Uploading,
         Refreshing,
         Completed,
@@ -88,8 +86,7 @@ private:
     void fail(const QString &message);
     void finishSuccess(const QString &message);
     void cancelInternal(const QString &message, bool emitFailure);
-    void beginPracticeRead();
-    void showPrivacyReminder(const QString &message);
+    void beginUpload();
     void startRelogin();
     void startRefresh();
     void finishAfterRefresh(bool timedOut);
@@ -132,6 +129,7 @@ private:
     quint64 m_apiGeneration = 0;
 
     QString m_luoguUid;
+    QString m_cookieHeader;
     QString m_expectedUserId;
     QString m_statusText;
     QString m_lastError;
