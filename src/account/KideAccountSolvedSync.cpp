@@ -17,11 +17,6 @@ namespace {
 constexpr int kSolvedPageSize = 500;
 constexpr int kPendingLimit = 500;
 
-QString solvedItemKey(const QString &oj, const QString &problemId)
-{
-    return oj.trimmed().toLower() + QLatin1Char('\n') + problemId.trimmed().toUpper();
-}
-
 bool parseSolvedRecord(const QJsonObject &object, SolvedProblemRecord *record)
 {
     if (!record)
@@ -195,6 +190,13 @@ void KideAccountController::startSolvedSync()
     flushPendingSolved();
     qInfo("KIDE solved sync started for %s", qPrintable(m_currentUser));
     requestSolvedPage(m_solvedSyncGeneration);
+}
+
+void KideAccountController::retrySolvedSync()
+{
+    if (!m_loggedIn || m_currentUserId.isEmpty() || m_token.isEmpty())
+        return;
+    startSolvedSync();
 }
 
 void KideAccountController::resetSolvedState()

@@ -43,6 +43,9 @@ Dialog {
     // user.  Main.qml hides ProblemSheet while this is true, because a QML
     // sheet cannot be placed above a native WebView2 child HWND.
     property bool pageVisible: false
+    // Set while the K-star overlay is covering the client area.  The native
+    // WebView2 child is hidden without destroying its session or cookies.
+    property bool nativeSuspended: false
     // Compact official-page mode: only the central CAPTCHA form is visible.
     // The page remains the real Luogu page; CSS masks the rest.
     property bool captchaOnly: false
@@ -1291,7 +1294,7 @@ Dialog {
             profileName: "luogu"
             restrictToLuogu: true
             assetsDirectory: OJ.webAssetsDirectory
-            visible: root.opened && !root.autoHidden
+            visible: root.opened && !root.autoHidden && !root.nativeSuspended
 
             onLoadFinished: function(success, error) {
                 openPageTimer.stop()

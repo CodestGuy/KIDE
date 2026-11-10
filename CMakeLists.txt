@@ -40,6 +40,8 @@ qt_add_library(kide_core STATIC
     src/account/KideRemoteApiConfig.cpp
     src/solved/SolvedProblemsRepository.h
     src/solved/SolvedProblemsRepository.cpp
+    src/kstars/KStarFieldItem.h
+    src/kstars/KStarFieldItem.cpp
 
     src/compiler/CompileSettings.h
     src/compiler/CompilerManager.h
@@ -129,6 +131,16 @@ if(WIN32)
     )
 endif()
 
+qt_add_resources(KIDE "kstars_assets"
+    PREFIX "/kstars"
+    BASE "assets/kstars"
+    FILES
+        assets/kstars/kstar_atlas_1152x384.png
+        assets/kstars/kstar_atlas_manifest.json
+        assets/kstars/kstar.vert.qsb
+        assets/kstars/kstar.frag.qsb
+)
+
 qt_add_qml_module(KIDE
     URI KIDE
     VERSION 1.0
@@ -154,6 +166,7 @@ qt_add_qml_module(KIDE
         qml/components/Toast.qml
         qml/components/TopBar.qml
         qml/components/account/KideAccountStatus.qml
+        qml/components/kstars/KStarsOverlay.qml
         qml/components/login/KideLoginSuccessWatercolor.qml
         qml/components/login/KideParticleNetwork.qml
         qml/components/login/WatercolorDroplet.qml

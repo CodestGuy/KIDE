@@ -32,6 +32,7 @@ class KideAccountController : public QObject
     Q_PROPERTY(bool credentialsLoaded READ credentialsLoaded NOTIFY credentialsLoadedChanged)
     Q_PROPERTY(bool sessionAvailable READ sessionAvailable NOTIFY sessionAvailableChanged)
     Q_PROPERTY(QString sessionUsername READ sessionUsername NOTIFY sessionAvailableChanged)
+    Q_PROPERTY(QString currentUserId READ currentUserId NOTIFY sessionChanged)
     Q_PROPERTY(QString lastError READ lastError NOTIFY lastErrorChanged)
     Q_PROPERTY(QObject* solvedProblems READ solvedProblems CONSTANT)
 
@@ -48,6 +49,7 @@ public:
     bool credentialsLoaded() const { return m_credentialsLoaded; }
     bool sessionAvailable() const { return m_sessionAvailable; }
     QString sessionUsername() const { return m_sessionUsername; }
+    QString currentUserId() const { return m_currentUserId; }
     QString lastError() const { return m_lastError; }
     QObject *solvedProblems() { return &m_solvedProblems; }
 
@@ -58,6 +60,7 @@ public:
                                             const QString &recordId,
                                             int difficulty,
                                             const QString &submissionUsername);
+    Q_INVOKABLE void retrySolvedSync();
 
     Q_INVOKABLE void load();
     Q_INVOKABLE void login(const QString &username, const QString &password);
