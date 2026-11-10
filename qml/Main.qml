@@ -128,22 +128,43 @@ ApplicationWindow {
         function onOpenedChanged() {
             if (!luoguBrowserDialog.opened) {
                 window.restoreEditorFocus()
-                if (KStarSync.state === "waitingForLogin" && !OJ.loggedIn) {
+                if (KStarSync.state === "waitingForLogin" && !OJ.loggedIn
+                        && !kstarCookieRequestActive
+                        && !kstarReloginCookiePending) {
                     kstarReloginCookiePending = false
                     kstarCookieRequestActive = false
                     KStarSync.luoguLoginCancelled()
                 }
             }
         }
+        function onLoginDetected(uid) {
+            if (KStarSync.state !== "waitingForLogin")
+                return
+            kstarReloginCookiePending = true
+            kstarCookieRequestActive = true
+        }
+
         function onSessionCookiesReady(uid, cookieHeader) {
             kstarCookieRequestActive = false
-            if (!KideAccount.loggedIn || !OJ.loggedIn || uid !== OJ.loggedInUid) {
+            if (!KideAccount.loggedIn) {
+                kstarReloginCookiePending = false
+                toast.show("KIDE 登录状态已变化，请重新点击同步K星。", true)
+                return
+            }
+            // The controller, not OJ's secondary auth token, owns continuation.
+            // Even if OJ's confirmLoginWithUid was rejected, a valid new Luogu
+            // session for the same UID is enough to continue this exact sync.
+            if (KStarSync.state === "waitingForLogin") {
+                kstarReloginCookiePending = false
+                KStarSync.luoguLoginConfirmed(uid, cookieHeader)
+                return
+            }
+            if (!OJ.loggedIn || uid !== OJ.loggedInUid) {
                 kstarReloginCookiePending = false
                 toast.show("洛谷登录状态已变化，请重新点击同步K星。", true)
                 return
             }
-            if (kstarReloginCookiePending
-                    || KStarSync.state === "waitingForLogin") {
+            if (kstarReloginCookiePending) {
                 kstarReloginCookiePending = false
                 KStarSync.luoguLoginConfirmed(uid, cookieHeader)
             } else {

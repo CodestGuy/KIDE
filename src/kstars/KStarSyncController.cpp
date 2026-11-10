@@ -379,6 +379,10 @@ void KStarSyncController::luoguLoginConfirmed(const QString &luoguUid,
     }
     m_luoguUid = uid;
     m_cookieHeader = cookieHeader.trimmed();
+    // This is already the fresh login requested by this sync.  If the page
+    // still looks private, do not force yet another logout/login loop; report
+    // it once and let the user retry deliberately.
+    m_privacyReloginDone = true;
     m_reloginTimeout->stop();
     setState(State::BindingAccount);
     setStatus(QStringLiteral("正在建立洛谷账号唯一绑定…"));

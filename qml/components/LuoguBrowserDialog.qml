@@ -38,6 +38,7 @@ Dialog {
                               int difficulty, string kideUsername)
     signal sessionCookiesReady(string uid, string cookieHeader)
     signal sessionCookiesFailed(string reason)
+    signal loginDetected(string uid)
 
     property string cookieRequestUid: ""
     property int cookieRequestAttempts: 0
@@ -950,9 +951,15 @@ Dialog {
                         // in waitingForLogin.
                         root.pendingLoginUid = uid
                         root.pendingLoginUser = user
+                        // Tell K-star that a real login was detected before the
+                        // OJ token-based confirmation runs.  Continuation then
+                        // does not depend on that secondary confirmation.
+                        root.loginDetected(uid)
                         OJ.confirmLoginWithUid(user, uid)
                         root.statusText = "已确认登录，正在读取新会话…"
-                        root.requestSessionCookies(uid)
+                        // Let the login redirect's Set-Cookie settle before
+                        // reading the profile cookie jar.
+                        loginCookieDelayTimer.start()
                         return
                     }
                     OJ.confirmLoginWithUid(user, uid)
@@ -1710,6 +1717,16 @@ Dialog {
     }
 
     Timer {
+        id: loginCookieDelayTimer
+        interval: 350
+        repeat: false
+        onTriggered: {
+            if (root.pendingLoginUid.length > 0 && root.opened)
+                root.requestSessionCookies(root.pendingLoginUid)
+        }
+    }
+
+    Timer {
         id: cookieRetryTimer
         interval: 700
         repeat: false
@@ -1964,6 +1981,7 @@ Dialog {
         logoutPageTimer.stop()
         loginFallbackTimer.stop()
         loginNavigateTimer.stop()
+        loginCookieDelayTimer.stop()
         cookieRetryTimer.stop()
         preparingLogin = false
         prepareLogoutIssued = false
