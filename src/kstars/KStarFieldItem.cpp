@@ -473,28 +473,31 @@ void KStarFieldItem::rebuildStarsLocked()
 void KStarFieldItem::clampStarLocked(Star &star, qreal viewWidth,
                                      qreal viewHeight, qreal spriteSize)
 {
-    const qreal margin = std::max(2.0, spriteSize * star.sizeFactor * 0.5 + 1.0);
-    if (viewWidth <= 2.0 * margin) {
-        star.x = viewWidth * 0.5;
+    Q_UNUSED(spriteSize);
+    // Bounce on the actual client-area edge.  The sprite's transparent halo may
+    // be clipped at the very edge; that is intentional, otherwise stars appear
+    // to bounce off a smaller invisible rectangle inset by half a sprite.
+    if (viewWidth < 1.0) {
+        star.x = 0.0;
         star.vx = 0.0;
     } else {
-        if (star.x < margin) {
-            star.x = margin;
+        if (star.x < 0.0) {
+            star.x = 0.0;
             star.vx = std::abs(star.vx);
-        } else if (star.x > viewWidth - margin) {
-            star.x = viewWidth - margin;
+        } else if (star.x > viewWidth) {
+            star.x = viewWidth;
             star.vx = -std::abs(star.vx);
         }
     }
-    if (viewHeight <= 2.0 * margin) {
-        star.y = viewHeight * 0.5;
+    if (viewHeight < 1.0) {
+        star.y = 0.0;
         star.vy = 0.0;
     } else {
-        if (star.y < margin) {
-            star.y = margin;
+        if (star.y < 0.0) {
+            star.y = 0.0;
             star.vy = std::abs(star.vy);
-        } else if (star.y > viewHeight - margin) {
-            star.y = viewHeight - margin;
+        } else if (star.y > viewHeight) {
+            star.y = viewHeight;
             star.vy = -std::abs(star.vy);
         }
     }
