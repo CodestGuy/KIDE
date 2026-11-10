@@ -80,7 +80,11 @@ ApplicationWindow {
             return
         }
         if (OJ.loggedInUid.length === 0) {
-            toast.show("需要先重新登录洛谷以确认 UID，再同步 K 星。", true)
+            // The remembered "logged in" hint has no numeric UID.  Open the
+            // existing Luogu login page instead of showing a red error; the
+            // dialog now keeps polling until both username and UID are present.
+            OJ.markLoginUnconfirmed("需要重新确认洛谷 UID")
+            OJ.beginLogin()
             return
         }
         if (KStarSync.busy || kstarCookieRequestActive)

@@ -906,10 +906,18 @@ Dialog {
                     user = raw
                 }
                 if (user.length > 0) {
-                    if (uid.length > 0)
-                        OJ.confirmLoginWithUid(user, uid)
-                    else
-                        OJ.confirmLogin(user)
+                    if (uid.length === 0) {
+                        // A username without a numeric /user/<uid> is not enough
+                        // for K-star identity binding.  Keep the native login
+                        // page open and keep polling; closing here was causing
+                        // the dialog to vanish on the first page interaction.
+                        root.statusText = "已检测到洛谷账号，正在等待页面提供 UID…"
+                        if (!loginProbeTimer.active)
+                            loginProbeTimer.start()
+                        return
+                    }
+                    loginProbeTimer.stop()
+                    OJ.confirmLoginWithUid(user, uid)
                     root.statusText = "已确认登录：" + user
                     if (root.autoPendingLogin) {
                         root.autoPendingLogin = false
@@ -919,6 +927,8 @@ Dialog {
                     }
                 } else {
                     root.statusText = "登录状态未确认：请完成官方页面登录/验证码后重试。"
+                    if (root.opened && !OJ.loggedIn && !loginProbeTimer.active)
+                        loginProbeTimer.start()
                     if (root.autoPendingLogin)
                         root.autoMessage = "登录状态未确认，自动提交已暂停。"
                 }
@@ -1497,7 +1507,7 @@ Dialog {
     Timer {
         id: loginProbeTimer
         interval: 900
-        repeat: false
+        repeat: true
         onTriggered: {
             if (!root.logoutActive && !OJ.loggedIn && root.opened)
                 root.checkLogin()
