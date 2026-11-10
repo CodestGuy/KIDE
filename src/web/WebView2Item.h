@@ -58,6 +58,10 @@ public:
     // cannot control native child HWNDs, so a visible verification/login dialog
     // must explicitly raise its host after it is shown.
     Q_INVOKABLE void raiseToTop();
+    // Give keyboard/mouse focus to the native browser surface.  Without this,
+    // the first click after showing a hidden WebView2 only activates the HWND
+    // and is not delivered to the Luogu page.
+    Q_INVOKABLE void focusWebView();
     // Force a navigation even if this is the same QUrl that was previously
     // requested.  The actual document may already have navigated to a record
     // page, while m_url still holds the original problem URL.

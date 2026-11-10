@@ -63,17 +63,81 @@ Rectangle {
             onKStarsRequested: bar.kStarsRequested()
         }
 
+        // Persistent K-star action.  Unlike the OJ menu item this button stays
+        // in the top bar while waiting for Luogu login and while uploading, so
+        // the spinner and progress remain visible.  While active it acts as a
+        // cancel button.
+        AbstractButton {
+            id: syncKStarsButton
+            readonly property bool syncing: KStarSync.busy
+            readonly property bool authBusy: OJ.authBusy && !syncing
+            readonly property bool active: syncing || authBusy
+            width: 148
+            height: 28
+            visible: OJ.loggedIn || syncing || OJ.authBusy
+            enabled: syncing || (OJ.loggedIn && !OJ.authBusy)
+            hoverEnabled: true
+            focusPolicy: Qt.StrongFocus
+            Accessible.role: Accessible.Button
+            Accessible.name: syncing ? "正在同步K星，点击取消"
+                                     : (authBusy ? "正在重新登录洛谷" : "同步K星")
+            onClicked: {
+                if (syncing)
+                    KStarSync.cancel()
+                else if (!authBusy)
+                    bar.kStarsSyncRequested()
+            }
+
+            background: Rectangle {
+                radius: Theme.radiusSmall
+                color: active ? Theme.surface
+                              : (syncKStarsButton.hovered ? Theme.buttonHover
+                                                          : "transparent")
+                border.width: 1
+                border.color: active ? Theme.accent
+                                     : (syncKStarsButton.hovered
+                                        ? Theme.borderStrong : Theme.border)
+            }
+
+            contentItem: RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 7
+                anchors.rightMargin: 4
+                spacing: 5
+
+                BusyIndicator {
+                    Layout.preferredWidth: 16
+                    Layout.preferredHeight: 16
+                    running: syncKStarsButton.active
+                    visible: running
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    text: syncKStarsButton.syncing ? "正在同步K星…"
+                          : (syncKStarsButton.authBusy ? "正在重新登录…"
+                                                       : "同步K星")
+                    color: syncKStarsButton.active ? Theme.accent : Theme.textPrimary
+                    font.pixelSize: 11
+                    elide: Text.ElideRight
+                    verticalAlignment: Text.AlignVCenter
+                }
+
+                Text {
+                    visible: syncKStarsButton.syncing
+                    text: "×"
+                    color: Theme.textMuted
+                    font.pixelSize: 14
+                    Layout.rightMargin: 2
+                }
+            }
+        }
+
         OJSelector {
             id: ojSelector
             anchors.verticalCenter: parent.verticalCenter
             onSyncKStarsRequested: bar.kStarsSyncRequested()
         }
-    }
-
-    KStarSyncIndicator {
-        anchors.right: parent.right
-        anchors.rightMargin: 328
-        anchors.verticalCenter: parent.verticalCenter
     }
 
     // Indeterminate progress line shown only while a compilation is running.

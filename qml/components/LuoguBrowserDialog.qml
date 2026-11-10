@@ -40,6 +40,7 @@ Dialog {
     signal sessionCookiesFailed(string reason)
 
     property string cookieRequestUid: ""
+    property int cookieRequestAttempts: 0
     property bool requireSessionCookiesOnLogin: false
     property bool preparingLogin: false
     property bool prepareLogoutIssued: false
@@ -186,6 +187,7 @@ Dialog {
             web.refreshGeometry()
             web.ensureVisible()
             web.raiseToTop()
+            web.focusWebView()
         })
         web.url = baseProblemUrl + id
     }
@@ -196,6 +198,7 @@ Dialog {
             return
         }
         root.cookieRequestUid = String(uid).trim()
+        root.cookieRequestAttempts = 0
         cookieRequestTimer.restart()
         if (!root.opened) {
             // A closed Dialog's content item may not have a native host yet.
@@ -1462,6 +1465,8 @@ Dialog {
                     return
                 }
                 root.updateRecordFromUrl()
+                if (root.pageVisible)
+                    web.focusWebView()
                 if (root.autoActive) {
                     if (root.recordId.length > 0) {
                         root.autoPhase = "WaitingForJudge"
@@ -1705,6 +1710,18 @@ Dialog {
     }
 
     Timer {
+        id: cookieRetryTimer
+        interval: 700
+        repeat: false
+        onTriggered: {
+            if (root.cookieRequestUid.length === 0 || !root.opened)
+                return
+            web.requestCookies("https://www.luogu.com.cn/")
+            cookieRequestTimer.restart()
+        }
+    }
+
+    Timer {
         id: cookieRequestTimer
         interval: 12000
         repeat: false
@@ -1735,6 +1752,16 @@ Dialog {
             root.pendingLoginUser = ""
             const header = String(cookieHeader || "").trim()
             if (header.length === 0) {
+                // Login redirects and Set-Cookie can land a fraction after the
+                // DOM shows the user.  Retry inside the still-open login window
+                // before failing the sync.
+                if (root.cookieRequestAttempts < 3) {
+                    root.cookieRequestAttempts++
+                    cookieRequestTimer.stop()
+                    root.statusText = "正在读取新登录会话…"
+                    cookieRetryTimer.start()
+                    return
+                }
                 if (pendingLogin && root.opened)
                     root.close()
                 root.closeCookieProbeAndRestore()
@@ -1937,6 +1964,7 @@ Dialog {
         logoutPageTimer.stop()
         loginFallbackTimer.stop()
         loginNavigateTimer.stop()
+        cookieRetryTimer.stop()
         preparingLogin = false
         prepareLogoutIssued = false
         autoHidden = false

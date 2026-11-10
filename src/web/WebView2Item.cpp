@@ -882,6 +882,18 @@ void WebView2Item::requestPendingCookies()
 #endif
 }
 
+void WebView2Item::focusWebView()
+{
+#ifdef Q_OS_WIN
+    if (m_hostWindow)
+        SetFocus(static_cast<HWND>(m_hostWindow));
+    if (m_controller) {
+        static_cast<ICoreWebView2Controller *>(m_controller)->MoveFocus(
+            COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);
+    }
+#endif
+}
+
 void WebView2Item::clearCookies()
 {
 #ifdef Q_OS_WIN

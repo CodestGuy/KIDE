@@ -581,7 +581,14 @@ ApplicationWindow {
         }
 
         function onLoginRequested() {
-            OJ.beginLogin()
+            // confirmLogoutForPlatform emits authChanged before it invalidates
+            // the old auth request.  Starting login synchronously here lets that
+            // cleanup invalidate the brand-new login token, so the subsequent
+            // confirmLoginWithUid is silently rejected and K-star never resumes.
+            Qt.callLater(function() {
+                if (KStarSync.state === "waitingForLogin")
+                    OJ.beginLogin()
+            })
         }
 
         function onFinished(message, error) {
