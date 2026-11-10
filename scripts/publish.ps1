@@ -22,6 +22,47 @@ if (-not (Test-Path -LiteralPath $sourceExe)) {
 New-Item -ItemType Directory -Force -Path $Destination | Out-Null
 Copy-Item -Path (Join-Path $sourcePath '*') -Destination $Destination -Recurse -Force
 
+# Qt Multimedia and its FFmpeg backend are not part of the base KIDE runtime
+# staged by older deployments.  Copy the exact Qt 6.8.3 runtime pieces and the
+# user-provided M4A explicitly so a published build never falls back to
+# "Debug plays, Release is silent".
+$qtRoot = Join-Path $PSScriptRoot '..\.qt\6.8.3\mingw_64'
+$multimediaFiles = @(
+    'Qt6Multimedia.dll',
+    'avcodec-61.dll', 'avformat-61.dll', 'avutil-59.dll',
+    'swresample-5.dll', 'swscale-8.dll'
+)
+foreach ($name in $multimediaFiles) {
+    $candidate = Join-Path $qtRoot "bin\$name"
+    if (Test-Path -LiteralPath $candidate) {
+        Copy-Item -LiteralPath $candidate -Destination $Destination -Force
+    }
+}
+$multimediaPlugins = Join-Path $qtRoot 'plugins\multimedia'
+if (Test-Path -LiteralPath $multimediaPlugins) {
+    New-Item -ItemType Directory -Force -Path (Join-Path $Destination 'multimedia') | Out-Null
+    Copy-Item -Path (Join-Path $multimediaPlugins '*') -Destination (Join-Path $Destination 'multimedia') -Force
+}
+$audioSource = Join-Path $PSScriptRoot '..\assets\audio'
+if (Test-Path -LiteralPath $audioSource) {
+    New-Item -ItemType Directory -Force -Path (Join-Path $Destination 'assets\audio') | Out-Null
+    Copy-Item -Path (Join-Path $audioSource '*') -Destination (Join-Path $Destination 'assets\audio') -Force
+} else {
+    throw "Login background music asset directory not found: $audioSource"
+}
+
+$requiredMultimedia = @(
+    (Join-Path $Destination 'Qt6Multimedia.dll'),
+    (Join-Path $Destination 'avcodec-61.dll'),
+    (Join-Path $Destination 'multimedia\ffmpegmediaplugin.dll'),
+    (Join-Path $Destination 'assets\audio\login_bgm.m4a')
+)
+foreach ($required in $requiredMultimedia) {
+    if (-not (Test-Path -LiteralPath $required)) {
+        throw "Release is missing a login-music runtime file: $required"
+    }
+}
+
 # The IDE must be self-contained for normal-user launches: the desktop shortcut
 # has no project .qt directory to walk up to.  If the windeployqt staging folder
 # does not contain the bundled MinGW toolchain, copy it from the project's

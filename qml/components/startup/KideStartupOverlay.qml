@@ -9,6 +9,7 @@ import KIDE.Backend 1.0
 Item {
     id: root
     signal finished()
+    signal loginPresented()
 
     readonly property real targetStageSize:
         Math.min(width * 0.40 * 0.62, height * 0.42, 420)
@@ -165,6 +166,7 @@ Item {
         loginStarted = true
         loginView.applyCredentials()
         loginView.visible = true
+        root.loginPresented()
         logoMove.start()
         loginReveal.start()
         particleRevealAnimation.start()

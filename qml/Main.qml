@@ -99,6 +99,8 @@ ApplicationWindow {
 
     onWidthChanged: problemSheet.scheduleNativeRefresh()
     onHeightChanged: problemSheet.scheduleNativeRefresh()
+    onVisibilityChanged: KideLoginMusic.setWindowMinimized(
+                             visibility === Window.Minimized)
 
     function replayStartupAnimation() {
         if (startupAnimationStyle !== "light-scan")
@@ -357,6 +359,7 @@ ApplicationWindow {
         active: window.startupAnimationStyle === "light-scan"
         sourceComponent: KideStartupOverlay {
             anchors.fill: parent
+            onLoginPresented: KideLoginMusic.startForLogin()
             onFinished: {
                 startupSplashLoader.active = false
                 Qt.callLater(window.restoreEditorFocus)
