@@ -43,11 +43,13 @@ public:
     // the "user.show" practice template is accepted; links elsewhere on the
     // page are deliberately ignored.
     static bool parsePracticeHtml(const QByteArray &html, const QString &expectedUid,
-                                  LuoguPracticeData *data, QString *error);
+                                  LuoguPracticeData *data, QString *error,
+                                  bool *privacyBlocked = nullptr);
 
 signals:
     void progressText(const QString &text);
     void finished(const LuoguPracticeData &data);
+    void privacyBlocked(const QString &message);
     void failed(const QString &message);
 
 private:

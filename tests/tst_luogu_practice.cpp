@@ -122,8 +122,10 @@ private slots:
             "</script></html>";
         LuoguPracticeData data;
         QString error;
+        bool privacy = false;
         QVERIFY(!LuoguPracticeReader::parsePracticeHtml(
-            json, QStringLiteral("21272"), &data, &error));
+            json, QStringLiteral("21272"), &data, &error, &privacy));
+        QVERIFY(privacy);
         QVERIFY(error.contains(QStringLiteral("未公开")));
     }
 };

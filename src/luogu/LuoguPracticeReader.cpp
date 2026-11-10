@@ -166,8 +166,15 @@ void LuoguPracticeReader::handleReply(QNetworkReply *reply)
         }
         LuoguPracticeData data;
         QString parseError;
-        if (!parsePracticeHtml(body, m_uid, &data, &parseError)) {
-            fail(parseError);
+        bool privacy = false;
+        if (!parsePracticeHtml(body, m_uid, &data, &parseError, &privacy)) {
+            if (privacy) {
+                m_active = false;
+                clearReply();
+                emit privacyBlocked(parseError);
+            } else {
+                fail(parseError);
+            }
             return;
         }
         m_active = false;
@@ -230,10 +237,13 @@ void LuoguPracticeReader::fail(const QString &message)
 bool LuoguPracticeReader::parsePracticeHtml(const QByteArray &html,
                                              const QString &expectedUid,
                                              LuoguPracticeData *data,
-                                             QString *error)
+                                             QString *error,
+                                             bool *privacyBlocked)
 {
     if (error)
         error->clear();
+    if (privacyBlocked)
+        *privacyBlocked = false;
     if (!data) {
         if (error)
             *error = QStringLiteral("内部解析目标为空。");
@@ -276,6 +286,8 @@ bool LuoguPracticeReader::parsePracticeHtml(const QByteArray &html,
         return false;
     }
     if (contextData.value(QStringLiteral("privacy")).toBool(false)) {
+        if (privacyBlocked)
+            *privacyBlocked = true;
         if (error)
             *error = QStringLiteral("该洛谷账号的练习数据未公开，"
                                     "无法读取已通过题目。");

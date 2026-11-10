@@ -55,11 +55,14 @@ signals:
     void lastErrorChanged();
     void logoutRequested();
     void loginRequested();
+    void privacyRequired(const QString &message);
     void finished(const QString &message, bool error);
 
 private:
     enum class State {
         Idle,
+        CheckingPrivacy,
+        PrivacyBlocked,
         CheckingBinding,
         WaitingForLogout,
         WaitingForLogin,
@@ -86,6 +89,7 @@ private:
     void finishSuccess(const QString &message);
     void cancelInternal(const QString &message, bool emitFailure);
     void beginPracticeRead();
+    void showPrivacyReminder(const QString &message);
     void startRelogin();
     void startRefresh();
     void finishAfterRefresh(bool timedOut);

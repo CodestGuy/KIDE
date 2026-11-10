@@ -524,9 +524,20 @@ ApplicationWindow {
             OJ.beginLogin()
         }
 
+        function onPrivacyRequired(message) {
+            window.nativeModalActive = true
+            privacyDialog.detail = message
+            privacyDialog.open()
+        }
+
         function onFinished(message, error) {
             toast.show(message, error)
         }
+    }
+
+    KStarPrivacyDialog {
+        id: privacyDialog
+        onClosed: window.nativeModalActive = false
     }
 
     Shortcut {

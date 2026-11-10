@@ -170,6 +170,7 @@ qt_add_qml_module(KIDE
         qml/components/Toast.qml
         qml/components/TopBar.qml
         qml/components/KStarSyncIndicator.qml
+        qml/components/KStarPrivacyDialog.qml
         qml/components/account/KideAccountStatus.qml
         qml/components/kstars/KStarsOverlay.qml
         qml/components/login/KideLoginSuccessWatercolor.qml
