@@ -40,6 +40,11 @@ Dialog {
     signal sessionCookiesFailed(string reason)
 
     property string cookieRequestUid: ""
+    property bool requireSessionCookiesOnLogin: false
+    property bool preparingLogin: false
+    property bool prepareLogoutIssued: false
+    property string pendingLoginUid: ""
+    property string pendingLoginUser: ""
     property bool cookieProbeOpened: false
     property bool cookieProbeHeldOpen: false
     property real cookieProbeSavedX: 0
@@ -109,6 +114,11 @@ Dialog {
         // against the freshly opened native login page).
         cookieProbeOpened = false
         cookieProbeHeldOpen = false
+        pendingLoginUid = ""
+        pendingLoginUser = ""
+        preparingLogin = false
+        prepareLogoutIssued = false
+        autoHidden = false
         resetDialogForVisibleUse()
         pageVisible = true
         mode = "login"
@@ -123,22 +133,35 @@ Dialog {
         codeLengthText = ""
         pointsText = ""
         statusText = "正在打开洛谷官方登录页…"
-        // Show the login window first.  WebView2 navigation is deferred by one
-        // event-loop turn so a click on the freshly shown auth menu never waits
-        // for page creation before the login window becomes visible.
         open()
-        Qt.callLater(function() {
-            // The logout flow moves the dialog off-screen.  QML moves the
-            // dialog back on open, but the native WebView2 child must be
-            // explicitly rebound to the new scene position.
-            web.refreshGeometry()
-            web.ensureVisible()
-            web.raiseToTop()
-            if (String(web.currentUrl).indexOf("/auth/login") >= 0)
-                web.reload()
-            else
-                web.url = loginUrl
-        })
+        // Never show an authenticated Luogu page under the login title.  Load
+        // the home page with the native web hidden, perform the official logout
+        // there, clear the profile cookies, then navigate to /auth/login.
+        preparingLogin = true
+        prepareLogoutIssued = false
+        autoHidden = true
+        loginFallbackTimer.start()
+        web.navigateTo("https://www.luogu.com.cn/")
+    }
+
+    function forceLogoutForLogin() {
+        if (!root.preparingLogin || root.prepareLogoutIssued)
+            return
+        root.prepareLogoutIssued = true
+        root.statusText = "正在退出旧洛谷会话并准备登录页…"
+        web.runJavaScript(
+            "(function(){try{" +
+            " const visible=function(e){const r=e.getBoundingClientRect();return r.width>1&&r.height>1;};" +
+            " const logout=Array.from(document.querySelectorAll('a,button')).find(function(e){return /退出登录/.test((e.textContent||'').trim())&&visible(e);});" +
+            " if(logout){logout.click();return 'clicked';}" +
+            " const token=(document.querySelector('meta[name=\"csrf-token\"]')||{}).content||'';" +
+            " if(!token)return 'no-token';" +
+            " fetch('/auth/logout',{method:'POST',credentials:'same-origin',headers:{'X-CSRF-Token':token,'X-Requested-With':'XMLHttpRequest'}}).catch(function(){});" +
+            " return 'posted';}catch(e){return 'error';}})()",
+            function(result) {
+                if (root.preparingLogin)
+                    loginNavigateTimer.restart()
+            })
     }
 
     function openSubmission(id, code) {
@@ -917,6 +940,18 @@ Dialog {
                         return
                     }
                     loginProbeTimer.stop()
+                    if (root.requireSessionCookiesOnLogin) {
+                        // Keep this WebView2 open until the new session Cookie
+                        // is read.  Closing first can destroy the host before
+                        // the async cookie callback, leaving K-star sync stuck
+                        // in waitingForLogin.
+                        root.pendingLoginUid = uid
+                        root.pendingLoginUser = user
+                        OJ.confirmLoginWithUid(user, uid)
+                        root.statusText = "已确认登录，正在读取新会话…"
+                        root.requestSessionCookies(uid)
+                        return
+                    }
                     OJ.confirmLoginWithUid(user, uid)
                     root.statusText = "已确认登录：" + user
                     if (root.autoPendingLogin) {
@@ -1389,6 +1424,18 @@ Dialog {
 
             onLoadFinished: function(success, error) {
                 openPageTimer.stop()
+                if (root.preparingLogin) {
+                    if (!success) {
+                        root.statusText = "洛谷页面加载失败，正在重试登录页…"
+                        loginNavigateTimer.restart()
+                        return
+                    }
+                    if (!root.prepareLogoutIssued) {
+                        root.forceLogoutForLogin()
+                        return
+                    }
+                    return
+                }
                 if (root.logoutActive) {
                     if (!success) {
                         root.finishLogoutFailure("洛谷官方退出页面加载失败：" + error)
@@ -1501,6 +1548,36 @@ Dialog {
                     elide: Text.ElideRight
                 }
             }
+        }
+    }
+
+    Timer {
+        id: loginFallbackTimer
+        interval: 10000
+        repeat: false
+        onTriggered: {
+            if (root.opened && root.preparingLogin)
+                loginNavigateTimer.start()
+        }
+    }
+
+    Timer {
+        id: loginNavigateTimer
+        interval: 2500
+        repeat: false
+        onTriggered: {
+            if (!root.opened || !root.preparingLogin)
+                return
+            loginFallbackTimer.stop()
+            preparingLogin = false
+            prepareLogoutIssued = false
+            web.clearCookies()
+            web.refreshGeometry()
+            web.ensureVisible()
+            web.raiseToTop()
+            autoHidden = false
+            root.statusText = "正在打开洛谷官方登录页…"
+            web.url = root.loginUrl
         }
     }
 
@@ -1634,8 +1711,13 @@ Dialog {
         onTriggered: {
             if (root.cookieRequestUid.length === 0)
                 return
+            const hadPendingLogin = root.pendingLoginUid.length > 0
             root.cookieRequestUid = ""
+            root.pendingLoginUid = ""
+            root.pendingLoginUser = ""
             root.closeCookieProbeAndRestore()
+            if (hadPendingLogin && root.opened)
+                root.close()
             root.sessionCookiesFailed("读取洛谷登录会话超时，请重新登录洛谷。")
         }
     }
@@ -1647,11 +1729,24 @@ Dialog {
                 return
             cookieRequestTimer.stop()
             const uid = root.cookieRequestUid
+            const pendingLogin = root.pendingLoginUid.length > 0
             root.cookieRequestUid = ""
+            root.pendingLoginUid = ""
+            root.pendingLoginUser = ""
             const header = String(cookieHeader || "").trim()
             if (header.length === 0) {
+                if (pendingLogin && root.opened)
+                    root.close()
                 root.closeCookieProbeAndRestore()
                 root.sessionCookiesFailed("未取得洛谷登录会话，请重新登录洛谷。")
+                return
+            }
+            if (pendingLogin) {
+                // Login succeeded and the new Cookie is in hand.  Close the
+                // login window first, then let Main continue the same sync.
+                if (root.opened)
+                    root.close()
+                root.sessionCookiesReady(uid, header)
                 return
             }
             // Keep the hidden probe open.  First-binding login will reuse this
@@ -1840,6 +1935,16 @@ Dialog {
     onClosed: {
         logoutVerifyTimer.stop()
         logoutPageTimer.stop()
+        loginFallbackTimer.stop()
+        loginNavigateTimer.stop()
+        preparingLogin = false
+        prepareLogoutIssued = false
+        autoHidden = false
+        if (root.pendingLoginUid.length > 0) {
+            root.pendingLoginUid = ""
+            root.pendingLoginUser = ""
+            root.sessionCookiesFailed("登录窗口已关闭，未能读取新会话。")
+        }
         if (root.logoutActive) {
             // The hidden browser was closed before the official result arrived.
             root.logoutActive = false

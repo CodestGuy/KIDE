@@ -142,7 +142,8 @@ ApplicationWindow {
                 toast.show("洛谷登录状态已变化，请重新点击同步K星。", true)
                 return
             }
-            if (kstarReloginCookiePending) {
+            if (kstarReloginCookiePending
+                    || KStarSync.state === "waitingForLogin") {
                 kstarReloginCookiePending = false
                 KStarSync.luoguLoginConfirmed(uid, cookieHeader)
             } else {
@@ -152,7 +153,8 @@ ApplicationWindow {
 
         function onSessionCookiesFailed(reason) {
             kstarCookieRequestActive = false
-            if (kstarReloginCookiePending) {
+            if (kstarReloginCookiePending
+                    || KStarSync.state === "waitingForLogin") {
                 kstarReloginCookiePending = false
                 KStarSync.reloginFailed(reason)
                 return
@@ -490,7 +492,10 @@ ApplicationWindow {
         function onAuthChanged() {
             if (KStarSync.state === "waitingForLogout") {
                 if (OJ.authStateName === "logoutFailed") {
-                    KStarSync.reloginFailed(OJ.statusText)
+                    // The login window clears the stale profile cookies before
+                    // showing /auth/login, so a page-level logout verification
+                    // failure must not block the re-login and sync.
+                    KStarSync.luoguLogoutCompleted()
                 } else if (OJ.authStateName === "loggedOut"
                            || OJ.authStateName === "guest") {
                     KStarSync.luoguLogoutCompleted()
@@ -500,7 +505,8 @@ ApplicationWindow {
                         && !kstarReloginCookiePending) {
                     kstarReloginCookiePending = true
                     kstarCookieRequestActive = true
-                    luoguBrowserDialog.requestSessionCookies(OJ.loggedInUid)
+                    if (luoguBrowserDialog.pendingLoginUid.length === 0)
+                        luoguBrowserDialog.requestSessionCookies(OJ.loggedInUid)
                 }
             }
             KStarSync.luoguSessionChanged(OJ.loggedInUid)
@@ -512,6 +518,10 @@ ApplicationWindow {
         }
 
         function onLoginDialogRequested() {
+            // A K-star relogin must keep the native dialog open until the new
+            // session Cookie has been read, so the same sync can continue.
+            luoguBrowserDialog.requireSessionCookiesOnLogin =
+                (KStarSync.state === "waitingForLogin")
             // Let any native auth popup finish closing before opening the
             // modal WebView2 dialog.
             Qt.callLater(function() { luoguBrowserDialog.openLogin() })
@@ -553,6 +563,12 @@ ApplicationWindow {
         }
 
         function onNotificationRequested(message, isError) {
+            // K-star relogin deliberately proceeds through the login window
+            // even when the page-level logout verification is inconclusive;
+            // the login window performs its own forced logout.  Do not show a
+            // red "logout failed" toast for this internal step.
+            if (KStarSync.state === "waitingForLogout")
+                return
             toast.show(message, isError)
         }
     }
@@ -574,6 +590,7 @@ ApplicationWindow {
             // the real login page is not closed here.
             kstarReloginCookiePending = false
             kstarCookieRequestActive = false
+            luoguBrowserDialog.requireSessionCookiesOnLogin = false
             luoguBrowserDialog.closeSyncCookieProbe()
             toast.show(message, error)
         }

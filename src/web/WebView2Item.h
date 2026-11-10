@@ -87,6 +87,7 @@ signals:
     void navigationBlocked(const QString &url);
     void newWindowRequested(const QString &url);
     void cookiesReady(const QString &url, const QString &cookieHeader);
+    void webViewReady();
 
 protected:
     void componentComplete() override;

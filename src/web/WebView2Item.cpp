@@ -681,6 +681,7 @@ void WebView2Item::applyWebView(void *webView)
     }
 
     updateVisibility();
+    emit webViewReady();
     navigatePending();
     if (m_cookieRequestPending)
         requestPendingCookies();
