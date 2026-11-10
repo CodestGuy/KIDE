@@ -41,6 +41,7 @@ Dialog {
 
     property string cookieRequestUid: ""
     property bool cookieProbeOpened: false
+    property bool cookieProbeHeldOpen: false
     property real cookieProbeSavedX: 0
     property real cookieProbeSavedY: 0
     property real cookieProbeSavedOpacity: 1
@@ -103,6 +104,11 @@ Dialog {
     }
 
     function openLogin() {
+        // If a hidden cookie probe is still open, it becomes the visible login
+        // dialog instead of being closed and reopened (which races a late close
+        // against the freshly opened native login page).
+        cookieProbeOpened = false
+        cookieProbeHeldOpen = false
         resetDialogForVisibleUse()
         pageVisible = true
         mode = "login"
@@ -136,6 +142,8 @@ Dialog {
     }
 
     function openSubmission(id, code) {
+        cookieProbeOpened = false
+        cookieProbeHeldOpen = false
         resetDialogForVisibleUse()
         pageVisible = true
         mode = "submit"
@@ -175,6 +183,7 @@ Dialog {
             root.cookieProbeSavedOpacity = root.opacity
             root.cookieProbeSavedModal = root.modal
             root.cookieProbeOpened = true
+            root.cookieProbeHeldOpen = false
             root.x = -10000
             root.y = -10000
             root.opacity = 0
@@ -186,15 +195,21 @@ Dialog {
         web.requestCookies("https://www.luogu.com.cn/")
     }
 
-    function finishCookieProbe() {
+    function closeCookieProbeAndRestore() {
         if (!root.cookieProbeOpened)
             return
         root.cookieProbeOpened = false
+        root.cookieProbeHeldOpen = false
         root.close()
         root.x = root.cookieProbeSavedX
         root.y = root.cookieProbeSavedY
         root.opacity = root.cookieProbeSavedOpacity
         root.modal = root.cookieProbeSavedModal
+    }
+
+    function closeSyncCookieProbe() {
+        if (root.cookieProbeHeldOpen)
+            root.closeCookieProbeAndRestore()
     }
 
     function startLogout() {
@@ -1610,7 +1625,7 @@ Dialog {
             if (root.cookieRequestUid.length === 0)
                 return
             root.cookieRequestUid = ""
-            root.finishCookieProbe()
+            root.closeCookieProbeAndRestore()
             root.sessionCookiesFailed("读取洛谷登录会话超时，请重新登录洛谷。")
         }
     }
@@ -1623,12 +1638,15 @@ Dialog {
             cookieRequestTimer.stop()
             const uid = root.cookieRequestUid
             root.cookieRequestUid = ""
-            root.finishCookieProbe()
             const header = String(cookieHeader || "").trim()
             if (header.length === 0) {
+                root.closeCookieProbeAndRestore()
                 root.sessionCookiesFailed("未取得洛谷登录会话，请重新登录洛谷。")
                 return
             }
+            // Keep the hidden probe open.  First-binding login will reuse this
+            // exact popup, and already-bound sync closes it on completion.
+            root.cookieProbeHeldOpen = root.cookieProbeOpened
             root.sessionCookiesReady(uid, header)
         }
     }

@@ -546,6 +546,10 @@ ApplicationWindow {
         }
 
         function onFinished(message, error) {
+            // If the hidden cookie-probe popup was only held for this sync,
+            // release it now.  Once openLogin() runs, the flag is cleared and
+            // the real login page is not closed here.
+            luoguBrowserDialog.closeSyncCookieProbe()
             toast.show(message, error)
         }
     }

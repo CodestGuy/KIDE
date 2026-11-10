@@ -46,8 +46,12 @@ Cookie 读取使用现有 `WebView2Item` 的 CookieManager，不调用 `Navigate
 
 为了拿到已登录 Profile 的 Cookie，首次点击同步时会让原有
 `LuoguBrowserDialog` 以 `opacity=0`、位于屏幕外、非模态的方式短暂实例化其
-WebView2 宿主，只读取 Cookie，不导航任何 URL；随后立即关闭。用户看不到任何
-洛谷页面。若 WebView2 已经初始化，则直接读取 Cookie。
+WebView2 宿主，只读取 Cookie，不导航任何 URL。用户看不到任何洛谷页面。
+
+读取完成后**不立即关闭这个 Popup**：它保持在屏幕外隐藏。若随后需要首次绑定
+重新登录，`openLogin()` 直接把同一个 Popup 恢复为可见并复用其 WebView2，
+避免“探测关闭”与“登录重新打开”的异步竞争把刚弹出的登录页关掉。若已经是
+绑定账号，则在同步完成/失败时由 `closeSyncCookieProbe()` 关闭隐藏探测窗口。
 
 唯一向用户显示网页的情形仍是首次绑定时的重新登录：复用原有
 `LuoguBrowserDialog` 登录页面。登录成功后自动关闭，并自动继续同步，不需要
