@@ -57,9 +57,12 @@ private:
         qreal sizeFactor = 1.0;
         qreal driftX = 4.0;
         qreal driftY = 4.0;
-        qreal periodX = 12.0;
-        qreal periodY = 16.0;
+        qreal periodX = 7.0;
+        qreal periodY = 8.0;
         qreal phase = 0.0;
+        qreal speedScale = 1.0;
+        qreal speedWobblePeriod = 8.0;
+        qreal speedWobblePhase = 0.0;
         qreal birth = 0.2;
         qreal fade = 0.3;
     };

@@ -382,11 +382,17 @@ void KStarFieldItem::rebuildStarsLocked()
         star.nx = 0.035 + 0.93 * unit(mix64(base ^ 0x8a5cd789ULL));
         star.ny = 0.045 + 0.91 * unit(mix64(base ^ 0x2c1b3c6dULL));
         star.sizeFactor = 0.86 + 0.28 * unit(mix64(base ^ 0x9e3779b9ULL));
-        star.driftX = 2.0 + 7.0 * unit(mix64(base ^ 0x7f4a7c15ULL));
-        star.driftY = 2.0 + 7.0 * unit(mix64(base ^ 0x85ebca77ULL));
-        star.periodX = 8.0 + 16.0 * unit(mix64(base ^ 0xc2b2ae3dULL));
-        star.periodY = 8.0 + 16.0 * unit(mix64(base ^ 0x27d4eb2fULL));
+        star.driftX = 3.0 + 6.0 * unit(mix64(base ^ 0x7f4a7c15ULL));
+        star.driftY = 3.0 + 6.0 * unit(mix64(base ^ 0x85ebca77ULL));
+        // Base periods are intentionally shorter than the original 8-24s.
+        // A stable per-star multiplier then spreads the actual swim speed over
+        // a visibly different range instead of giving every star one pace.
+        star.periodX = 5.0 + 4.0 * unit(mix64(base ^ 0xc2b2ae3dULL));
+        star.periodY = 5.5 + 4.5 * unit(mix64(base ^ 0x27d4eb2fULL));
         star.phase = 2.0 * kPi * unit(mix64(base ^ 0x165667b1ULL));
+        star.speedScale = 0.85 + 0.50 * unit(mix64(base ^ 0x4cf5ad43ULL));
+        star.speedWobblePeriod = 6.0 + 8.0 * unit(mix64(base ^ 0x9e3779b9ULL));
+        star.speedWobblePhase = 2.0 * kPi * unit(mix64(base ^ 0x85ebca6bULL));
         star.birth = 0.10 + 0.90 * unit(mix64(base ^ 0xd3a2646cULL));
         star.fade = 0.18 + 0.24 * unit(mix64(base ^ 0xfd7046c5ULL));
     }
@@ -452,10 +458,17 @@ QSGNode *KStarFieldItem::updatePaintNode(QSGNode *oldNode, UpdatePaintNodeData *
         const qreal breath = 0.86 + 0.14 * std::sin(time * 0.42 + star.phase);
         const float alpha = static_cast<float>(
             std::clamp(fadeIn * breath, 0.0, 1.0));
+        // Smoothly vary the per-star pace without changing its path shape.
+        // The bounded phase modulation is continuous (no teleporting) and is
+        // different for every star because both the scale and wobble phase are
+        // derived from the stable star seed.
+        const qreal warpedTime = time * star.speedScale
+            + 0.28 * std::sin(time * 2.0 * kPi / star.speedWobblePeriod
+                              + star.speedWobblePhase);
         const qreal x = star.nx * viewWidth
-            + std::sin(time * 2.0 * kPi / star.periodX + star.phase) * star.driftX;
+            + std::sin(warpedTime * 2.0 * kPi / star.periodX + star.phase) * star.driftX;
         const qreal y = star.ny * viewHeight
-            + std::sin(time * 2.0 * kPi / star.periodY + star.phase * 1.37) * star.driftY;
+            + std::sin(warpedTime * 2.0 * kPi / star.periodY + star.phase * 1.37) * star.driftY;
         const qreal half = spriteSize * star.sizeFactor * 0.5;
         const Sprite sprite = spriteFor(star.difficulty, star.style);
         const int base = i * 4;

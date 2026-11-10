@@ -37,8 +37,10 @@
 - 自定义材质在 `updateSampledImage()` 显式调用
   `QSGTexture::commitTextureOperations()`；这是从 `createTextureFromImage()`
   得到可采样纹理所必需的。
-- 位置使用低频正弦漂移（2–9px，8–24s 周期）；亮度呼吸；时间由 GUI ticker 的
-  增量时钟驱动，窗口最小化/不可见时暂停。
+- 位置使用低频正弦漂移（3–9px，5–10s 基础周期）；每颗星另有稳定的
+  0.85–1.35 速度倍率，并通过 6–14s 周期、±0.28rad 的平滑相位调制产生
+  约 2–15px/s 的缓慢速度起伏；亮度呼吸；时间由 GUI ticker 的增量时钟驱动，
+  窗口最小化/不可见时暂停。
 - Qt 6.8 ShaderTools 的 `qsb` 生成 `kstar.vert.qsb` / `kstar.frag.qsb`，已提交到
   `assets/kstars/`，运行时不依赖 ZIP、Python 或 ShaderTools。
 
