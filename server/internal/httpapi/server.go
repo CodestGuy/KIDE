@@ -26,6 +26,7 @@ type Server struct {
 	loginLimiter    *ipLimiter
 	registerLimiter *ipLimiter
 	usernameLimiter *ipLimiter
+	solvedLimiter   *ipLimiter
 	trustedProxies  []*net.IPNet
 	hashSlots       chan struct{}
 	dummyHash       string
@@ -53,6 +54,7 @@ func New(st *store.Store, sessionTTL time.Duration, maxBody int64, logger *log.L
 		loginLimiter:    newIPLimiter(10, time.Minute),
 		registerLimiter: newIPLimiter(5, time.Minute),
 		usernameLimiter: newIPLimiter(8, time.Minute),
+		solvedLimiter:   newIPLimiter(120, time.Minute),
 		trustedProxies:  parseTrustedProxies(os.Getenv("KIDE_TRUSTED_PROXY_CIDRS")),
 		hashSlots:       make(chan struct{}, 2),
 		dummyHash:       dummy,
@@ -68,6 +70,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /v1/auth/logout", s.requireAuth(s.logout))
 	mux.HandleFunc("GET /v1/account/data", s.requireAuth(s.getData))
 	mux.HandleFunc("PUT /v1/account/data", s.requireAuth(s.putData))
+	mux.HandleFunc("POST /v1/me/solved-problems", s.requireAuth(s.recordSolvedProblem))
+	mux.HandleFunc("GET /v1/me/solved-problems", s.requireAuth(s.listSolvedProblems))
 	return s.common(mux)
 }
 

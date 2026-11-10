@@ -32,6 +32,10 @@ Dialog {
     signal captchaImageReady(string dataUrl)
     signal captchaVerifyFailed(string message)
     signal captchaVerified()
+    // Emitted only after the existing official-record reader has observed the
+    // explicit terminal Accepted status for this exact record/problem.
+    signal acceptedSubmission(string oj, string problemId, string recordId,
+                              int difficulty, string kideUsername)
 
     property bool autoActive: false
     property bool autoHidden: false
@@ -49,6 +53,10 @@ Dialog {
     property string autoMessage: ""
     property string autoProblemId: ""
     property string autoProblemTitle: ""
+    property int autoProblemDifficulty: -1
+    property string submissionKideUser: ""
+    property bool cloudRecordEligible: false
+    property bool acceptedRecorded: false
     property bool autoSubmitTriggered: false
     property bool autoFillStarted: false
     property bool autoPendingLogin: false
@@ -322,6 +330,12 @@ Dialog {
         judgePolls = 0
         autoProblemId = id
         autoProblemTitle = title || ""
+        autoProblemDifficulty = (OJ.problemId === id) ? OJ.problemDifficulty : -1
+        // Capture the KIDE account at submission creation.  A late result must
+        // never be attributed to a different account after logout/switch.
+        submissionKideUser = KideAccount.currentUser
+        cloudRecordEligible = preview !== true
+        acceptedRecorded = false
         recordId = ""
         judgeStatus = ""
         scoreText = ""
@@ -384,6 +398,10 @@ Dialog {
         pageVisible = true
         autoProblemId = "P1001"
         autoProblemTitle = "A+B Problem"
+        autoProblemDifficulty = -1
+        submissionKideUser = ""
+        cloudRecordEligible = false
+        acceptedRecorded = false
         autoPhase = "WaitingForJudge"
         autoMessage = "正在后台读取官方记录 R" + id + "…"
         recordId = ""
@@ -414,6 +432,10 @@ Dialog {
         manualRecordView = false
         autoProblemId = "P1001"
         autoProblemTitle = "A+B Problem"
+        autoProblemDifficulty = -1
+        submissionKideUser = ""
+        cloudRecordEligible = false
+        acceptedRecorded = false
         autoPhase = "WaitingForJudge"
         autoMessage = "正在后台读取官方记录 R" + id + "…"
         recordId = ""
@@ -581,7 +603,7 @@ Dialog {
                     root.autoMessage = kind === "no-button" || kind === "disabled"
                         ? "洛谷提交按钮当前不可用，已停止自动提交；请检查官方页面。"
                         : "未能安全触发洛谷提交，已停止自动提交。"
-                    root.autoConfirmTimer.stop()
+                    autoConfirmTimer.stop()
                     return
                 }
                 root.autoPhase = "AwaitingConfirmation"
@@ -628,8 +650,8 @@ Dialog {
                     root.captchaProbeAttempts = 0
                     root.captchaActive = true
                     root.captchaVerifying = false
-                    root.captchaProbeTimer.stop()
-                    root.autoConfirmTimer.stop()
+                    captchaProbeTimer.stop()
+                    autoConfirmTimer.stop()
                     root.autoPhase = "CaptchaRequired"
                     root.autoMessage = "洛谷要求图片验证码，请在原生窗口输入。"
                     // The native CAPTCHA window is the only visible UI.
@@ -651,7 +673,7 @@ Dialog {
                         // Image extraction did not get the CAPTCHA.  Fall back
                         // to the official form in a compact, CSS-masked window
                         // instead of showing the whole Luogu page.
-                        root.captchaProbeTimer.stop()
+                        captchaProbeTimer.stop()
                         root.showCaptchaOnly()
                     }
                 }
@@ -693,7 +715,7 @@ Dialog {
                     root.captchaVerifyFailed("未能安全回填验证码，请刷新后重试。")
                     return
                 }
-                root.captchaVerifyTimer.start()
+                captchaVerifyTimer.start()
             })
     }
 
@@ -1026,6 +1048,21 @@ Dialog {
         })
     }
 
+    function recordAcceptedIfEligible() {
+        if (!cloudRecordEligible || acceptedRecorded)
+            return
+        if (String(judgeStatus).toLowerCase() !== "accepted")
+            return
+        if (recordId.length === 0 || autoProblemId.length === 0)
+            return
+        if (submissionKideUser.length === 0 || !KideAccount.loggedIn
+                || KideAccount.currentUser !== submissionKideUser)
+            return
+        acceptedRecorded = true
+        acceptedSubmission("luogu", autoProblemId, recordId,
+                          autoProblemDifficulty, submissionKideUser)
+    }
+
     function updateRecordFromUrl() {
         const match = String(web.currentUrl).match(/\/record\/([0-9]+)/)
         recordId = match ? match[1] : ""
@@ -1122,10 +1159,12 @@ Dialog {
                         root.autoMessage = finalStatus
                             ? "洛谷评测完成：" + root.judgeStatus
                             : "洛谷正在评测，记录 R" + root.recordId + "…"
-                        if (finalStatus)
+                        if (finalStatus) {
                             judgePollTimer.stop()
-                        else
+                            root.recordAcceptedIfEligible()
+                        } else {
                             judgePollTimer.restart()
+                        }
                     }
                 } else if (root.autoActive && root.recordId.length > 0) {
                     // The record page can be fully loaded while Luogu's status
@@ -1277,7 +1316,7 @@ Dialog {
                     if (root.autoActive) {
                         root.autoPhase = "Failed"
                         root.autoMessage = "后台官方页面加载失败：" + error
-                        root.autoConfirmTimer.stop()
+                        autoConfirmTimer.stop()
                     }
                     return
                 }
@@ -1505,8 +1544,8 @@ Dialog {
                     || root.autoPhase === "WaitingForEditor") {
                 root.autoPhase = "Failed"
                 root.autoMessage = "洛谷官方提交页加载超时。请检查网络后再次点击提交；不会自动重复提交。"
-                root.captchaProbeTimer.stop()
-                root.autoConfirmTimer.stop()
+                captchaProbeTimer.stop()
+                autoConfirmTimer.stop()
             }
         }
     }
@@ -1545,7 +1584,7 @@ Dialog {
         id: captchaRefreshTimer
         interval: 700
         repeat: false
-        onTriggered: root.captchaProbeTimer.start()
+        onTriggered: captchaProbeTimer.start()
     }
 
     Timer {

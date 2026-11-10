@@ -201,6 +201,15 @@ bool LuoguProblemProvider::parseProblemPage(const QByteArray &page, const QStrin
     result.platformId = QStringLiteral("luogu");
     result.problemId = stringValue(sourceProblem, "pid");
     result.title = stringValue(sourceProblem, "name");
+    // Luogu's structured problem payload currently exposes the eight-level
+    // numeric difficulty directly: 0..8.  Keep unknown/missing distinct from
+    // the real 0 ("暂无评定") value.
+    const QJsonValue difficultyValue = sourceProblem.value(QStringLiteral("difficulty"));
+    if (difficultyValue.isDouble()) {
+        const int value = difficultyValue.toInt(-1);
+        if (value >= 0 && value <= 8)
+            result.difficulty = value;
+    }
     result.sourceUrl = QStringLiteral("https://www.luogu.com.cn/problem/%1")
                            .arg(result.problemId.isEmpty() ? expectedProblemId : result.problemId);
     if (result.problemId.isEmpty())

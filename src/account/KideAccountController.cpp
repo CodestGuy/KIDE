@@ -3,15 +3,20 @@
 #include "account/KideRemoteApiConfig.h"
 
 #include <QCoreApplication>
+#include <QDir>
+#include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
+#include <QSaveFile>
 #include <QSettings>
 #include <QSslCertificate>
 #include <QSslConfiguration>
 #include <QSslSocket>
+#include <QStandardPaths>
 #include <QUrl>
 
 #ifdef Q_OS_WIN
@@ -448,6 +453,7 @@ void KideAccountController::handleReply(QNetworkReply *reply, Operation operatio
                 m_loggedIn = true;
                 emit sessionChanged();
                 emit loginSucceeded();
+                startSolvedSync();
                 reply->deleteLater();
                 return;
             }
@@ -480,6 +486,7 @@ void KideAccountController::handleReply(QNetworkReply *reply, Operation operatio
                 setSessionAvailable(true, m_currentUser);
                 emit sessionChanged();
                 emit loginSucceeded();
+                startSolvedSync();
                 reply->deleteLater();
                 return;
             }
@@ -562,6 +569,7 @@ QString KideAccountController::transportError(QNetworkReply *reply) const
 void KideAccountController::parseAndSetUser(const QJsonObject &user)
 {
     m_currentUser = user.value(QStringLiteral("username")).toString();
+    m_currentUserId = user.value(QStringLiteral("id")).toString();
     m_email = user.value(QStringLiteral("email")).toString();
     m_emailVerified = user.value(QStringLiteral("emailVerified")).toBool(false);
     if (!m_currentUser.isEmpty())
@@ -607,6 +615,7 @@ void KideAccountController::setSessionAvailable(bool available, const QString &u
 
 void KideAccountController::clearSession(bool clearToken)
 {
+    resetSolvedState();
     m_token.clear();
     m_tokenBaseUrl.clear();
     m_tokenUsername.clear();

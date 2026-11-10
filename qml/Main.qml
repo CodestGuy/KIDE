@@ -59,6 +59,13 @@ ApplicationWindow {
             if (!luoguBrowserDialog.opened)
                 window.restoreEditorFocus()
         }
+        function onAcceptedSubmission(oj, problemId, recordId, difficulty, kideUsername) {
+            // The dialog has already checked this is a terminal Accepted result
+            // for the current KIDE account.  The controller rechecks auth and
+            // persists/uploads asynchronously; it never touches the UI thread.
+            KideAccount.recordAcceptedProblem(oj, problemId, recordId,
+                                               difficulty, kideUsername)
+        }
     }
 
     Connections {
