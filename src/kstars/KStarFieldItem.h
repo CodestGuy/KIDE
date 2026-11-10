@@ -91,6 +91,8 @@ private:
     std::atomic<qint64> m_animMs{0};
     QTimer m_ticker;
     bool m_perfEnabled = false;
+    bool m_frameSignalConnected = false;
     QVector<int> m_frameDeltas;
+    QElapsedTimer m_frameClock;
     QElapsedTimer m_clock;
 };

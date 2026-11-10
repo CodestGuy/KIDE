@@ -54,10 +54,10 @@ KIDE.exe --kstars-fixture 80
 
 ## 2026-11 验收数据（当前机器，Release）
 
-- 80 星：avg 15.57ms / p95 16ms，HUD 精确显示 80。
-- 500 星：avg 15.50ms / p95 16ms。
-- 2000 星：avg 15.50ms / p95 16ms。
-- 10000 星：avg 15.60ms / p95 16ms，单几何批，未崩溃。
+- 80 星：frameSwapped avg 15.25ms / p95 17ms，HUD 精确显示 80。
+- 500 星：avg 15.41ms / p95 17ms。
+- 2000 星：p95 17ms。
+- 10000 星：avg 15.25ms / p95 17ms，单几何批，未崩溃。
 - 100 次打开/关闭：WorkingSet 338.1MB → 338.2MB（+0.1MB）。
 - 150% DPI（当前系统）及 `QT_SCALE_FACTOR=1/2` 实际截图检查无拉伸/像素化。
 - 真实 WebView2 题面打开时进入星空：原生题面完全不可见；退出后题面恢复。

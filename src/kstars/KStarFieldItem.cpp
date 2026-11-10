@@ -239,6 +239,31 @@ void KStarFieldItem::setStarted(bool started)
     if (started) {
         m_animMs.store(0, std::memory_order_relaxed);
         m_clock.restart();
+        m_frameDeltas.clear();
+        m_frameClock.restart();
+        if (m_perfEnabled && window() && !m_frameSignalConnected) {
+            m_frameSignalConnected = true;
+            connect(window(), &QQuickWindow::frameSwapped, this, [this] {
+                if (!m_perfEnabled || !m_started.load(std::memory_order_relaxed))
+                    return;
+                const qint64 delta = m_frameClock.restart();
+                if (delta > 0 && delta < 200)
+                    m_frameDeltas.append(static_cast<int>(delta));
+                if (m_frameDeltas.size() < 120)
+                    return;
+                QVector<int> sorted = m_frameDeltas;
+                std::sort(sorted.begin(), sorted.end());
+                const int p95 = sorted.at(qMin(sorted.size() - 1,
+                                               static_cast<qsizetype>(sorted.size() * 0.95)));
+                int sum = 0;
+                for (const int value : sorted)
+                    sum += value;
+                qInfo("KStars perf: stars=%d frames=%d avg=%.2fms p95=%dms",
+                      m_starCount, sorted.size(),
+                      static_cast<double>(sum) / sorted.size(), p95);
+                m_frameDeltas.clear();
+            }, Qt::DirectConnection);
+        }
         m_ticker.start();
         update();
     } else {
@@ -275,22 +300,6 @@ void KStarFieldItem::tick()
     qint64 delta = m_clock.isValid() ? m_clock.restart() : 16;
     delta = std::clamp<qint64>(delta, 0, 100);
     m_animMs.fetch_add(delta, std::memory_order_relaxed);
-    if (m_perfEnabled) {
-        m_frameDeltas.append(static_cast<int>(delta));
-        if (m_frameDeltas.size() >= 120) {
-            QVector<int> sorted = m_frameDeltas;
-            std::sort(sorted.begin(), sorted.end());
-            const int p95 = sorted.at(qMin(sorted.size() - 1,
-                                           static_cast<qsizetype>(sorted.size() * 0.95)));
-            int sum = 0;
-            for (const int value : sorted)
-                sum += value;
-            qInfo("KStars perf: stars=%d frames=%d avg=%.2fms p95=%dms",
-                  m_starCount, sorted.size(),
-                  static_cast<double>(sum) / sorted.size(), p95);
-            m_frameDeltas.clear();
-        }
-    }
     update();
 }
 
