@@ -22,9 +22,51 @@ ApplicationWindow {
 
     property bool forceClose: false
     property bool nativeModalActive: false
+    property bool kstarsActive: false
     // Only the supplied LightScan package is available.  The constant keeps the
     // splash swappable without touching the main-window flow.
     readonly property string startupAnimationStyle: "light-scan"
+
+    readonly property int kstarsFixtureCount: {
+        const args = Qt.application.arguments || []
+        for (let i = 0; i < args.length; ++i) {
+            if (args[i] === "--kstars-fixture" && i + 1 < args.length) {
+                const value = parseInt(args[i + 1])
+                return isNaN(value) ? 0 : Math.max(0, value)
+            }
+            if (String(args[i]).indexOf("--kstars-fixture=") === 0) {
+                const value = parseInt(String(args[i]).substring(18))
+                return isNaN(value) ? 0 : Math.max(0, value)
+            }
+        }
+        return 0
+    }
+
+    function makeFixtureProblems(count) {
+        let list = []
+        const total = Math.max(0, parseInt(count) || 0)
+        for (let difficulty = 1; difficulty <= 8; ++difficulty) {
+            const amount = Math.floor(total / 8) + (difficulty <= total % 8 ? 1 : 0)
+            for (let i = 0; i < amount; ++i) {
+                list.push({
+                    "oj": "luogu",
+                    "problem_id": "P" + (900000 + difficulty * 100000 + i),
+                    "difficulty": difficulty
+                })
+            }
+        }
+        return list
+    }
+
+    function openKStars() {
+        if ((!KideAccount.loggedIn && kstarsFixtureCount === 0) || kstarsActive)
+            return
+        kstarsActive = true
+        Qt.callLater(function() {
+            if (kstarsLoader.item)
+                kstarsLoader.item.forceActiveFocus()
+        })
+    }
 
     onWidthChanged: problemSheet.scheduleNativeRefresh()
     onHeightChanged: problemSheet.scheduleNativeRefresh()
@@ -58,6 +100,13 @@ ApplicationWindow {
         function onOpenedChanged() {
             if (!luoguBrowserDialog.opened)
                 window.restoreEditorFocus()
+        }
+        function onAcceptedSubmission(oj, problemId, recordId, difficulty, kideUsername) {
+            // The dialog has already checked this is a terminal Accepted result
+            // for the current KIDE account.  The controller rechecks auth and
+            // persists/uploads asynchronously; it never touches the UI thread.
+            KideAccount.recordAcceptedProblem(oj, problemId, recordId,
+                                               difficulty, kideUsername)
         }
     }
 
@@ -106,6 +155,7 @@ ApplicationWindow {
             id: topBar
             Layout.fillWidth: true
             Layout.preferredHeight: Theme.topBarHeight
+            onKStarsRequested: window.openKStars()
         }
 
         Item {
@@ -155,7 +205,7 @@ ApplicationWindow {
                 // The auth menu is now an in-window QML popup.  Hide only the
                 // native problem WebView2 child while it is open, so no native
                 // HWND can cover the menu or steal its first click.
-                nativeSuspended: topBar.authMenuOpen
+                nativeSuspended: topBar.authMenuOpen || window.kstarsActive
                 onSubmitRequested: {
                     if (!OJ.loggedIn) {
                         OJ.beginLogin()
@@ -181,6 +231,34 @@ ApplicationWindow {
             Layout.preferredHeight: Theme.statusBarHeight
             cursorLine: editorPane.cursorLine
             cursorColumn: editorPane.cursorColumn
+        }
+    }
+
+    // The K-star experience is a top-level client-area overlay.  Keeping it in
+    // a Loader means closing it releases the scene-graph node and atlas texture
+    // while the IDE itself remains untouched.
+    Loader {
+        id: kstarsLoader
+        anchors.fill: parent
+        z: 10000
+        active: window.kstarsActive
+        sourceComponent: KStarsOverlay {
+            fixtureMode: window.kstarsFixtureCount > 0
+            fixtureProblems: window.makeFixtureProblems(window.kstarsFixtureCount)
+            onClosed: {
+                window.kstarsActive = false
+                Qt.callLater(window.restoreEditorFocus)
+            }
+        }
+    }
+
+    Connections {
+        target: KideAccount
+        function onLoginSucceeded() {
+            // Test-fixture launch only.  Production launches have no argument
+            // and therefore never auto-open the star field.
+            if (window.kstarsFixtureCount > 0)
+                Qt.callLater(window.openKStars)
         }
     }
 
@@ -250,6 +328,7 @@ ApplicationWindow {
 
     LuoguBrowserDialog {
         id: luoguBrowserDialog
+        nativeSuspended: window.kstarsActive
     }
 
     LuoguCaptchaDialog {
@@ -397,63 +476,72 @@ ApplicationWindow {
     }
 
     Shortcut {
+        sequence: "Esc"
+        enabled: window.kstarsActive
+        onActivated: {
+            if (kstarsLoader.item)
+                kstarsLoader.item.close()
+        }
+    }
+
+    Shortcut {
         sequence: StandardKey.New
-        enabled: !confirmDialog.opened
+        enabled: !confirmDialog.opened && !window.kstarsActive
         onActivated: App.newDocument()
     }
     Shortcut {
         sequence: StandardKey.Open
-        enabled: !confirmDialog.opened
+        enabled: !confirmDialog.opened && !window.kstarsActive
         onActivated: App.requestOpenDocument()
     }
     Shortcut {
         sequence: StandardKey.Save
-        enabled: !confirmDialog.opened
+        enabled: !confirmDialog.opened && !window.kstarsActive
         onActivated: App.saveDocument()
     }
     Shortcut {
         sequence: "Ctrl+Shift+S"
-        enabled: !confirmDialog.opened
+        enabled: !confirmDialog.opened && !window.kstarsActive
         onActivated: App.requestSaveDocumentAs()
     }
     Shortcut {
         sequence: "F9"
-        enabled: !confirmDialog.opened
+        enabled: !confirmDialog.opened && !window.kstarsActive
         onActivated: App.compile()
     }
     Shortcut {
         sequence: "F5"
-        enabled: !confirmDialog.opened
+        enabled: !confirmDialog.opened && !window.kstarsActive
         onActivated: App.run()
     }
     Shortcut {
         sequence: "Shift+F5"
-        enabled: !confirmDialog.opened
+        enabled: !confirmDialog.opened && !window.kstarsActive
         onActivated: App.stop()
     }
     Shortcut {
         sequence: "Ctrl+Alt+Up"
-        enabled: !confirmDialog.opened && !ojAccessDialog.opened
+        enabled: !confirmDialog.opened && !window.kstarsActive && !ojAccessDialog.opened
         onActivated: problemSheet.maximizeSheet()
     }
     Shortcut {
         sequence: "Ctrl+Alt+Down"
-        enabled: !confirmDialog.opened && !ojAccessDialog.opened
+        enabled: !confirmDialog.opened && !window.kstarsActive && !ojAccessDialog.opened
         onActivated: problemSheet.minimizeSheet()
     }
     Shortcut {
         sequence: "Ctrl+Alt+End"
-        enabled: !confirmDialog.opened && !ojAccessDialog.opened
+        enabled: !confirmDialog.opened && !window.kstarsActive && !ojAccessDialog.opened
         onActivated: problemSheet.scrollProblemToBottom()
     }
     Shortcut {
         sequence: "Ctrl+Alt+Home"
-        enabled: !confirmDialog.opened && !ojAccessDialog.opened
+        enabled: !confirmDialog.opened && !window.kstarsActive && !ojAccessDialog.opened
         onActivated: problemSheet.scrollProblemToTop()
     }
     Shortcut {
         sequence: "Ctrl+Shift+Enter"
-        enabled: !confirmDialog.opened && !ojAccessDialog.opened
+        enabled: !confirmDialog.opened && !window.kstarsActive && !ojAccessDialog.opened
         onActivated: problemSheet.submitRequested()
     }
 
@@ -471,5 +559,9 @@ ApplicationWindow {
         editorPane.forceEditorFocus()
         editorPane.placeCursorInMainBody()
         startupCursorTimer.start()
+        // Visual-fixture launches are intentionally test-only and bypass the
+        // login gate; normal launches never have kstarsFixtureCount > 0.
+        if (kstarsFixtureCount > 0)
+            Qt.callLater(openKStars)
     }
 }

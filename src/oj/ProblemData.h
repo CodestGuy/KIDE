@@ -29,6 +29,9 @@ struct ProblemData
 
     int timeLimitMs = 0;
     int memoryLimitMB = 0;
+    // -1 means the source did not provide a usable difficulty.  0 is a real
+    // "unrated" value for Luogu and must not be confused with unknown.
+    int difficulty = -1;
     QList<SampleData> samples;
 
     bool valid = false;

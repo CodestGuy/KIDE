@@ -7,6 +7,7 @@
 #include "luogu/LuoguCaptchaController.h"
 #include "oj/OJManager.h"
 #include "web/WebView2Item.h"
+#include "kstars/KStarFieldItem.h"
 
 #include <QCommandLineOption>
 #include <QCommandLineParser>
@@ -120,6 +121,11 @@ int main(int argc, char *argv[])
     const QCommandLineOption autoSubmitOption(
         QStringLiteral("auto-submit"),
         QStringLiteral("Invoke the native auto-submit path after startup (test only)."));
+    const QCommandLineOption kstarsFixtureOption(
+        QStringLiteral("kstars-fixture"),
+        QStringLiteral("Open the K-star field with <count> local visual-test records "
+                       "(never written to the cloud)."),
+        QStringLiteral("count"));
     parser.addOption(problemOption);
     parser.addOption(ojAccessOption);
     parser.addOption(webViewProbeOption);
@@ -131,6 +137,7 @@ int main(int argc, char *argv[])
     parser.addOption(captchaDemoOption);
     parser.addOption(inspectRecordOption);
     parser.addOption(autoSubmitOption);
+    parser.addOption(kstarsFixtureOption);
     parser.addPositionalArgument(
         QStringLiteral("file"),
         QStringLiteral("C++ source file to open at startup (used by Explorer/Open With)."),
@@ -160,6 +167,7 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "KideRemoteApi", &remoteApi);
     qmlRegisterType<LineNumberGutter>("KIDE.Widgets", 1, 0, "LineNumberGutter");
     qmlRegisterType<WebView2Item>("KIDE.Web", 1, 0, "WebView2Item");
+    qmlRegisterType<KStarFieldItem>("KIDE.KStars", 1, 0, "KStarField");
 
     QQmlApplicationEngine engine;
     auto *captchaProvider = new CaptchaImageProvider;

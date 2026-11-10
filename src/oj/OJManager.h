@@ -36,6 +36,7 @@ class OJManager : public QObject
     Q_PROPERTY(QVariantList samples READ samples NOTIFY problemChanged)
     Q_PROPERTY(int timeLimitMs READ timeLimitMs NOTIFY problemChanged)
     Q_PROPERTY(int memoryLimitMB READ memoryLimitMB NOTIFY problemChanged)
+    Q_PROPERTY(int problemDifficulty READ problemDifficulty NOTIFY problemChanged)
     Q_PROPERTY(bool hasProblem READ hasProblem NOTIFY problemChanged)
     Q_PROPERTY(bool loading READ isLoading NOTIFY loadingChanged)
     Q_PROPERTY(QString errorText READ errorText NOTIFY errorChanged)
@@ -101,6 +102,7 @@ public:
     QVariantList samples() const;
     int timeLimitMs() const { return m_problem.timeLimitMs; }
     int memoryLimitMB() const { return m_problem.memoryLimitMB; }
+    int problemDifficulty() const { return m_problem.difficulty; }
     bool hasProblem() const { return m_problem.valid; }
     bool isLoading() const { return m_loading; }
     QString errorText() const { return m_error; }

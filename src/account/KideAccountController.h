@@ -1,5 +1,7 @@
 #pragma once
 
+#include "solved/SolvedProblemsRepository.h"
+
 #include <QByteArray>
 #include <QDateTime>
 #include <QJsonObject>
@@ -7,6 +9,8 @@
 #include <QObject>
 #include <QPointer>
 #include <QString>
+#include <QTimer>
+#include <QVector>
 
 class QNetworkAccessManager;
 class QNetworkReply;
@@ -28,7 +32,9 @@ class KideAccountController : public QObject
     Q_PROPERTY(bool credentialsLoaded READ credentialsLoaded NOTIFY credentialsLoadedChanged)
     Q_PROPERTY(bool sessionAvailable READ sessionAvailable NOTIFY sessionAvailableChanged)
     Q_PROPERTY(QString sessionUsername READ sessionUsername NOTIFY sessionAvailableChanged)
+    Q_PROPERTY(QString currentUserId READ currentUserId NOTIFY sessionChanged)
     Q_PROPERTY(QString lastError READ lastError NOTIFY lastErrorChanged)
+    Q_PROPERTY(QObject* solvedProblems READ solvedProblems CONSTANT)
 
 public:
     explicit KideAccountController(KideRemoteApiConfig *config, QObject *parent = nullptr);
@@ -43,7 +49,18 @@ public:
     bool credentialsLoaded() const { return m_credentialsLoaded; }
     bool sessionAvailable() const { return m_sessionAvailable; }
     QString sessionUsername() const { return m_sessionUsername; }
+    QString currentUserId() const { return m_currentUserId; }
     QString lastError() const { return m_lastError; }
+    QObject *solvedProblems() { return &m_solvedProblems; }
+
+    // Called only after the existing Luogu result state machine has observed
+    // an explicit terminal Accepted result for this exact submission.
+    Q_INVOKABLE void recordAcceptedProblem(const QString &ojCode,
+                                            const QString &problemId,
+                                            const QString &recordId,
+                                            int difficulty,
+                                            const QString &submissionUsername);
+    Q_INVOKABLE void retrySolvedSync();
 
     Q_INVOKABLE void load();
     Q_INVOKABLE void login(const QString &username, const QString &password);
@@ -104,6 +121,43 @@ private:
     void saveToken(const QByteArray &token, const QDateTime &expiresAt);
     void deleteToken();
     QJsonObject readTokenRecord() const;
+
+    struct PendingSolved {
+        QString userId;
+        QString ojCode;
+        QString problemId;
+        QString recordId;
+        int difficulty = -1;
+        qint64 capturedAt = 0;
+    };
+
+    void startSolvedSync();
+    void requestSolvedPage(quint64 generation);
+    void handleSolvedSyncReply(QNetworkReply *reply, quint64 generation);
+    void scheduleSolvedSyncRetry(quint64 generation);
+    void resetSolvedState();
+
+    void loadPendingSolved();
+    void savePendingSolved();
+    void enqueueSolved(const QString &userId, const QString &ojCode,
+                       const QString &problemId, const QString &recordId,
+                       int difficulty);
+    void flushPendingSolved();
+    void handleSolvedUploadReply(QNetworkReply *reply, quint64 generation);
+    void scheduleSolvedUploadRetry();
+    QString pendingSolvedPath() const;
+
+    SolvedProblemsRepository m_solvedProblems;
+    QPointer<QNetworkReply> m_solvedSyncReply;
+    QPointer<QNetworkReply> m_solvedUploadReply;
+    quint64 m_solvedSyncGeneration = 0;
+    quint64 m_solvedUploadGeneration = 0;
+    QString m_solvedCursor;
+    int m_solvedSyncRetry = 0;
+    int m_solvedUploadRetry = 0;
+    QVector<PendingSolved> m_pendingSolved;
+    bool m_pendingSolvedLoaded = false;
+    QString m_currentUserId;
 
     KideRemoteApiConfig *m_config = nullptr;
     QNetworkAccessManager *m_network = nullptr;

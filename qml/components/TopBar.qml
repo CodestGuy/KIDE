@@ -8,6 +8,8 @@ Rectangle {
     id: bar
     readonly property bool authMenuOpen: ojSelector.authMenuOpen
 
+    signal kStarsRequested()
+
     implicitHeight: Theme.topBarHeight
     color: Theme.chrome
 
@@ -57,6 +59,7 @@ Rectangle {
 
         KideAccountStatus {
             anchors.verticalCenter: parent.verticalCenter
+            onKStarsRequested: bar.kStarsRequested()
         }
 
         OJSelector {

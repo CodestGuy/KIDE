@@ -9,6 +9,8 @@ AbstractButton {
 
     visible: KideAccount.loggedIn
     hoverEnabled: true
+
+    signal kStarsRequested()
     implicitWidth: Math.min(190, 26 + nameText.implicitWidth + 18)
     implicitHeight: 30
 
@@ -82,6 +84,12 @@ AbstractButton {
         MenuItem {
             text: KideAccount.emailVerified ? "邮箱已验证" : "邮箱未验证"
             enabled: false
+        }
+        MenuSeparator {}
+        MenuItem {
+            text: "我的 K 星"
+            enabled: !KideAccount.busy
+            onTriggered: root.kStarsRequested()
         }
         MenuSeparator {}
         MenuItem {
