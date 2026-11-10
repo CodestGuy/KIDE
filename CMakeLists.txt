@@ -1,4 +1,4 @@
-﻿cmake_minimum_required(VERSION 3.21)
+cmake_minimum_required(VERSION 3.21)
 
 project(KIDE
     VERSION 0.1.0
@@ -16,7 +16,7 @@ if(WIN32)
     set(CMAKE_RC_FLAGS "${CMAKE_RC_FLAGS} -I${CMAKE_CURRENT_SOURCE_DIR}/windows")
 endif()
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Network Qml Quick QuickControls2 QuickDialogs2)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Network Qml Quick QuickControls2 QuickDialogs2 Multimedia)
 
 qt_standard_project_setup()
 # Use the documented Qt 6 QML resource prefix and generate qmldir files for
@@ -36,6 +36,8 @@ qt_add_library(kide_core STATIC
     src/account/KideAccountController.h
     src/account/KideAccountController.cpp
     src/account/KideAccountSolvedSync.cpp
+    src/account/KideLoginMusicController.h
+    src/account/KideLoginMusicController.cpp
     src/account/KideRemoteApiConfig.h
     src/account/KideRemoteApiConfig.cpp
     src/solved/SolvedProblemsRepository.h
@@ -104,6 +106,7 @@ target_link_libraries(kide_core
         Qt6::Network
         Qt6::Qml
         Qt6::Quick
+        Qt6::Multimedia
 )
 if (WIN32)
     target_link_libraries(kide_core PUBLIC Advapi32)
@@ -215,7 +218,10 @@ if(WIN32)
         COMMAND ${CMAKE_COMMAND} -E copy_directory
             "${CMAKE_CURRENT_SOURCE_DIR}/assets/web"
             "$<TARGET_FILE_DIR:KIDE>/assets/web"
-        COMMENT "Copying WebView2 runtime and problem renderer assets"
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets/audio"
+            "$<TARGET_FILE_DIR:KIDE>/assets/audio"
+        COMMENT "Copying WebView2 runtime, problem renderer and login music assets"
     )
 endif()
 

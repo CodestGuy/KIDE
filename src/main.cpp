@@ -3,6 +3,7 @@
 #include "editor/SmartEditController.h"
 #include "judge/SampleJudge.h"
 #include "account/KideAccountController.h"
+#include "account/KideLoginMusicController.h"
 #include "account/KideRemoteApiConfig.h"
 #include "luogu/LuoguCaptchaController.h"
 #include "oj/OJManager.h"
@@ -127,6 +128,12 @@ int main(int argc, char *argv[])
         QStringLiteral("Open the K-star field with <count> local visual-test records "
                        "(never written to the cloud)."),
         QStringLiteral("count"));
+    const QCommandLineOption musicFadeTestOption(
+        QStringLiteral("music-fade-test"),
+        QStringLiteral("Fade out the login music after startup (audio smoke test)."));
+    const QCommandLineOption musicRestartTestOption(
+        QStringLiteral("music-restart-test"),
+        QStringLiteral("Fade out then restart the login music (audio smoke test)."));
     parser.addOption(problemOption);
     parser.addOption(ojAccessOption);
     parser.addOption(webViewProbeOption);
@@ -139,6 +146,8 @@ int main(int argc, char *argv[])
     parser.addOption(inspectRecordOption);
     parser.addOption(autoSubmitOption);
     parser.addOption(kstarsFixtureOption);
+    parser.addOption(musicFadeTestOption);
+    parser.addOption(musicRestartTestOption);
     parser.addPositionalArgument(
         QStringLiteral("file"),
         QStringLiteral("C++ source file to open at startup (used by Explorer/Open With)."),
@@ -159,6 +168,7 @@ int main(int argc, char *argv[])
     SampleJudge localJudge;
     KideRemoteApiConfig remoteApi;
     KideAccountController account(&remoteApi);
+    KideLoginMusicController loginMusic;
     KStarSyncController kstarSync(&account, &remoteApi);
 
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "App", &controller);
@@ -166,6 +176,7 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "OJ", &oj);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "LocalJudge", &localJudge);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "KideAccount", &account);
+    qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "KideLoginMusic", &loginMusic);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "KStarSync", &kstarSync);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "KideRemoteApi", &remoteApi);
     qmlRegisterType<LineNumberGutter>("KIDE.Widgets", 1, 0, "LineNumberGutter");
@@ -195,9 +206,25 @@ int main(int argc, char *argv[])
         window->setIcon(app.windowIcon());
 
     QObject::connect(&app, &QCoreApplication::aboutToQuit, &controller, &AppController::shutdown);
+    QObject::connect(&app, &QCoreApplication::aboutToQuit, &loginMusic,
+                     &KideLoginMusicController::stopImmediately);
+    // The fade is intentionally triggered by KideStartupOverlay only after the
+    // watercolor animation reports finished, not directly by loginSucceeded.
 
     if (parser.isSet(ojAccessOption)) {
         QTimer::singleShot(0, &oj, [&oj] { oj.ensureAccessChoice(); });
+    }
+
+    if (parser.isSet(musicFadeTestOption)) {
+        QTimer::singleShot(8000, &loginMusic,
+                           &KideLoginMusicController::fadeOutAndStop);
+    }
+
+    if (parser.isSet(musicRestartTestOption)) {
+        QTimer::singleShot(8000, &loginMusic,
+                           &KideLoginMusicController::fadeOutAndStop);
+        QTimer::singleShot(10000, &loginMusic,
+                           &KideLoginMusicController::startForLogin);
     }
 
     if (parser.isSet(luoguLoginOption)) {

@@ -744,4 +744,100 @@ Item {
             }
         }
     }
+    // Minimal login music control: compact volume slider + mute button.  It is
+    // kept above the form but away from the main authentication actions.
+    Slider {
+        id: musicVolume
+        width: 90
+        height: 16
+        anchors.right: musicToggle.left
+        anchors.rightMargin: 8
+        anchors.verticalCenter: musicToggle.verticalCenter
+        z: 20
+        visible: musicToggle.visible && KideLoginMusic.available
+        enabled: KideLoginMusic.available
+        from: 0
+        to: 1
+        value: KideLoginMusic.volume
+        Accessible.name: "背景音乐音量"
+        // Only a real drag changes the user preference.  This prevents value
+        // initialization/layout from accidentally writing 1.0 to QSettings.
+        onMoved: if (pressed) KideLoginMusic.volume = value
+
+        background: Rectangle {
+            x: musicVolume.leftPadding
+            y: musicVolume.topPadding + musicVolume.availableHeight / 2 - height / 2
+            width: musicVolume.availableWidth
+            height: 3
+            radius: 1.5
+            color: "#D8DFE9"
+            Rectangle {
+                width: musicVolume.visualPosition * parent.width
+                height: parent.height
+                radius: 1.5
+                color: KideLoginMusic.muted ? "#98A2B3" : "#2F6BFF"
+            }
+        }
+        handle: Rectangle {
+            x: musicVolume.leftPadding + musicVolume.visualPosition
+               * (musicVolume.availableWidth - width)
+            y: musicVolume.topPadding + musicVolume.availableHeight / 2 - height / 2
+            width: 10
+            height: 10
+            radius: 5
+            color: "#FFFFFF"
+            border.width: 1
+            border.color: KideLoginMusic.muted ? "#98A2B3" : "#2F6BFF"
+        }
+        ToolTip.visible: hovered
+        ToolTip.text: "背景音乐音量 " + Math.round(value * 100) + "%"
+    }
+
+    AbstractButton {
+        id: musicToggle
+        width: 32
+        height: 32
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.rightMargin: 20
+        anchors.bottomMargin: 20
+        z: 20
+        visible: root.revealProgress > 0.25 && !root.successAnimating
+        enabled: KideLoginMusic.available
+        hoverEnabled: true
+        focusPolicy: Qt.StrongFocus
+        Accessible.role: Accessible.Button
+        Accessible.name: KideLoginMusic.muted ? "背景音乐已静音，点击恢复" : "关闭背景音乐"
+        onClicked: KideLoginMusic.toggleMuted()
+
+        background: Rectangle {
+            radius: 16
+            color: musicToggle.hovered ? "#EEF3F9" : "#F7F9FC"
+            border.width: 1
+            border.color: musicToggle.hovered ? "#B9C5D6" : "#D8DFE9"
+        }
+
+        contentItem: Item {
+            Text {
+                anchors.centerIn: parent
+                text: "♪"
+                color: KideLoginMusic.muted ? "#98A2B3" : "#2F6BFF"
+                font.pixelSize: 17
+            }
+            Rectangle {
+                visible: KideLoginMusic.muted
+                anchors.centerIn: parent
+                width: 20
+                height: 2
+                radius: 1
+                rotation: -45
+                color: "#D9534F"
+            }
+        }
+
+        ToolTip.visible: hovered
+        ToolTip.text: KideLoginMusic.muted
+                     ? "背景音乐：已静音（点击恢复）"
+                     : "背景音乐：开启（点击静音）"
+    }
 }

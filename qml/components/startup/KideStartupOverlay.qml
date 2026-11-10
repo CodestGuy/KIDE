@@ -9,6 +9,7 @@ import KIDE.Backend 1.0
 Item {
     id: root
     signal finished()
+    signal loginPresented()
 
     readonly property real targetStageSize:
         Math.min(width * 0.40 * 0.62, height * 0.42, 420)
@@ -152,7 +153,7 @@ Item {
                 property: "opacity"
                 from: 1
                 to: 0
-                duration: 300
+                duration: 500
                 easing.type: Easing.InOutQuad
             }
             ScriptAction { script: splash.dismissNow() }
@@ -165,6 +166,7 @@ Item {
         loginStarted = true
         loginView.applyCredentials()
         loginView.visible = true
+        root.loginPresented()
         logoMove.start()
         loginReveal.start()
         particleRevealAnimation.start()
@@ -176,6 +178,11 @@ Item {
         exiting = true
         particleRevealAnimation.stop()
         loginView.enabled = false
+        // Authentication succeeded, but the music must stay alive until the
+        // watercolor animation has fully finished.  Start both the 450ms audio
+        // fade and the visual exit here; the visual exit is 500ms, so the IDE
+        // is revealed only after the player has stopped.
+        KideLoginMusic.fadeOutAndStop()
         exitAnimation.start()
     }
 
