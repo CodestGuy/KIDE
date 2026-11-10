@@ -810,25 +810,45 @@ Dialog {
             " const candidates = [];" +
             " for (const e of links) {" +
             "  const href = e.getAttribute('href') || '';" +
-            "  if (!/^\\/user\\/[0-9]+$/.test(href) || !visible(e)) continue;" +
+            "  const match = href.match(/^\\/user\\/([0-9]+)$/);" +
+            "  if (!match || !visible(e)) continue;" +
             "  const t = (e.getAttribute('data-user-name') || e.textContent || '').trim();" +
-            "  if (t && !menuLabels.test(t)) candidates.push({e:e, t:t});" +
+            "  if (t && !menuLabels.test(t)) candidates.push({e:e, t:t, uid:match[1]});" +
             " }" +
             // Prefer Luogu's colored username link over generic profile-menu
             // anchors such as the "个人中心" dropdown entry.
             " const colored = candidates.find(function(c){ return /(^|\\s)lg-fg-/.test(c.e.className || '') || c.e.target === '_blank'; });" +
-            " if (colored) return colored.t;" +
-            " if (candidates.length > 0) return candidates[0].t;" +
+            " if (colored) return JSON.stringify({user:colored.t, uid:colored.uid});" +
+            " if (candidates.length > 0) return JSON.stringify({user:candidates[0].t, uid:candidates[0].uid});" +
             " const named = document.querySelector('.user-name, [data-user-name]');" +
             " if (named) { const t = (named.getAttribute('data-user-name') || named.textContent || '').trim();" +
-            "  if (t && !menuLabels.test(t)) return t; }" +
+            "  if (t && !menuLabels.test(t)) return JSON.stringify({user:t, uid:''}); }" +
             " return '';" +
             "}catch(e){return '';}})()",
             function(result) {
                 root.probing = false
-                const user = String(root.decodedResult(result)).trim()
+                const raw = String(result || "").trim()
+                let user = ""
+                let uid = ""
+                try {
+                    let parsed = JSON.parse(raw)
+                    // WebView2 may hand back a JSON-encoded string rather than
+                    // a JSON object, so decode once more when necessary.
+                    if (typeof parsed === "string")
+                        parsed = JSON.parse(parsed)
+                    user = String(parsed.user || "").trim()
+                    uid = String(parsed.uid || "").trim()
+                } catch (e) {
+                    // Preserve compatibility with an older page layout that
+                    // only exposed the visible username.  The sync action will
+                    // require a fresh login to establish the numeric UID.
+                    user = raw
+                }
                 if (user.length > 0) {
-                    OJ.confirmLogin(user)
+                    if (uid.length > 0)
+                        OJ.confirmLoginWithUid(user, uid)
+                    else
+                        OJ.confirmLogin(user)
                     root.statusText = "已确认登录：" + user
                     if (root.autoPendingLogin) {
                         root.autoPendingLogin = false

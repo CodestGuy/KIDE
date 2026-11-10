@@ -8,6 +8,7 @@
 #include "oj/OJManager.h"
 #include "web/WebView2Item.h"
 #include "kstars/KStarFieldItem.h"
+#include "kstars/KStarSyncController.h"
 
 #include <QCommandLineOption>
 #include <QCommandLineParser>
@@ -158,12 +159,14 @@ int main(int argc, char *argv[])
     SampleJudge localJudge;
     KideRemoteApiConfig remoteApi;
     KideAccountController account(&remoteApi);
+    KStarSyncController kstarSync(&account, &remoteApi);
 
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "App", &controller);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "SmartEdit", &smartEdit);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "OJ", &oj);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "LocalJudge", &localJudge);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "KideAccount", &account);
+    qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "KStarSync", &kstarSync);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "KideRemoteApi", &remoteApi);
     qmlRegisterType<LineNumberGutter>("KIDE.Widgets", 1, 0, "LineNumberGutter");
     qmlRegisterType<WebView2Item>("KIDE.Web", 1, 0, "WebView2Item");

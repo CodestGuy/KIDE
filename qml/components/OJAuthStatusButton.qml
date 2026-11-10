@@ -30,6 +30,8 @@ Item {
     readonly property color actionColor: logoutMode ? Theme.error : Theme.success
     readonly property bool authMenuOpen: authMenu.opened
 
+    signal syncKStarsRequested()
+
     function closeMenu() {
         authMenu.close()
     }
@@ -98,7 +100,7 @@ Item {
         popupType: Popup.Item
         x: Math.round(root.width - width)
         y: root.height + 6
-        width: 152
+        width: 184
         padding: 8
         modal: false
         focus: true
@@ -163,13 +165,54 @@ Item {
                 }
             }
 
+            AbstractButton {
+                id: syncButton
+                Layout.fillWidth: true
+                Layout.preferredHeight: 36
+                visible: OJ.loggedIn
+                enabled: OJ.loggedIn && !OJ.authBusy && !KStarSync.busy
+                hoverEnabled: true
+                focusPolicy: Qt.StrongFocus
+                Accessible.role: Accessible.Button
+                Accessible.name: "同步K星"
+
+                background: Rectangle {
+                    radius: Theme.radiusSmall
+                    color: syncButton.enabled
+                           ? (syncButton.down ? Qt.darker(Theme.accent, 0.92)
+                                              : (syncButton.hovered
+                                                 ? Qt.lighter(Theme.accent, 1.10)
+                                                 : Theme.accentSoft))
+                           : Theme.border
+                    border.width: 1
+                    border.color: syncButton.enabled ? Theme.accent : Theme.borderStrong
+                }
+
+                contentItem: Text {
+                    text: KStarSync.busy ? "正在同步 K 星…" : "同步K星"
+                    color: syncButton.enabled ? Theme.textPrimary : Theme.textMuted
+                    font.pixelSize: 12
+                    font.weight: Font.DemiBold
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+
+                onClicked: {
+                    authMenu.close()
+                    root.syncKStarsRequested()
+                }
+            }
+
             Text {
                 Layout.fillWidth: true
-                visible: OJ.authBusy
-                text: OJ.authStateText
+                visible: OJ.authBusy || (OJ.loggedIn && OJ.loggedInUid.length === 0)
+                text: OJ.authBusy
+                      ? OJ.authStateText
+                      : "需要重新登录洛谷以确认 UID"
                 color: Theme.textMuted
                 font.pixelSize: 10
                 horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
             }
         }
     }

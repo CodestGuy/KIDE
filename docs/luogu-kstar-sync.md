@@ -1,0 +1,186 @@
+# 同步 K 星（洛谷 → KIDE）
+
+## 结果
+
+洛谷账号在 KIDE 中登录后，右上角 OJ 状态菜单出现 **同步K星**。用户点击后，
+KIDE 在客户端后台读取洛谷公开练习页，校验后批量写入现有 `user_solved_problems`
+表，并刷新当前 KIDE 账号的已通过题目模型；不会进入“我的K星”，也不会打开
+练习页面。
+
+## 数据来源
+
+使用一个由用户主动触发的 HTTPS GET：
+
+```text
+https://www.luogu.com.cn/user/<uid>/practice
+```
+
+页面返回的 `<script id="lentille-context" type="application/json">` 内已经包含：
+
+- `data.user.uid`
+- `data.user.passedProblemCount`
+- `data.passed[]`：每项 `pid` + 数字 `difficulty`
+
+因此不需要逐题请求，也不需要请求任何提交记录。读取器只接受
+`lentille-context` 的 `passed` 数组，不会搜索整页的 `Pxxxx` 文本，也不会
+解析页面其他链接、推荐题目或脚本配置里的题号。
+
+首次 302 重定向和 `C3VK` Cookie 由 Qt 的内存 CookieJar 按普通浏览器行为
+处理；没有绕过验证码、Cloudflare 或访问控制。User-Agent 明确为
+`KIDE/0.1 (Qt)`。
+
+洛谷社区规则禁止爬取提交记录、主动批量枚举内容；本功能限定为**用户主动触发
+的单个公开练习页**，不扫描其他用户、文章、犇犇或提交记录。若后续页面结构或
+授权条件变化，读取器会报告失败而不是静默写入。
+
+## 无网页展示
+
+练习页读取使用 `QNetworkAccessManager`，**不创建 WebView2、不创建顶层窗口、
+不导航现有 WebView2、不显示白屏、不打开标签页**。同步期间只出现 KIDE 顶部
+状态条。
+
+唯一使用网页的情形是首次绑定时的重新登录：复用原有 `LuoguBrowserDialog`
+登录页面。登录成功后自动关闭，并自动继续同步，不需要第二次点击。
+
+## 唯一绑定
+
+迁移：`server/internal/store/migrations/004_add_oj_account_bindings.sql`
+
+```sql
+CREATE TABLE oj_account_bindings (
+    id uuid PRIMARY KEY,
+    oj_code text NOT NULL,
+    external_uid varchar(32) NOT NULL,
+    kide_user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (oj_code, external_uid)
+);
+```
+
+- UID 用数字字符串，不使用用户名。
+- `UNIQUE (oj_code, external_uid)` 是最终并发保护；预检查只用于 UX。
+- 同一 KIDE 账号可以拥有多个不同洛谷 UID；一个洛谷 UID 不能归两个 KIDE 账号。
+- 其他 KIDE 账号仍可登录同一个洛谷账号、看题、提交、退出；只阻止 K 星同步。
+- 服务端始终从 Bearer Token 取 `user_id`，不信任客户端传入的 KIDE 用户 ID。
+
+### API
+
+| Method | Path | 说明 |
+|---|---|---|
+| GET | `/v1/oj/bindings/luogu/{uid}` | 查询绑定；只返回是否绑定及是否当前账号 |
+| POST | `/v1/oj/bindings` | 原子认领；冲突返回 409 |
+| POST | `/v1/oj/solved-batches` | 校验绑定后批量幂等写入，最多 500 条/批 |
+
+自动 AC 路径 `POST /v1/me/solved-problems` 新增可选 `external_uid`。当前客户端
+总会带 UID；服务器在同一事务中检查绑定，未绑定/他账号所有会返回 409，且
+不写入 K 星。旧客户端不传 UID 时保留兼容路径，无法进行绑定归属校验；这是
+旧协议的限制，新客户端不使用该路径记录 AC。
+
+## 客户端流程
+
+`KStarSyncController` 状态：
+
+```text
+CheckingBinding
+WaitingForLogout
+WaitingForLogin
+BindingAccount
+LoadingPractice
+Uploading
+Refreshing
+Completed / Failed / Cancelled
+```
+
+首次绑定：
+
+1. 用当前 UID 查询绑定。
+2. 未绑定时客户端请求退出洛谷；退出由原有官方退出流程完成，UI 不显示网页。
+3. 打开原有洛谷登录界面，用户重新登录。
+4. `checkLogin` 同时提取可见用户名与 `/user/<uid>` 数字 UID，并调用
+   `OJ.confirmLoginWithUid`。
+5. UID 与发起同步时不一致则停止，不建立绑定。
+6. 绑定 API 使用唯一约束原子写入；409 时提示冲突且不退出当前登录。
+7. 绑定成功后自动读取练习页并上传，不需要用户再次点击。
+
+已绑定账号再次同步不重新登录，直接读取并增量上传。普通 KIDE/洛谷注销不会
+解除绑定。
+
+## 解析校验
+
+- 只接受 `passed` 数组，要求 UID 与预期一致。
+- 题号支持字母前缀 + 数字，例如 P、B、CF、AT、SP 等 RemoteJudge 风格；
+  统一记录为 `oj_code=luogu`，不会归到其他 OJ 账号。
+- 难度必须 0–8；直接继承分组的数字难度，不存中文名或 RGB。
+- 题号去重；同一题号难度冲突时报错。
+- 解析总数必须等于页面 `passedProblemCount`，否则以“获取不完整”失败，
+  不写入任何内容。页面统计可能非实时，本实现选择安全失败而不是猜测。
+- `privacy=true` 或统计字段为 null 时直接拒绝；这是洛谷账号关闭公开练习页时
+  的真实响应，不能把空列表当成“0 道题”。
+- 空列表且页面统计为 0 时视为合法的零题账号。
+
+## 批量写入
+
+- 每批最多 300 条，服务端上限 500 条。
+- 服务端单事务写 `oj_problem_metadata` 与 `user_solved_problems`。
+- 已存在的 `first_accepted_at` 保留；非 NULL 的共享难度保留。
+- 只做并集，不因页面暂时缺少某题删除历史 K 星。
+- 上传进度按服务器确认的 `received/added/existing` 更新，不伪造百分比。
+
+## 异常、重试、并发
+
+- 练习页 HTTP：3 次尝试，25 秒超时；429/503/网络错误重试；401/403/404 直接失败。
+- KIDE API：25 秒超时；绑定查询/认领重试一次；批次 429/5xx 重试两次。
+- 读取/解析严格校验；不完整时不覆盖云端。
+- 同一时间只允许一个同步任务。
+- KIDE 账号切换、会话失效会取消任务，延迟回调不能写错账号。
+- 洛谷 UID 在读取/上传期间变化会取消。
+- 取消会中止 HTTP/读取、保留已经成功的云端记录，不删除 K 星。
+- 完成后调用现有 `KideAccount.retrySolvedSync()` 刷新 repository；若正在
+  “我的K星”中，数据变化会自然刷新。
+
+## 测试记录（2026-11-10）
+
+真实在线练习页：
+
+```text
+uid=1591127 total=279 reported=279 counts=(1,40,106,63,49,16,4,0,0)
+```
+
+读取耗时约 0.48s。真实 Release GUI 同步 279 题，顶部状态条从读取、上传到
+完成；最终 toast：
+
+```text
+K 星同步完成：已通过 279 道，新增 276 颗，已有 3 颗。
+```
+
+再次同步后云端仍为 279 题，幂等。测试画面均为 IDE，没有练习页。
+
+生产 API 集成验证：
+
+- 未绑定查询 200；
+- A 首次 claim 201；A 重 claim 200；
+- B claim 409；B 批量上传 409；B 自动 AC 409；
+- A 批量上传 200，新增/已有计数正确；
+- A 自动 AC 200，B 仍 409。
+
+已执行：
+
+- Debug CTest 17/17；
+- Release CTest 17/17；
+- Go `go test ./...` 通过；
+- 生产迁移 004 已应用，health 200；
+- 生产数据库部署前备份：`/opt/kide/backups/db-before-kstar-sync-*.sql.gz`
+  和 `server-before-kstar-sync-*.tar.gz`。
+
+## 已知限制
+
+- 首次绑定的“退出后重新登录”完整成功路径需要真实洛谷密码，本次没有可用的
+  明文测试凭据；已验证 UID 提取、退出/重新登录状态机代码、绑定 API 原子性
+  与冲突，以及已绑定账号的完整 279 题 GUI 同步。首次绑定完成登录后的自动
+  续跑尚未在真实凭据下录制。
+- 旧客户端不发送 `external_uid` 时，服务端不能做绑定归属校验；这是旧协议
+  兼容限制。新客户端始终发送 UID。
+- 不提供解绑/换绑 UI。
+- 页面统计非实时；严格相等校验可能暂时阻止同步，此时应报告“获取不完整”，
+  而不是静默覆盖。
+- 依赖洛谷当前页面结构和公开数据使用条件；结构变化会安全失败。

@@ -9,6 +9,7 @@ Rectangle {
     readonly property bool authMenuOpen: ojSelector.authMenuOpen
 
     signal kStarsRequested()
+    signal kStarsSyncRequested()
 
     implicitHeight: Theme.topBarHeight
     color: Theme.chrome
@@ -65,7 +66,14 @@ Rectangle {
         OJSelector {
             id: ojSelector
             anchors.verticalCenter: parent.verticalCenter
+            onSyncKStarsRequested: bar.kStarsSyncRequested()
         }
+    }
+
+    KStarSyncIndicator {
+        anchors.right: parent.right
+        anchors.rightMargin: 328
+        anchors.verticalCenter: parent.verticalCenter
     }
 
     // Indeterminate progress line shown only while a compilation is running.

@@ -68,6 +68,22 @@ ApplicationWindow {
         })
     }
 
+    function startKStarsSync() {
+        if (!KideAccount.loggedIn) {
+            toast.show("请先登录 KIDE 账号，再同步 K 星。", true)
+            return
+        }
+        if (!OJ.loggedIn) {
+            toast.show("请先登录洛谷账号，再同步 K 星。", true)
+            return
+        }
+        if (OJ.loggedInUid.length === 0) {
+            toast.show("需要先重新登录洛谷以确认 UID，再同步 K 星。", true)
+            return
+        }
+        KStarSync.startSync(OJ.loggedInUid)
+    }
+
     onWidthChanged: problemSheet.scheduleNativeRefresh()
     onHeightChanged: problemSheet.scheduleNativeRefresh()
 
@@ -98,15 +114,19 @@ ApplicationWindow {
                 window.restoreEditorFocus()
         }
         function onOpenedChanged() {
-            if (!luoguBrowserDialog.opened)
+            if (!luoguBrowserDialog.opened) {
                 window.restoreEditorFocus()
+                if (KStarSync.state === "waitingForLogin" && !OJ.loggedIn)
+                    KStarSync.luoguLoginCancelled()
+            }
         }
         function onAcceptedSubmission(oj, problemId, recordId, difficulty, kideUsername) {
             // The dialog has already checked this is a terminal Accepted result
             // for the current KIDE account.  The controller rechecks auth and
             // persists/uploads asynchronously; it never touches the UI thread.
             KideAccount.recordAcceptedProblem(oj, problemId, recordId,
-                                               difficulty, kideUsername)
+                                               difficulty, kideUsername,
+                                               OJ.loggedInUid)
         }
     }
 
@@ -156,6 +176,7 @@ ApplicationWindow {
             Layout.fillWidth: true
             Layout.preferredHeight: Theme.topBarHeight
             onKStarsRequested: window.openKStars()
+            onKStarsSyncRequested: window.startKStarsSync()
         }
 
         Item {
@@ -323,6 +344,8 @@ ApplicationWindow {
         onCancelRequested: {
             window.nativeModalActive = false
             OJ.cancelLogout()
+            if (KStarSync.state === "waitingForLogout")
+                KStarSync.reloginFailed("已取消洛谷退出登录，K 星同步未完成。")
         }
     }
 
@@ -424,6 +447,21 @@ ApplicationWindow {
     Connections {
         target: OJ
 
+        function onAuthChanged() {
+            if (KStarSync.state === "waitingForLogout") {
+                if (OJ.authStateName === "logoutFailed") {
+                    KStarSync.reloginFailed(OJ.statusText)
+                } else if (OJ.authStateName === "loggedOut"
+                           || OJ.authStateName === "guest") {
+                    KStarSync.luoguLogoutCompleted()
+                }
+            } else if (KStarSync.state === "waitingForLogin") {
+                if (OJ.loggedIn && OJ.loggedInUid.length > 0)
+                    KStarSync.luoguLoginConfirmed(OJ.loggedInUid)
+            }
+            KStarSync.luoguSessionChanged(OJ.loggedInUid)
+        }
+
         function onAccessDialogRequested() {
             window.nativeModalActive = true
             ojAccessDialog.open()
@@ -472,6 +510,22 @@ ApplicationWindow {
 
         function onNotificationRequested(message, isError) {
             toast.show(message, isError)
+        }
+    }
+
+    Connections {
+        target: KStarSync
+
+        function onLogoutRequested() {
+            OJ.requestLogout()
+        }
+
+        function onLoginRequested() {
+            OJ.beginLogin()
+        }
+
+        function onFinished(message, error) {
+            toast.show(message, error)
         }
     }
 
