@@ -171,8 +171,15 @@ void LuoguPracticeReader::handleReply(QNetworkReply *reply)
         }
         LuoguPracticeData data;
         QString parseError;
-        if (!parsePracticeHtml(body, m_uid, &data, &parseError)) {
-            fail(parseError);
+        bool privacy = false;
+        if (!parsePracticeHtml(body, m_uid, &data, &parseError, &privacy)) {
+            if (privacy) {
+                m_active = false;
+                clearReply();
+                emit privacyBlocked(parseError);
+            } else {
+                fail(parseError);
+            }
             return;
         }
         m_active = false;

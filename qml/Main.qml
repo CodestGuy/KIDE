@@ -24,6 +24,7 @@ ApplicationWindow {
     property bool nativeModalActive: false
     property bool kstarsActive: false
     property bool kstarCookieRequestActive: false
+    property bool kstarReloginCookiePending: false
     // Only the supplied LightScan package is available.  The constant keeps the
     // splash swappable without touching the main-window flow.
     readonly property string startupAnimationStyle: "light-scan"
@@ -123,21 +124,35 @@ ApplicationWindow {
         function onOpenedChanged() {
             if (!luoguBrowserDialog.opened) {
                 window.restoreEditorFocus()
-                if (KStarSync.state === "waitingForLogin" && !OJ.loggedIn)
+                if (KStarSync.state === "waitingForLogin" && !OJ.loggedIn) {
+                    kstarReloginCookiePending = false
+                    kstarCookieRequestActive = false
                     KStarSync.luoguLoginCancelled()
+                }
             }
         }
         function onSessionCookiesReady(uid, cookieHeader) {
             kstarCookieRequestActive = false
             if (!KideAccount.loggedIn || !OJ.loggedIn || uid !== OJ.loggedInUid) {
+                kstarReloginCookiePending = false
                 toast.show("洛谷登录状态已变化，请重新点击同步K星。", true)
                 return
             }
-            KStarSync.startSync(uid, cookieHeader)
+            if (kstarReloginCookiePending) {
+                kstarReloginCookiePending = false
+                KStarSync.luoguLoginConfirmed(uid, cookieHeader)
+            } else {
+                KStarSync.startSync(uid, cookieHeader)
+            }
         }
 
         function onSessionCookiesFailed(reason) {
             kstarCookieRequestActive = false
+            if (kstarReloginCookiePending) {
+                kstarReloginCookiePending = false
+                KStarSync.reloginFailed(reason)
+                return
+            }
             toast.show(reason, true)
         }
 
@@ -477,8 +492,12 @@ ApplicationWindow {
                     KStarSync.luoguLogoutCompleted()
                 }
             } else if (KStarSync.state === "waitingForLogin") {
-                if (OJ.loggedIn && OJ.loggedInUid.length > 0)
-                    KStarSync.luoguLoginConfirmed(OJ.loggedInUid)
+                if (OJ.loggedIn && OJ.loggedInUid.length > 0
+                        && !kstarReloginCookiePending) {
+                    kstarReloginCookiePending = true
+                    kstarCookieRequestActive = true
+                    luoguBrowserDialog.requestSessionCookies(OJ.loggedInUid)
+                }
             }
             KStarSync.luoguSessionChanged(OJ.loggedInUid)
         }
@@ -549,6 +568,8 @@ ApplicationWindow {
             // If the hidden cookie-probe popup was only held for this sync,
             // release it now.  Once openLogin() runs, the flag is cleared and
             // the real login page is not closed here.
+            kstarReloginCookiePending = false
+            kstarCookieRequestActive = false
             luoguBrowserDialog.closeSyncCookieProbe()
             toast.show(message, error)
         }

@@ -44,7 +44,8 @@ public:
                                const QString &cookieHeader = {});
     Q_INVOKABLE void cancel();
     Q_INVOKABLE void luoguLogoutCompleted();
-    Q_INVOKABLE void luoguLoginConfirmed(const QString &luoguUid);
+    Q_INVOKABLE void luoguLoginConfirmed(const QString &luoguUid,
+                                         const QString &cookieHeader = {});
     Q_INVOKABLE void luoguLoginCancelled();
     Q_INVOKABLE void reloginFailed(const QString &message);
     Q_INVOKABLE void luoguSessionChanged(const QString &luoguUid);
@@ -86,7 +87,9 @@ private:
     void fail(const QString &message);
     void finishSuccess(const QString &message);
     void cancelInternal(const QString &message, bool emitFailure);
+    void beginPracticeRead();
     void beginUpload();
+    void finishWithNeutralMessage(const QString &message);
     void startRelogin();
     void startRefresh();
     void finishAfterRefresh(bool timedOut);
@@ -126,6 +129,7 @@ private:
     ApiCall m_apiCall = ApiCall::None;
     bool m_busy = false;
     bool m_apiTimedOut = false;
+    bool m_privacyReloginDone = false;
     quint64 m_apiGeneration = 0;
 
     QString m_luoguUid;

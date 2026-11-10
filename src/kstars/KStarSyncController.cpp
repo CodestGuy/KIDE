@@ -92,7 +92,23 @@ KStarSyncController::KStarSyncController(KideAccountController *account,
         m_batchRetry = 0;
         setProgress(0, m_total);
         m_apiRetry = 0;
-        sendCheckBinding();
+        beginUpload();
+    });
+    connect(m_reader, &LuoguPracticeReader::privacyBlocked, this,
+            [this](const QString &message) {
+        if (m_state != State::LoadingPractice)
+            return;
+        if (!m_privacyReloginDone) {
+            // A privacy response from an authenticated request means the
+            // session used for the read was not recognized.  Do not show a
+            // privacy error: refresh the Luogu login and read again.
+            m_privacyReloginDone = true;
+            setProgress(0, 0);
+            setStatus(QStringLiteral("洛谷登录会话需要重新确认，正在重新登录…"));
+            startRelogin();
+            return;
+        }
+        finishWithNeutralMessage(message);
     });
     connect(m_reader, &LuoguPracticeReader::failed, this,
             [this](const QString &message) {
@@ -261,16 +277,18 @@ void KStarSyncController::startSync(const QString &luoguUid,
     m_lastError.clear();
     m_busy = true;
     m_apiRetry = 0;
+    m_privacyReloginDone = false;
     m_items.clear();
+    m_total = 0;
     m_batchIndex = 0;
     m_batchRetry = 0;
     m_added = 0;
     m_existing = 0;
     m_processed = 0;
     setProgress(0, 0);
-    setState(State::LoadingPractice);
-    setStatus(QStringLiteral("正在读取当前洛谷账号的已通过题目…"));
-    m_reader->fetch(uid, m_cookieHeader);
+    setState(State::CheckingBinding);
+    setStatus(QStringLiteral("正在检查洛谷账号绑定…"));
+    sendCheckBinding();
 }
 
 void KStarSyncController::cancel()
@@ -344,7 +362,8 @@ void KStarSyncController::luoguLogoutCompleted()
     emit loginRequested();
 }
 
-void KStarSyncController::luoguLoginConfirmed(const QString &luoguUid)
+void KStarSyncController::luoguLoginConfirmed(const QString &luoguUid,
+                                              const QString &cookieHeader)
 {
     if (m_state != State::WaitingForLogin)
         return;
@@ -359,6 +378,7 @@ void KStarSyncController::luoguLoginConfirmed(const QString &luoguUid)
         return;
     }
     m_luoguUid = uid;
+    m_cookieHeader = cookieHeader.trimmed();
     m_reloginTimeout->stop();
     setState(State::BindingAccount);
     setStatus(QStringLiteral("正在建立洛谷账号唯一绑定…"));
@@ -390,6 +410,28 @@ void KStarSyncController::luoguSessionChanged(const QString &luoguUid)
         fail(QStringLiteral("同步期间洛谷账号发生了切换，已停止，"
                             "不会把旧账号数据写入当前 KIDE 账号。"));
     }
+}
+
+void KStarSyncController::beginPracticeRead()
+{
+    setState(State::LoadingPractice);
+    setStatus(QStringLiteral("正在读取当前洛谷账号的已通过题目…"));
+    setProgress(0, 0);
+    m_reader->fetch(m_luoguUid, m_cookieHeader);
+}
+
+void KStarSyncController::finishWithNeutralMessage(const QString &message)
+{
+    if (m_reader)
+        m_reader->cancel();
+    clearApiReply();
+    stopTimers();
+    m_busy = false;
+    setState(State::Failed);
+    setStatus(message);
+    setError(message);
+    // False keeps this as a normal notification rather than a red error toast.
+    emit finished(message, false);
 }
 
 void KStarSyncController::beginUpload()
@@ -569,7 +611,7 @@ void KStarSyncController::handleCheckBindingReply(int status,
     const bool owned = root.value(QStringLiteral("owned_by_current")).toBool(false);
     if (bound && owned) {
         m_apiRetry = 0;
-        beginUpload();
+        beginPracticeRead();
         return;
     }
     if (bound) {
@@ -594,7 +636,7 @@ void KStarSyncController::handleClaimBindingReply(int status,
 {
     if (status == 200 || status == 201) {
         m_apiRetry = 0;
-        beginUpload();
+        beginPracticeRead();
         return;
     }
     failBindingResponse(status, root);
