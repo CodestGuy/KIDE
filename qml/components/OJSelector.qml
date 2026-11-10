@@ -12,6 +12,8 @@ Item {
 
     readonly property bool authMenuOpen: authStatus.authMenuOpen
 
+    signal syncKStarsRequested()
+
     implicitWidth: 194
     implicitHeight: 34
 
@@ -53,6 +55,7 @@ Item {
         anchors.left: button.right
         anchors.leftMargin: 8
         anchors.verticalCenter: parent.verticalCenter
+        onSyncKStarsRequested: root.syncKStarsRequested()
     }
 
     Popup {

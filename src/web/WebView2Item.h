@@ -48,6 +48,9 @@ public:
     bool isAvailable() const { return m_available; }
 
     Q_INVOKABLE void runJavaScript(const QString &script, const QJSValue &callback = QJSValue());
+    // Read the current WebView2 profile's cookies for one origin without
+    // navigating or showing the browser.  Used by the background K-star sync.
+    Q_INVOKABLE void requestCookies(const QString &url);
     Q_INVOKABLE void reload();
     Q_INVOKABLE void goBack();
     Q_INVOKABLE void clearCookies();
@@ -55,6 +58,10 @@ public:
     // cannot control native child HWNDs, so a visible verification/login dialog
     // must explicitly raise its host after it is shown.
     Q_INVOKABLE void raiseToTop();
+    // Give keyboard/mouse focus to the native browser surface.  Without this,
+    // the first click after showing a hidden WebView2 only activates the HWND
+    // and is not delivered to the Luogu page.
+    Q_INVOKABLE void focusWebView();
     // Force a navigation even if this is the same QUrl that was previously
     // requested.  The actual document may already have navigated to a record
     // page, while m_url still holds the original problem URL.
@@ -83,6 +90,8 @@ signals:
     void loadFinished(bool success, const QString &error);
     void navigationBlocked(const QString &url);
     void newWindowRequested(const QString &url);
+    void cookiesReady(const QString &url, const QString &cookieHeader);
+    void webViewReady();
 
 protected:
     void componentComplete() override;
@@ -97,12 +106,14 @@ private:
     friend class WebView2NavigationStartingHandler;
     friend class WebView2SourceChangedHandler;
     friend class WebView2ScriptHandler;
+    friend class WebView2CookieHandler;
 
     void initializeWebView();
     void createHostWindow();
     void applyEnvironment(void *environment);
     void applyController(void *controller);
     void applyWebView(void *webView);
+    void requestPendingCookies();
     void syncNativeBounds();
     void requestGeometrySync();
     void updateVisibility();
@@ -136,6 +147,8 @@ private:
     QString m_title;
     QString m_currentUrl;
     QString m_lastError;
+    QUrl m_cookieRequestUrl;
+    bool m_cookieRequestPending = false;
 
     void *m_hostWindow = nullptr; // HWND
     void *m_environment = nullptr; // ICoreWebView2Environment*

@@ -76,6 +76,7 @@ void KideAccountController::loadPendingSolved()
         pending.ojCode = object.value(QStringLiteral("oj")).toString().trimmed().toLower();
         pending.problemId = object.value(QStringLiteral("problem_id")).toString().trimmed().toUpper();
         pending.recordId = object.value(QStringLiteral("record_id")).toString().trimmed();
+        pending.externalUid = object.value(QStringLiteral("external_uid")).toString().trimmed();
         pending.difficulty = object.value(QStringLiteral("difficulty")).toInt(-1);
         pending.capturedAt = static_cast<qint64>(
             object.value(QStringLiteral("capturedAt")).toDouble(0));
@@ -95,6 +96,7 @@ void KideAccountController::savePendingSolved()
         object.insert(QStringLiteral("oj"), pending.ojCode);
         object.insert(QStringLiteral("problem_id"), pending.problemId);
         object.insert(QStringLiteral("record_id"), pending.recordId);
+        object.insert(QStringLiteral("external_uid"), pending.externalUid);
         object.insert(QStringLiteral("difficulty"), pending.difficulty);
         object.insert(QStringLiteral("capturedAt"), static_cast<double>(pending.capturedAt));
         entries.append(object);
@@ -109,7 +111,7 @@ void KideAccountController::savePendingSolved()
 
 void KideAccountController::enqueueSolved(const QString &userId, const QString &ojCode,
                                            const QString &problemId, const QString &recordId,
-                                           int difficulty)
+                                           int difficulty, const QString &externalUid)
 {
     loadPendingSolved();
     for (const PendingSolved &existing : m_pendingSolved) {
@@ -126,6 +128,7 @@ void KideAccountController::enqueueSolved(const QString &userId, const QString &
     pending.ojCode = ojCode;
     pending.problemId = problemId;
     pending.recordId = recordId;
+    pending.externalUid = externalUid;
     pending.difficulty = difficulty;
     pending.capturedAt = QDateTime::currentMSecsSinceEpoch();
     m_pendingSolved.append(pending);
@@ -137,7 +140,8 @@ void KideAccountController::recordAcceptedProblem(const QString &ojCode,
                                                    const QString &problemId,
                                                    const QString &recordId,
                                                    int difficulty,
-                                                   const QString &submissionUsername)
+                                                   const QString &submissionUsername,
+                                                   const QString &luoguUid)
 {
     if (!m_loggedIn || m_currentUserId.isEmpty() || m_token.isEmpty())
         return;
@@ -148,6 +152,18 @@ void KideAccountController::recordAcceptedProblem(const QString &ojCode,
     const QString problem = problemId.trimmed().toUpper();
     if (oj != QStringLiteral("luogu") || problem.size() < 2 || problem.size() > 64)
         return;
+    const QString externalUid = luoguUid.trimmed();
+    if (externalUid.isEmpty() || externalUid.size() > 20) {
+        setLastError(QStringLiteral("未能确认当前洛谷 UID；本次 AC 未自动记入 K 星，"
+                                    "请先重新登录洛谷后再同步。"));
+        return;
+    }
+    for (const QChar ch : externalUid) {
+        if (!ch.isDigit()) {
+            setLastError(QStringLiteral("洛谷 UID 无效；本次 AC 未自动记入 K 星。"));
+            return;
+        }
+    }
     bool hasDigit = false;
     for (const QChar ch : problem) {
         if (ch.isDigit()) {
@@ -168,7 +184,7 @@ void KideAccountController::recordAcceptedProblem(const QString &ojCode,
     }
     if (difficulty < 0 || difficulty > 8)
         difficulty = -1;
-    enqueueSolved(m_currentUserId, oj, problem, record, difficulty);
+    enqueueSolved(m_currentUserId, oj, problem, record, difficulty, externalUid);
 }
 
 void KideAccountController::startSolvedSync()
@@ -322,6 +338,8 @@ void KideAccountController::flushPendingSolved()
     body.insert(QStringLiteral("oj"), pending.ojCode);
     body.insert(QStringLiteral("problem_id"), pending.problemId);
     body.insert(QStringLiteral("record_id"), pending.recordId);
+    if (!pending.externalUid.isEmpty())
+        body.insert(QStringLiteral("external_uid"), pending.externalUid);
     if (pending.difficulty >= 0)
         body.insert(QStringLiteral("difficulty"), pending.difficulty);
     QString error;
@@ -381,6 +399,19 @@ void KideAccountController::handleSolvedUploadReply(QNetworkReply *reply, quint6
     }
     if (status == 401) {
         setLastError(QStringLiteral("登录状态已失效，做题记录暂时无法上传。"));
+        return;
+    }
+    if (status == 409) {
+        removeFirstForCurrentUser();
+        savePendingSolved();
+        const QString code = root.value(QStringLiteral("error")).toObject()
+            .value(QStringLiteral("code")).toString();
+        setLastError(code == QStringLiteral("binding_conflict")
+            ? QStringLiteral("此洛谷账号已绑定其他 KIDE 账号，本次 AC 未记入 K 星。")
+            : QStringLiteral("此洛谷账号尚未绑定当前 KIDE 账号，"
+                             "本次 AC 未记入 K 星；请先同步 K 星。"));
+        m_solvedUploadRetry = 0;
+        flushPendingSolved();
         return;
     }
     if (status >= 400 && status < 500 && status != 429) {

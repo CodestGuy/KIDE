@@ -53,13 +53,19 @@ public:
     QString lastError() const { return m_lastError; }
     QObject *solvedProblems() { return &m_solvedProblems; }
 
+    // C++-only credential handoff for the K-star sync orchestrator.  This is
+    // intentionally not Q_INVOKABLE, so neither QML nor page JavaScript can
+    // read the bearer token.
+    QByteArray authTokenForSync() const { return m_token; }
+
     // Called only after the existing Luogu result state machine has observed
     // an explicit terminal Accepted result for this exact submission.
     Q_INVOKABLE void recordAcceptedProblem(const QString &ojCode,
                                             const QString &problemId,
                                             const QString &recordId,
                                             int difficulty,
-                                            const QString &submissionUsername);
+                                            const QString &submissionUsername,
+                                            const QString &luoguUid);
     Q_INVOKABLE void retrySolvedSync();
 
     Q_INVOKABLE void load();
@@ -127,6 +133,7 @@ private:
         QString ojCode;
         QString problemId;
         QString recordId;
+        QString externalUid;
         int difficulty = -1;
         qint64 capturedAt = 0;
     };
@@ -141,7 +148,7 @@ private:
     void savePendingSolved();
     void enqueueSolved(const QString &userId, const QString &ojCode,
                        const QString &problemId, const QString &recordId,
-                       int difficulty);
+                       int difficulty, const QString &externalUid);
     void flushPendingSolved();
     void handleSolvedUploadReply(QNetworkReply *reply, quint64 generation);
     void scheduleSolvedUploadRetry();

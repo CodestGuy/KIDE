@@ -26,6 +26,7 @@ class OJManager : public QObject
     Q_PROPERTY(QString remoteSubmitReason READ remoteSubmitReason CONSTANT)
     Q_PROPERTY(bool needsAccessChoice READ needsAccessChoice NOTIFY authChanged)
     Q_PROPERTY(QString loggedInUser READ loggedInUser NOTIFY authChanged)
+    Q_PROPERTY(QString loggedInUid READ loggedInUid NOTIFY authChanged)
 
     Q_PROPERTY(QString problemId READ problemId NOTIFY problemChanged)
     Q_PROPERTY(QString problemTitle READ problemTitle NOTIFY problemChanged)
@@ -53,8 +54,13 @@ public:
     Q_INVOKABLE void requestRemoteSubmit();
     // Called only after a real official page has exposed a logged-in user.
     Q_INVOKABLE void confirmLogin(const QString &user);
+    Q_INVOKABLE void confirmLoginWithUid(const QString &user,
+                                          const QString &uid);
     Q_INVOKABLE void confirmLoginForPlatform(const QString &platformId,
                                               const QString &user);
+    Q_INVOKABLE void confirmLoginForPlatformWithUid(const QString &platformId,
+                                                     const QString &user,
+                                                     const QString &uid);
     Q_INVOKABLE void markLoginUnconfirmed(const QString &reason = {});
     Q_INVOKABLE void markLoginUnconfirmedForPlatform(const QString &platformId,
                                                       const QString &reason = {});
@@ -92,6 +98,7 @@ public:
     QString remoteSubmitReason() const { return m_provider.remoteSubmitUnavailableReason(); }
     bool needsAccessChoice() const;
     QString loggedInUser() const { return m_loggedInUser; }
+    QString loggedInUid() const { return m_loggedInUid; }
 
     QString problemId() const { return m_problem.problemId; }
     QString problemTitle() const { return m_problem.title; }
@@ -147,6 +154,7 @@ private:
     ProblemData m_problem;
     QString m_problemHtml;
     QString m_loggedInUser;
+    QString m_loggedInUid;
     QString m_error;
     QString m_status;
     bool m_loading = false;

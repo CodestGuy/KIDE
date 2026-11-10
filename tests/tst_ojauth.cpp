@@ -22,6 +22,11 @@ private slots:
         store.clearUser("luogu");
         QCOMPARE(store.stateFor("luogu"), OJProvider::AuthState::LoggedOut);
         QCOMPARE(store.stateFor("mockoj"), OJProvider::AuthState::Guest);
+
+        store.setExternalUid("luogu", "1591127");
+        QCOMPARE(store.externalUidFor("luogu"), QStringLiteral("1591127"));
+        store.clearUser("luogu");
+        QVERIFY(store.externalUidFor("luogu").isEmpty());
     }
 
     void staleAsyncResultCannotReplaceNewerRequest()

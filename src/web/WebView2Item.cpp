@@ -9,6 +9,7 @@
 #include <QQuickWindow>
 #include <QRegularExpression>
 #include <QStandardPaths>
+#include <QStringList>
 #include <QUrl>
 
 #ifdef Q_OS_WIN
@@ -236,6 +237,31 @@ private:
     WebView2Item *m_owner;
 };
 
+class WebView2CookieHandler : public ICoreWebView2GetCookiesCompletedHandler
+{
+public:
+    explicit WebView2CookieHandler(WebView2Item *owner) : m_owner(owner) {}
+    ULONG ref = 1;
+    HRESULT STDMETHODCALLTYPE QueryInterface(REFIID, void **ppv) override
+    {
+        *ppv = this;
+        AddRef();
+        return S_OK;
+    }
+    ULONG STDMETHODCALLTYPE AddRef() override { return ++ref; }
+    ULONG STDMETHODCALLTYPE Release() override
+    {
+        const ULONG result = --ref;
+        if (!result)
+            delete this;
+        return result;
+    }
+    HRESULT STDMETHODCALLTYPE Invoke(HRESULT hr,
+                                      ICoreWebView2CookieList *list) override;
+private:
+    WebView2Item *m_owner;
+};
+
 class WebView2ScriptHandler : public ICoreWebView2ExecuteScriptCompletedHandler
 {
 public:
@@ -341,6 +367,39 @@ HRESULT WebView2NavigationStartingHandler::Invoke(
         args->put_Cancel(TRUE);
         emit m_owner->navigationBlocked(url.toString());
     }
+    return S_OK;
+}
+
+HRESULT WebView2CookieHandler::Invoke(HRESULT hr,
+                                      ICoreWebView2CookieList *list)
+{
+    QStringList parts;
+    if (SUCCEEDED(hr) && list) {
+        UINT32 count = 0;
+        if (SUCCEEDED(list->get_Count(&count))) {
+            for (UINT32 i = 0; i < count; ++i) {
+                ICoreWebView2Cookie *cookie = nullptr;
+                if (FAILED(list->GetValueAtIndex(i, &cookie)) || !cookie)
+                    continue;
+                LPWSTR name = nullptr;
+                LPWSTR value = nullptr;
+                cookie->get_Name(&name);
+                cookie->get_Value(&value);
+                if (name && value) {
+                    parts.append(QString::fromWCharArray(name) + QLatin1Char('=')
+                                 + QString::fromWCharArray(value));
+                }
+                if (name)
+                    CoTaskMemFree(name);
+                if (value)
+                    CoTaskMemFree(value);
+                cookie->Release();
+            }
+        }
+    }
+    const QString url = m_owner->m_cookieRequestUrl.toString();
+    m_owner->m_cookieRequestUrl.clear();
+    emit m_owner->cookiesReady(url, parts.join(QStringLiteral("; ")));
     return S_OK;
 }
 
@@ -622,7 +681,10 @@ void WebView2Item::applyWebView(void *webView)
     }
 
     updateVisibility();
+    emit webViewReady();
     navigatePending();
+    if (m_cookieRequestPending)
+        requestPendingCookies();
 #else
     Q_UNUSED(webView);
 #endif
@@ -774,6 +836,61 @@ void WebView2Item::releaseNativeFocus()
     const HWND parent = reinterpret_cast<HWND>(window()->winId());
     if (parent)
         SetFocus(parent);
+#endif
+}
+
+void WebView2Item::requestCookies(const QString &url)
+{
+    m_cookieRequestUrl = QUrl(url);
+    m_cookieRequestPending = true;
+    if (!m_hostWindow)
+        createHostWindow();
+    if (!m_initialized) {
+        initializeWebView();
+        return;
+    }
+    if (m_webViewReady)
+        requestPendingCookies();
+}
+
+void WebView2Item::requestPendingCookies()
+{
+#ifdef Q_OS_WIN
+    if (!m_cookieRequestPending || !m_cookieRequestUrl.isValid())
+        return;
+    m_cookieRequestPending = false;
+    if (!m_webViewReady || !m_webView)
+        return;
+    auto *web = static_cast<ICoreWebView2 *>(m_webView);
+    ICoreWebView2_2 *web2 = nullptr;
+    if (FAILED(web->QueryInterface(IID_ICoreWebView2_2,
+                                   reinterpret_cast<void **>(&web2)))
+        || !web2) {
+        emit cookiesReady(m_cookieRequestUrl.toString(), QString());
+        return;
+    }
+    ICoreWebView2CookieManager *manager = nullptr;
+    if (FAILED(web2->get_CookieManager(&manager)) || !manager) {
+        web2->Release();
+        emit cookiesReady(m_cookieRequestUrl.toString(), QString());
+        return;
+    }
+    const std::wstring uri = toWide(m_cookieRequestUrl.toString());
+    manager->GetCookies(uri.c_str(), new WebView2CookieHandler(this));
+    manager->Release();
+    web2->Release();
+#endif
+}
+
+void WebView2Item::focusWebView()
+{
+#ifdef Q_OS_WIN
+    if (m_hostWindow)
+        SetFocus(static_cast<HWND>(m_hostWindow));
+    if (m_controller) {
+        static_cast<ICoreWebView2Controller *>(m_controller)->MoveFocus(
+            COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);
+    }
 #endif
 }
 

@@ -72,6 +72,9 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("PUT /v1/account/data", s.requireAuth(s.putData))
 	mux.HandleFunc("POST /v1/me/solved-problems", s.requireAuth(s.recordSolvedProblem))
 	mux.HandleFunc("GET /v1/me/solved-problems", s.requireAuth(s.listSolvedProblems))
+	mux.HandleFunc("GET /v1/oj/bindings/{oj}/{uid}", s.requireAuth(s.checkOJBinding))
+	mux.HandleFunc("POST /v1/oj/bindings", s.requireAuth(s.claimOJBinding))
+	mux.HandleFunc("POST /v1/oj/solved-batches", s.requireAuth(s.uploadOJSolvedBatch))
 	return s.common(mux)
 }
 

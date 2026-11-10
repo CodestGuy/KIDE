@@ -28,6 +28,8 @@ kide_add_unit_test(tst_ojauth tst_ojauth.cpp)
 kide_add_unit_test(tst_account tst_account.cpp)
 kide_add_unit_test(tst_remoteapiconfig tst_remoteapiconfig.cpp)
 kide_add_unit_test(tst_cloud_solved tst_cloud_solved.cpp)
+kide_add_unit_test(tst_luogu_practice tst_luogu_practice.cpp)
+kide_add_unit_test(tst_luogu_practice_online tst_luogu_practice_online.cpp)
 kide_add_unit_test(tst_captcha tst_captcha.cpp)
 kide_add_unit_test(tst_samplejudge tst_samplejudge.cpp TestSupport.h)
 

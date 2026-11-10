@@ -29,11 +29,33 @@ type SolvedCursor struct {
 // so a later client cannot silently poison an already-known shared value.
 func (s *Store) RecordSolvedProblem(ctx context.Context, userID, ojCode, problemID,
 	recordID string, difficulty *int) (SolvedProblem, bool, error) {
+	return s.recordSolvedProblem(ctx, userID, ojCode, problemID, recordID,
+		difficulty, "")
+}
+
+// RecordBoundSolvedProblem records an automatic AC only after checking the
+// unique OJ binding in the same transaction.  An empty externalUID is the
+// legacy path used by older clients that cannot provide it.
+func (s *Store) RecordBoundSolvedProblem(ctx context.Context, userID, ojCode,
+	problemID, recordID string, difficulty *int,
+	externalUID string) (SolvedProblem, bool, error) {
+	return s.recordSolvedProblem(ctx, userID, ojCode, problemID, recordID,
+		difficulty, externalUID)
+}
+
+func (s *Store) recordSolvedProblem(ctx context.Context, userID, ojCode, problemID,
+	recordID string, difficulty *int, externalUID string) (SolvedProblem, bool, error) {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return SolvedProblem{}, false, err
 	}
 	defer func() { _ = tx.Rollback() }()
+
+	if externalUID != "" {
+		if err := verifyOJAccountBinding(ctx, tx, userID, ojCode, externalUID); err != nil {
+			return SolvedProblem{}, false, err
+		}
+	}
 
 	var difficultyArg any
 	if difficulty != nil {
@@ -104,6 +126,86 @@ func (s *Store) RecordSolvedProblem(ctx context.Context, userID, ojCode, problem
 		return SolvedProblem{}, false, fmt.Errorf("commit solved problem: %w", err)
 	}
 	return problem, created, nil
+}
+
+// OJSolvedBatchItem is one historical AC entry from a public practice page.
+type OJSolvedBatchItem struct {
+	ProblemID  string
+	Difficulty *int
+}
+
+// OJSolvedBatchResult reports server-confirmed idempotent progress.
+type OJSolvedBatchResult struct {
+	Added    int
+	Existing int
+	Received int
+}
+
+// UpsertOJSolvedBatch writes one atomic batch after verifying that the OJ UID
+// belongs to this KIDE user.  Existing first_accepted_at values and non-NULL
+// shared difficulties are preserved.  No page-derived deletion is performed:
+// the new cloud set is the union of the old and imported sets.
+func (s *Store) UpsertOJSolvedBatch(ctx context.Context, userID, ojCode,
+	externalUID string, items []OJSolvedBatchItem) (OJSolvedBatchResult, error) {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return OJSolvedBatchResult{}, err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	if err := verifyOJAccountBinding(ctx, tx, userID, ojCode, externalUID); err != nil {
+		return OJSolvedBatchResult{}, err
+	}
+
+	result := OJSolvedBatchResult{Received: len(items)}
+	for _, item := range items {
+		var difficultyArg any
+		if item.Difficulty != nil {
+			difficultyArg = *item.Difficulty
+		}
+		if _, err := tx.ExecContext(ctx, `
+			INSERT INTO oj_problem_metadata
+				(oj_code, problem_id, difficulty_value, difficulty_source)
+			VALUES ($1, $2, $3, 'luogu_practice')
+			ON CONFLICT (oj_code, problem_id) DO UPDATE
+			SET difficulty_value = COALESCE(
+					oj_problem_metadata.difficulty_value,
+					EXCLUDED.difficulty_value
+				),
+				difficulty_source = CASE
+					WHEN oj_problem_metadata.difficulty_value IS NULL
+						AND EXCLUDED.difficulty_value IS NOT NULL
+					THEN 'luogu_practice'
+					ELSE oj_problem_metadata.difficulty_source
+				END,
+				difficulty_updated_at = CASE
+					WHEN oj_problem_metadata.difficulty_value IS NULL
+						AND EXCLUDED.difficulty_value IS NOT NULL
+					THEN now()
+					ELSE oj_problem_metadata.difficulty_updated_at
+				END`,
+			ojCode, item.ProblemID, difficultyArg); err != nil {
+			return OJSolvedBatchResult{}, fmt.Errorf("upsert batch metadata: %w", err)
+		}
+		tag, err := tx.ExecContext(ctx, `
+			INSERT INTO user_solved_problems
+				(user_id, oj_code, problem_id)
+			VALUES ($1, $2, $3)
+			ON CONFLICT (user_id, oj_code, problem_id) DO NOTHING`,
+			userID, ojCode, item.ProblemID)
+		if err != nil {
+			return OJSolvedBatchResult{}, fmt.Errorf("insert batch solved item: %w", err)
+		}
+		if affected, err := tag.RowsAffected(); err == nil && affected > 0 {
+			result.Added++
+		} else {
+			result.Existing++
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return OJSolvedBatchResult{}, fmt.Errorf("commit solved batch: %w", err)
+	}
+	return result, nil
 }
 
 // ListSolvedProblems returns one user's relations in stable keyset order.

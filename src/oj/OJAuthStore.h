@@ -18,6 +18,7 @@ public:
     {
         AuthState state = AuthState::Unknown;
         QString user;
+        QString externalUid;
         quint64 requestToken = 0;
     };
 
@@ -29,6 +30,16 @@ public:
     QString userFor(const QString &platformId) const
     {
         return m_records.value(platformId).user;
+    }
+
+    QString externalUidFor(const QString &platformId) const
+    {
+        return m_records.value(platformId).externalUid;
+    }
+
+    void setExternalUid(const QString &platformId, const QString &uid)
+    {
+        m_records[platformId].externalUid = uid.trimmed();
     }
 
     void setState(const QString &platformId, AuthState state,
@@ -43,6 +54,7 @@ public:
     void clearUser(const QString &platformId)
     {
         m_records[platformId].user.clear();
+        m_records[platformId].externalUid.clear();
     }
 
     quint64 beginRequest(const QString &platformId)

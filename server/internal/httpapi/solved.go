@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"encoding/base64"
+	"errors"
 	"net/http"
 	"strconv"
 	"strings"
@@ -11,10 +12,11 @@ import (
 )
 
 type solvedUploadRequest struct {
-	OJ         string `json:"oj"`
-	ProblemID  string `json:"problem_id"`
-	RecordID   string `json:"record_id"`
-	Difficulty *int   `json:"difficulty"`
+	OJ          string `json:"oj"`
+	ProblemID   string `json:"problem_id"`
+	RecordID    string `json:"record_id"`
+	Difficulty  *int   `json:"difficulty"`
+	ExternalUID string `json:"external_uid"`
 }
 
 type solvedItemResponse struct {
@@ -57,8 +59,28 @@ func (s *Server) recordSolvedProblem(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	item, created, err := s.store.RecordSolvedProblem(
-		r.Context(), state.User.ID, oj, problemID, recordID, req.Difficulty)
+	externalUID := ""
+	if strings.TrimSpace(req.ExternalUID) != "" {
+		var ok bool
+		externalUID, ok = normalizeExternalUID(req.ExternalUID)
+		if !ok {
+			writeError(w, http.StatusBadRequest, "invalid_external_uid", "invalid external UID")
+			return
+		}
+	}
+	item, created, err := s.store.RecordBoundSolvedProblem(
+		r.Context(), state.User.ID, oj, problemID, recordID, req.Difficulty,
+		externalUID)
+	if errors.Is(err, store.ErrBindingRequired) {
+		writeError(w, http.StatusConflict, "binding_required",
+			"bind this OJ account before recording K-stars")
+		return
+	}
+	if errors.Is(err, store.ErrBindingConflict) {
+		writeError(w, http.StatusConflict, "binding_conflict",
+			"this OJ account belongs to another KIDE account")
+		return
+	}
 	if err != nil {
 		s.logger.Printf("record solved problem failed: %v", err)
 		writeError(w, http.StatusInternalServerError, "internal_error", "could not record solved problem")
@@ -151,7 +173,8 @@ func normalizeOJProblem(rawOJ, rawProblem string) (string, string, bool) {
 			hasDigit = true
 			continue
 		}
-		if ch < 'A' || ch > 'Z' {
+		// RemoteJudge IDs such as AT_abc123_a are valid Luogu problem IDs.
+		if (ch < 'A' || ch > 'Z') && ch != '_' && ch != '-' {
 			return "", "", false
 		}
 	}

@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.21)
+﻿cmake_minimum_required(VERSION 3.21)
 
 project(KIDE
     VERSION 0.1.0
@@ -42,6 +42,8 @@ qt_add_library(kide_core STATIC
     src/solved/SolvedProblemsRepository.cpp
     src/kstars/KStarFieldItem.h
     src/kstars/KStarFieldItem.cpp
+    src/kstars/KStarSyncController.h
+    src/kstars/KStarSyncController.cpp
 
     src/compiler/CompileSettings.h
     src/compiler/CompilerManager.h
@@ -69,6 +71,8 @@ qt_add_library(kide_core STATIC
     src/luogu/LuoguProblemProvider.cpp
     src/luogu/LuoguCaptchaController.h
     src/luogu/LuoguCaptchaController.cpp
+    src/luogu/LuoguPracticeReader.h
+    src/luogu/LuoguPracticeReader.cpp
     src/judge/SampleExtractor.h
     src/judge/SampleExtractor.cpp
     src/judge/SampleJudge.h
@@ -165,6 +169,7 @@ qt_add_qml_module(KIDE
         qml/components/ThinScrollBar.qml
         qml/components/Toast.qml
         qml/components/TopBar.qml
+        qml/components/KStarSyncIndicator.qml
         qml/components/account/KideAccountStatus.qml
         qml/components/kstars/KStarsOverlay.qml
         qml/components/login/KideLoginSuccessWatercolor.qml
@@ -218,3 +223,4 @@ include(CTest)
 if (BUILD_TESTING)
     add_subdirectory(tests)
 endif()
+
