@@ -616,20 +616,6 @@ Item {
                             emphasized: true
                             onClicked: root.runSamples()
                         }
-
-                        Item { Layout.fillWidth: true }
-
-                        ActionButton {
-                            text: OJ.loggedIn ? "提交至洛谷" : "登录后提交"
-                            compact: true
-                            enabled: OJ.hasProblem
-                            onClicked: {
-                                if (!OJ.loggedIn)
-                                    OJ.beginLogin()
-                                else
-                                    root.submitRequested()
-                            }
-                        }
                     }
                 }
             }

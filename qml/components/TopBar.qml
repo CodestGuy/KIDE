@@ -10,6 +10,7 @@ Rectangle {
 
     signal kStarsRequested()
     signal kStarsSyncRequested()
+    signal submitRequested()
 
     implicitHeight: Theme.topBarHeight
     color: Theme.chrome
@@ -49,6 +50,12 @@ Rectangle {
                 else
                     App.run()
             }
+        }
+
+        ActionButton {
+            text: "递交"
+            enabled: OJ.hasProblem
+            onClicked: bar.submitRequested()
         }
     }
 

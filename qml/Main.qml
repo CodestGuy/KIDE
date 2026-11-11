@@ -244,6 +244,7 @@ ApplicationWindow {
             Layout.preferredHeight: Theme.topBarHeight
             onKStarsRequested: window.openKStars()
             onKStarsSyncRequested: window.startKStarsSync()
+            onSubmitRequested: problemSheet.submitRequested()
         }
 
         Item {
