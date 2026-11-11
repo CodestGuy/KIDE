@@ -1,0 +1,105 @@
+{
+  "blend": "D:\\KIDE\\tools\\origami-lab\\blender\\pentagon_wrap_v4.blend",
+  "fold_count_requested": 5,
+  "frames": {
+    "1": {
+      "area": 81.6864,
+      "area_relative_error": 0.0,
+      "finite": true,
+      "uv_layers": 1,
+      "bbox": [
+        -0.7,
+        0.7,
+        2.427,
+        31.427,
+        0.036,
+        0.044
+      ]
+    },
+    "10": {
+      "area": 88.19402,
+      "area_relative_error": 0.07966589,
+      "finite": true,
+      "uv_layers": 1,
+      "bbox": [
+        -0.7,
+        0.7,
+        2.427,
+        27.544,
+        0.036,
+        14.547
+      ]
+    },
+    "22": {
+      "area": 100.277638,
+      "area_relative_error": 0.22759282,
+      "finite": true,
+      "uv_layers": 1,
+      "bbox": [
+        -0.7,
+        0.7,
+        2.423,
+        7.143,
+        0.036,
+        29.044
+      ]
+    },
+    "34": {
+      "area": 107.242622,
+      "area_relative_error": 0.31285774,
+      "finite": true,
+      "uv_layers": 1,
+      "bbox": [
+        -0.7,
+        0.7,
+        -22.69,
+        7.144,
+        0.036,
+        14.547
+      ]
+    },
+    "46": {
+      "area": 114.6815,
+      "area_relative_error": 0.40392404,
+      "finite": true,
+      "uv_layers": 1,
+      "bbox": [
+        -0.7,
+        0.7,
+        -23.342,
+        7.144,
+        -12.025,
+        0.048
+      ]
+    },
+    "58": {
+      "area": 126.873825,
+      "area_relative_error": 0.55318174,
+      "finite": true,
+      "uv_layers": 1,
+      "bbox": [
+        -0.7,
+        0.7,
+        -7.183,
+        7.144,
+        -24.098,
+        0.048
+      ]
+    },
+    "70": {
+      "area": 133.911606,
+      "area_relative_error": 0.63933783,
+      "finite": true,
+      "uv_layers": 1,
+      "bbox": [
+        -0.7,
+        0.7,
+        -7.183,
+        18.484,
+        -12.032,
+        0.048
+      ]
+    }
+  },
+  "note": "Five sequential rigid folds of one strip were evaluated, but the fold axes alternate top/bottom pentagon edges. This is an accordion stack experiment, not the true perimeter wrap."
+}
