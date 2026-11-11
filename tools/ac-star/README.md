@@ -3,6 +3,26 @@
 A 2D-only AC reward overlay. No Blender, no Qt Quick 3D, no 3D mesh, no
 additional server communication.
 
+## Live-AC trigger fix
+
+The first version emitted only `acceptedSubmission`, which is deliberately
+gated on a valid KIDE cloud account and cloud-record eligibility. A terminal
+Luogu AC with no eligible cloud record therefore produced no reward. In
+addition, the tested `D:\KIDE-Publish\KIDE.exe` was the old binary built before
+this overlay existed.
+
+Fix:
+
+- Added `acceptedReward(oj, problemId, recordId, difficulty)` to the submission
+  dialog.
+- It is emitted for every terminal Accepted result in the current submission
+  context, before/independent of cloud-record eligibility.
+- Cloud persistence still uses the old `acceptedSubmission` path and gates.
+- Main's `onAcceptedReward` checks the same OJ/problem and deduplicates by
+  `oj/problemId/recordId`.
+- Rebuilt and copied the Release binary to `D:\KIDE-Publish\KIDE.exe`.
+  Previous binary backed up as `KIDE.exe.pre-ac-backup`.
+
 ## Runtime flow
 
 1. A final Accepted submission is emitted by the existing Luogu result flow.
@@ -93,9 +113,9 @@ testing and does not affect normal launches.
 
 ## Not verified
 
-- A real Luogu Accepted event end-to-end. The call site and constraints are
-  wired to the existing terminal-Accepted signal, but no live submission was
-  performed this round.
+- A real Luogu Accepted event end-to-end. The call site, independent reward
+  signal and Release binary are now in place, but no live submission was
+  performed in this debugging pass.
 - WebView2 native child hiding under the white overlay.
 - IDE code/problem preservation after a real AC. The overlay never mutates
   application state; only the login surface was used for GUI visual tests.

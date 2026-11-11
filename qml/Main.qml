@@ -221,15 +221,18 @@ ApplicationWindow {
             KideAccount.recordAcceptedProblem(oj, problemId, recordId,
                                                difficulty, kideUsername,
                                                OJ.loggedInUid)
-            // This signal is emitted only by the real submission flow after a
-            // terminal Accepted record.  Never fold the current workspace for
-            // an AC that belongs to a problem the user has already left.
+        }
+
+        function onAcceptedReward(oj, problemId, recordId, difficulty) {
+            // This signal is independent of KIDE cloud-record eligibility.
+            // Only a terminal AC for the problem still visible may cover the
+            // workspace; a late AC for an old problem must not interrupt it.
             const key = oj + "/" + problemId + "/" + recordId
-            if (oj !== OJ.platformId || problemId !== OJ.problemId
-                    || key === acRewardLastKey)
+            const sameOj = String(oj).toLowerCase() === String(OJ.platformId).toLowerCase()
+            const sameProblem = String(problemId).trim().toLowerCase()
+                    === String(OJ.problemId).trim().toLowerCase()
+            if (!sameOj || !sameProblem || key === acRewardLastKey)
                 return
-            // Remember the accepted record even if another reward is already
-            // on screen, so a repeated poll cannot play it a second time.
             acRewardLastKey = key
             if (acLuckyStar.active)
                 return

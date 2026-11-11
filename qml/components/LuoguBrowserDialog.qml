@@ -37,6 +37,11 @@ Dialog {
     // explicit terminal Accepted status for this exact record/problem.
     signal acceptedSubmission(string oj, string problemId, string recordId,
                               int difficulty, string kideUsername)
+    // Visual reward is independent of KIDE cloud-record eligibility.  A real
+    // terminal AC must still produce the celebration even when the user is not
+    // logged into a KIDE cloud account.
+    signal acceptedReward(string oj, string problemId, string recordId,
+                          int difficulty)
     signal sessionCookiesReady(string uid, string cookieHeader)
     signal sessionCookiesFailed(string reason)
     signal loginDetected(string uid)
@@ -1174,18 +1179,22 @@ Dialog {
     }
 
     function recordAcceptedIfEligible() {
-        if (!cloudRecordEligible || acceptedRecorded)
+        if (acceptedRecorded)
             return
         if (String(judgeStatus).toLowerCase() !== "accepted")
             return
         if (recordId.length === 0 || autoProblemId.length === 0)
             return
-        if (submissionKideUser.length === 0 || !KideAccount.loggedIn
-                || KideAccount.currentUser !== submissionKideUser)
-            return
         acceptedRecorded = true
-        acceptedSubmission("luogu", autoProblemId, recordId,
-                          autoProblemDifficulty, submissionKideUser)
+        // Cloud persistence remains gated exactly as before.  The visual
+        // reward is not: a terminal AC in this submission context is enough.
+        if (cloudRecordEligible && submissionKideUser.length > 0
+                && KideAccount.loggedIn
+                && KideAccount.currentUser === submissionKideUser) {
+            acceptedSubmission("luogu", autoProblemId, recordId,
+                              autoProblemDifficulty, submissionKideUser)
+        }
+        acceptedReward("luogu", autoProblemId, recordId, autoProblemDifficulty)
     }
 
     function updateRecordFromUrl() {
