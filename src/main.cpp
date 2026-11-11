@@ -4,6 +4,7 @@
 #include "judge/SampleJudge.h"
 #include "account/KideAccountController.h"
 #include "account/KideLoginMusicController.h"
+#include "account/KideLoginPreferences.h"
 #include "account/KideRemoteApiConfig.h"
 #include "luogu/LuoguCaptchaController.h"
 #include "oj/OJManager.h"
@@ -168,6 +169,7 @@ int main(int argc, char *argv[])
     SampleJudge localJudge;
     KideRemoteApiConfig remoteApi;
     KideAccountController account(&remoteApi);
+    KideLoginPreferences loginPreferences(&remoteApi);
     KideLoginMusicController loginMusic;
     KStarSyncController kstarSync(&account, &remoteApi);
 
@@ -176,6 +178,8 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "OJ", &oj);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "LocalJudge", &localJudge);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "KideAccount", &account);
+    qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "KideLoginPreferences",
+                                 &loginPreferences);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "KideLoginMusic", &loginMusic);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "KStarSync", &kstarSync);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "KideRemoteApi", &remoteApi);

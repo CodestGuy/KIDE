@@ -59,7 +59,6 @@ Item {
         onRegistrationRequested: function(username, email, password) {
             KideAccount.registerAccount(username, email, password)
         }
-        onContinueSessionRequested: KideAccount.continueSession()
         onWatercolorFinished: root.finishLogin()
     }
 
@@ -92,7 +91,6 @@ Item {
     Connections {
         target: KideAccount
         function onCredentialsLoadedChanged() {
-            loginView.applyCredentials()
             root.maybeStartLogin()
         }
         function onLoginSucceeded() {
@@ -164,7 +162,6 @@ Item {
         if (loginStarted || !splash.introComplete || !KideAccount.credentialsLoaded)
             return
         loginStarted = true
-        loginView.applyCredentials()
         loginView.visible = true
         root.loginPresented()
         logoMove.start()

@@ -11,7 +11,10 @@ Item {
     property real revealProgress: 0
     property bool successAnimating: false
     property bool registerMode: false
-    property bool credentialsApplied: false
+    property bool rememberAccount: false
+    property bool rememberPassword: false
+    property bool applyingSavedCredentials: false
+    property string autoFilledPasswordUsername: ""
     property string loginError: ""
     property string registerError: ""
     property string loginNotice: ""
@@ -28,15 +31,95 @@ Item {
 
     signal loginRequested(string username, string password)
     signal registrationRequested(string username, string email, string password)
-    signal continueSessionRequested()
     signal watercolorFinished()
 
-    function applyCredentials() {
-        if (!KideAccount.credentialsLoaded || credentialsApplied)
+    function initializeSavedLogin() {
+        root.applyingSavedCredentials = true
+        root.rememberAccount = KideLoginPreferences.rememberAccount
+        root.rememberPassword = KideLoginPreferences.rememberPassword
+        if (root.rememberAccount) {
+            const name = KideLoginPreferences.rememberedUsername
+            if (name.length > 0) {
+                loginUsername.text = name
+                if (root.rememberPassword) {
+                    const savedPassword = KideLoginPreferences.passwordFor(name)
+                    if (savedPassword.length > 0) {
+                        loginPassword.text = savedPassword
+                        root.autoFilledPasswordUsername = name
+                    }
+                }
+            }
+        }
+        root.applyingSavedCredentials = false
+    }
+
+    function setRememberAccount(value) {
+        if (root.rememberAccount === value)
             return
-        loginUsername.text = KideAccount.username
-        loginPassword.text = ""
-        credentialsApplied = true
+        root.rememberAccount = value
+        if (!value) {
+            if (root.autoFilledPasswordUsername.length > 0)
+                loginPassword.text = ""
+            root.rememberPassword = false
+            root.autoFilledPasswordUsername = ""
+            KideLoginPreferences.forgetAccount()
+        } else {
+            KideLoginPreferences.rememberAccount = true
+        }
+    }
+
+    function setRememberPassword(value) {
+        if (root.rememberPassword === value)
+            return
+        root.rememberPassword = value
+        if (value) {
+            root.rememberAccount = true
+            KideLoginPreferences.rememberAccount = true
+            KideLoginPreferences.rememberPassword = true
+        } else {
+            root.autoFilledPasswordUsername = ""
+            KideLoginPreferences.forgetPassword(loginUsername.text.trim())
+            KideLoginPreferences.rememberPassword = false
+        }
+    }
+
+    function persistRememberedLogin() {
+        const username = loginUsername.text.trim()
+        const password = loginPassword.text
+        const ok = KideLoginPreferences.commitLogin(
+            username, password, root.rememberAccount, root.rememberPassword)
+        root.rememberAccount = KideLoginPreferences.rememberAccount
+        root.rememberPassword = KideLoginPreferences.rememberPassword
+        if (!ok && root.rememberPassword) {
+            root.rememberPassword = false
+            root.loginNotice = KideLoginPreferences.lastError
+        }
+    }
+
+    function handleUsernameChanged() {
+        root.loginError = ""
+        root.loginNotice = ""
+        if (root.applyingSavedCredentials)
+            return
+        if (root.autoFilledPasswordUsername.length > 0
+                && loginUsername.text.trim() !== root.autoFilledPasswordUsername) {
+            loginPassword.text = ""
+            root.autoFilledPasswordUsername = ""
+        }
+    }
+
+    function maybeFillPasswordForUsername() {
+        if (root.applyingSavedCredentials || !root.rememberAccount
+                || !root.rememberPassword)
+            return
+        const name = loginUsername.text.trim()
+        if (name.length === 0 || name === root.autoFilledPasswordUsername)
+            return
+        const savedPassword = KideLoginPreferences.passwordFor(name)
+        if (savedPassword.length > 0) {
+            loginPassword.text = savedPassword
+            root.autoFilledPasswordUsername = name
+        }
     }
 
     function showError(message) {
@@ -180,18 +263,14 @@ Item {
 
     Connections {
         target: KideAccount
-        function onCredentialsLoadedChanged() { root.applyCredentials() }
-        function onUsernameChanged() {
-            if (!root.credentialsApplied && KideAccount.credentialsLoaded)
-                root.applyCredentials()
-        }
+        function onLoginSucceeded() { root.persistRememberedLogin() }
         function onBusyChanged() {
             if (!KideAccount.busy)
                 root.loginSubmitting = false
         }
     }
 
-    Component.onCompleted: applyCredentials()
+    Component.onCompleted: initializeSavedLogin()
 
     onVisibleChanged: {
         if (visible) {
@@ -275,14 +354,6 @@ Item {
                 }
 
                 Text {
-                    width: parent.width
-                    text: "登录以继续"
-                    color: Theme.textMuted
-                    font.pixelSize: 13
-                    bottomPadding: 12
-                }
-
-                Text {
                     text: "用户名"
                     color: Theme.textSecondary
                     font.pixelSize: 12
@@ -306,7 +377,8 @@ Item {
                         border.width: 1
                         border.color: loginUsername.activeFocus ? Theme.accent : Theme.border
                     }
-                    onTextChanged: { root.loginError = ""; root.loginNotice = "" }
+                    onTextChanged: root.handleUsernameChanged()
+                    onEditingFinished: root.maybeFillPasswordForUsername()
                     onAccepted: loginPassword.forceActiveFocus()
                 }
 
@@ -332,7 +404,7 @@ Item {
                         echoMode: root.showLoginPassword ? TextInput.Normal : TextInput.Password
                         selectByMouse: true
                         focusPolicy: Qt.StrongFocus
-                        KeyNavigation.tab: loginButton
+                        KeyNavigation.tab: rememberAccountToggle
                         KeyNavigation.backtab: loginUsername
                         background: Rectangle {
                             color: Theme.background
@@ -354,6 +426,91 @@ Item {
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
                             onClicked: root.showLoginPassword = !root.showLoginPassword
+                        }
+                    }
+                }
+
+                Row {
+                    width: parent.width
+                    spacing: 18
+
+                    AbstractButton {
+                        id: rememberAccountToggle
+                        width: 92
+                        height: 22
+                        focusPolicy: Qt.StrongFocus
+                        hoverEnabled: true
+                        KeyNavigation.tab: rememberPasswordToggle
+                        KeyNavigation.backtab: loginPassword
+                        Accessible.role: Accessible.Button
+                        Accessible.name: "记住账号"
+                        onClicked: root.setRememberAccount(!root.rememberAccount)
+                        background: Item {}
+                        contentItem: Row {
+                            spacing: 6
+                            Rectangle {
+                                width: 15; height: 15; radius: 3
+                                color: root.rememberAccount ? Theme.accent : "transparent"
+                                border.width: 1
+                                border.color: root.rememberAccount
+                                              ? Theme.accent
+                                              : (rememberAccountToggle.hovered
+                                                 ? Theme.borderStrong : Theme.border)
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: "✓"
+                                    visible: root.rememberAccount
+                                    color: "#FFFFFF"
+                                    font.pixelSize: 10
+                                }
+                            }
+                            Text {
+                                text: "记住账号"
+                                color: rememberAccountToggle.hovered || root.rememberAccount
+                                       ? Theme.textPrimary : Theme.textSecondary
+                                font.pixelSize: 11
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                        }
+                    }
+
+                    AbstractButton {
+                        id: rememberPasswordToggle
+                        width: 92
+                        height: 22
+                        focusPolicy: Qt.StrongFocus
+                        hoverEnabled: true
+                        KeyNavigation.tab: loginButton
+                        KeyNavigation.backtab: rememberAccountToggle
+                        Accessible.role: Accessible.Button
+                        Accessible.name: "记住密码"
+                        onClicked: root.setRememberPassword(!root.rememberPassword)
+                        background: Item {}
+                        contentItem: Row {
+                            spacing: 6
+                            Rectangle {
+                                width: 15; height: 15; radius: 3
+                                color: root.rememberPassword ? Theme.accent : "transparent"
+                                border.width: 1
+                                border.color: root.rememberPassword
+                                              ? Theme.accent
+                                              : (rememberPasswordToggle.hovered
+                                                 ? Theme.borderStrong : Theme.border)
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: "✓"
+                                    visible: root.rememberPassword
+                                    color: "#FFFFFF"
+                                    font.pixelSize: 10
+                                }
+                            }
+                            Text {
+                                text: "记住密码"
+                                color: rememberPasswordToggle.hovered || root.rememberPassword
+                                       ? Theme.textPrimary : Theme.textSecondary
+                                font.pixelSize: 11
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
                         }
                     }
                 }
@@ -385,7 +542,7 @@ Item {
                     hoverEnabled: true
                     enabled: !root.busy && !root.successAnimating
                     KeyNavigation.tab: registerLinkButton
-                    KeyNavigation.backtab: loginPassword
+                    KeyNavigation.backtab: rememberPasswordToggle
                     Accessible.role: Accessible.Button
                     Accessible.name: "登录 KIDE"
 
@@ -409,31 +566,6 @@ Item {
                     // while the button/network state is changing.
                     onPressed: root.submitLogin()
                     onClicked: root.submitLogin()
-                }
-
-                AbstractButton {
-                    width: parent.width
-                    height: 32
-                    visible: KideAccount.sessionAvailable && !root.registerMode
-                    enabled: !root.busy
-                    Accessible.role: Accessible.Button
-                    Accessible.name: "继续使用上次账号"
-                    background: Rectangle {
-                        radius: Theme.radiusSmall
-                        color: "transparent"
-                        border.width: 1
-                        border.color: Theme.border
-                    }
-                    contentItem: Text {
-                        text: root.busy ? "正在验证会话…"
-                                        : ("继续使用上次账号  @" + KideAccount.sessionUsername)
-                        color: Theme.accent
-                        font.pixelSize: 11
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                        elide: Text.ElideRight
-                    }
-                    onClicked: root.continueSessionRequested()
                 }
 
                 AbstractButton {
@@ -464,14 +596,6 @@ Item {
                     onClicked: root.openRegister()
                 }
 
-                Text {
-                    width: parent.width
-                    text: "通过 KIDE 安全账号服务登录"
-                    color: Theme.textMuted
-                    font.pixelSize: 10
-                    horizontalAlignment: Text.AlignHCenter
-                    topPadding: 4
-                }
             }
         }
 
@@ -502,14 +626,6 @@ Item {
                     color: Theme.textPrimary
                     font.pixelSize: 28
                     font.weight: Font.DemiBold
-                }
-
-                Text {
-                    width: parent.width
-                    text: "开启你的编程之旅"
-                    color: Theme.textMuted
-                    font.pixelSize: 13
-                    bottomPadding: 10
                 }
 
                 Text { text: "用户名"; color: Theme.textSecondary; font.pixelSize: 12 }
@@ -628,58 +744,6 @@ Item {
                             onClicked: root.showRegisterConfirm = !root.showRegisterConfirm
                         }
                     }
-                }
-
-                Text {
-                    text: "邮箱验证"
-                    color: Theme.textSecondary
-                    font.pixelSize: 12
-                    topPadding: 2
-                }
-                Row {
-                    width: parent.width
-                    height: 38
-                    spacing: 8
-                    opacity: 0.55
-                    TextField {
-                        width: parent.width - 104
-                        height: 38
-                        enabled: false
-                        placeholderText: "验证码功能即将开放"
-                        color: Theme.textPrimary
-                        placeholderTextColor: Theme.textMuted
-                        font.pixelSize: 13
-                        background: Rectangle {
-                            color: Theme.background; radius: Theme.radiusSmall
-                            border.width: 1; border.color: Theme.border
-                        }
-                    }
-                    AbstractButton {
-                        width: 96
-                        height: 38
-                        enabled: false
-                        background: Rectangle {
-                            radius: Theme.radiusSmall
-                            color: Theme.background
-                            border.width: 1
-                            border.color: Theme.border
-                        }
-                        contentItem: Text {
-                            text: "发送验证码"
-                            color: Theme.textMuted
-                            font.pixelSize: 11
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
-                        }
-                    }
-                }
-                Text {
-                    width: parent.width
-                    text: "邮箱验证功能即将开放，当前注册无需验证码。"
-                    color: Theme.textMuted
-                    font.pixelSize: 10
-                    wrapMode: Text.Wrap
-                    bottomPadding: 2
                 }
 
                 Text {
