@@ -32,6 +32,7 @@ additional server communication.
   original login surface is intact.
 - `tools/ac-star/gui_flash.png` — actual capture during the radial white-light
   transition.
+- `tools/ac-star/release_star.png` — actual Release-build overlay capture.
 
 ## Difficulty colours
 
@@ -75,6 +76,10 @@ D:\KIDE\.tools\python\cmake\data\bin\ctest.exe --test-dir D:\KIDE\build --output
 ```
 
 Debug build passed. CTest: **18/18 passed**.
+
+A Release build was also produced at `D:\KIDE\build-release\KIDE.exe` and its
+overlay was run visually. It is not a deployed/released binary and
+`D:\KIDE-Publish\KIDE.exe` was not touched.
 
 ## Test-only preview
 
