@@ -109,6 +109,17 @@ ApplicationWindow {
         Qt.callLater(function() { startupSplashLoader.active = true })
     }
 
+    function refreshSubmissionVerdict() {
+        SubmissionVerdict.observe(
+            luoguBrowserDialog.autoPhase,
+            luoguBrowserDialog.judgeStatus,
+            luoguBrowserDialog.autoMessage,
+            luoguBrowserDialog.autoProblemId,
+            OJ.problemId,
+            OJ.platformId,
+            luoguBrowserDialog.autoActive)
+    }
+
     function restoreEditorFocus() {
         // Hidden native WebView2 surfaces can retain Win32 focus even when
         // their QML item is no longer focused.  Release that focus first.
@@ -194,6 +205,27 @@ ApplicationWindow {
             KideAccount.recordAcceptedProblem(oj, problemId, recordId,
                                                difficulty, kideUsername,
                                                OJ.loggedInUid)
+        }
+
+        function onAutoPhaseChanged() {
+            Qt.callLater(window.refreshSubmissionVerdict)
+        }
+        function onJudgeStatusChanged() {
+            Qt.callLater(window.refreshSubmissionVerdict)
+        }
+        function onAutoProblemIdChanged() {
+            Qt.callLater(window.refreshSubmissionVerdict)
+        }
+        function onAutoActiveChanged() {
+            Qt.callLater(window.refreshSubmissionVerdict)
+        }
+    }
+
+    Connections {
+        target: SubmissionVerdict
+        function onErrorReported(message) {
+            if (message.length > 0)
+                toast.show(message, true)
         }
     }
 
@@ -305,14 +337,6 @@ ApplicationWindow {
                 }
             }
 
-            RemoteJudgePanel {
-                id: remoteJudgePanel
-                browser: luoguBrowserDialog
-                anchors.top: parent.top
-                anchors.right: parent.right
-                anchors.topMargin: 14
-                anchors.rightMargin: 16
-            }
         }
 
         StatusBar {
@@ -517,6 +541,8 @@ ApplicationWindow {
         target: OJ
 
         function onAuthChanged() {
+            if (!OJ.loggedIn)
+                SubmissionVerdict.reset()
             if (KStarSync.state === "waitingForLogout") {
                 if (OJ.authStateName === "logoutFailed") {
                     // The login window clears the stale profile cookies before
@@ -539,6 +565,14 @@ ApplicationWindow {
                 }
             }
             KStarSync.luoguSessionChanged(OJ.loggedInUid)
+        }
+
+        function onProblemChanged() {
+            SubmissionVerdict.reset()
+        }
+
+        function onPlatformChanged() {
+            SubmissionVerdict.reset()
         }
 
         function onAccessDialogRequested() {

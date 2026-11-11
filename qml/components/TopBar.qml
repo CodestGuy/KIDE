@@ -53,9 +53,18 @@ Rectangle {
         }
 
         ActionButton {
-            text: "递交"
-            enabled: OJ.hasProblem
-            onClicked: bar.submitRequested()
+            text: SubmissionVerdict.label
+            enabled: OJ.hasProblem && SubmissionVerdict.clickEnabled
+            statusColor: SubmissionVerdict.backgroundColor
+            statusTextColor: SubmissionVerdict.foregroundColor
+            onClicked: {
+                if (!OJ.loggedIn) {
+                    OJ.beginLogin()
+                    return
+                }
+                if (SubmissionVerdict.begin(OJ.problemId, OJ.platformId))
+                    bar.submitRequested()
+            }
         }
     }
 

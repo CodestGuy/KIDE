@@ -28,7 +28,8 @@ Dialog {
 
     // One-click submission state.  The same WebView2 is kept as a hidden
     // browser session during the normal flow; these properties feed the
-    // native RemoteJudgePanel instead of showing the official page.
+    // inline verdict on the top-bar submit button instead of showing the
+    // official page.
     signal captchaImageReady(string dataUrl)
     signal captchaVerifyFailed(string message)
     signal captchaVerified()
@@ -89,6 +90,7 @@ Dialog {
     property int captchaCssTicks: 0
     property int autoFillRetries: 0
     property int fillRequestId: 0
+    property int autoGeneration: 0
     property int languageRetries: 0
     property int fillVerifyRetries: 0
     property bool logoutActive: false
@@ -383,15 +385,16 @@ Dialog {
 
     function startAutoSubmission(id, code, title, preview) {
         if (autoActive) {
-            // A completed task leaves the result card active so the user can
-            // inspect it.  An Open page that never completed may be retried:
-            // the task has not triggered a submit yet, and the native dialog
-            // may have been left closed by the previous attempt.  Never
-            // restart a task that already triggered the official submit.
+            // A completed task can be restarted.  An Open page that never
+            // triggered a submit may also be retried.  A task for another
+            // problem may be detached from the UI without cancelling its
+            // already-created remote submission; the user is explicitly
+            // starting a new submission context.
             const retryable = autoPhase === "Finished"
                 || (autoPhase === "OpeningOfficialPage" && !autoSubmitTriggered)
                 || (autoPhase === "Failed" && !autoSubmitTriggered)
-            if (!retryable)
+            const differentProblem = String(id) !== autoProblemId
+            if (!retryable && !differentProblem)
                 return
             autoActive = false
             autoSubmitTriggered = false
@@ -402,11 +405,14 @@ Dialog {
             captchaVerifyTimer.stop()
             judgePollTimer.stop()
             openPageTimer.stop()
+            recordReloadTimer.stop()
+            extractTimer.stop()
             // Do not close the dialog here.  close() is asynchronous and a
             // following open()/navigate() can be swallowed by the close event,
             // leaving the card stuck at OpeningOfficialPage.  Reuse the open
             // WebView2 session and reset it in place.
         }
+        autoGeneration++
         if (String(code).length === 0) {
             autoActive = true
             autoHidden = true
@@ -640,40 +646,10 @@ Dialog {
         raiseTimer.restart()
     }
 
-    function cancelAuto() {
-        if (autoSubmitTriggered) {
-            autoPhase = "SubmissionUnconfirmed"
-            autoMessage = "提交动作已经发出，不能再次自动提交；请查看官方记录。"
-            return
-        }
-        autoPhase = "Cancelled"
-        autoMessage = "已取消本次自动提交。"
-        autoActive = false
-        autoHidden = true
-        root.close()
-    }
-
-    function dismissAutoCard() {
-        // A submitted task normally must remain visible until finished.
-        // Failure states (including CAPTCHA extraction failure) must still be
-        // dismissible; otherwise the result card has no working close button.
-        const closable = !autoSubmitTriggered
-            || autoPhase === "Finished"
-            || autoPhase === "CaptchaExtractionFailed"
-            || autoPhase === "ManualRequired"
-            || autoPhase === "Failed"
-            || autoPhase === "Cancelled"
-            || autoPhase === "SubmissionUnconfirmed"
-        if (!closable)
-            return
-        autoActive = false
-        autoHidden = true
-        root.close()
-    }
-
     function autoTriggerSubmit() {
         if (!autoActive || autoSubmitTriggered)
             return
+        const generation = autoGeneration
         autoSubmitTriggered = true
         autoPhase = "TriggeringSubmit"
         autoMessage = "代码已核对，正在触发洛谷官方提交…"
@@ -696,6 +672,8 @@ Dialog {
             "return 'clicked';" +
             "})()",
             function(result) {
+                if (generation !== root.autoGeneration)
+                    return
                 const kind = String(root.decodedResult(result))
                 if (kind !== "clicked") {
                     root.autoPhase = "ManualRequired"
@@ -1242,9 +1220,10 @@ Dialog {
     function extractRecord() {
         if (root.recordId.length === 0)
             return
+        const generation = root.autoGeneration
         if (root.extractAttempts++ > 6) {
             if (root.autoActive) {
-                root.judgeStatus = root.judgeStatus || "Unknown"
+                root.judgeStatus = "Unknown"
                 root.autoPhase = "Finished"
                 root.autoMessage = "官方记录已读取，但评测状态无法识别；请查看官方记录。"
                 judgePollTimer.stop()
@@ -1256,7 +1235,7 @@ Dialog {
             "const text = document.body ? document.body.innerText : '';" +
             "const id = (location.pathname.match(/\\/record\\/([0-9]+)/) || [])[1] || '';" +
             "const pick = function(re){ const m = text.match(re); return m ? m[1] : ''; };" +
-            "const knownStatus = pick(/\\b(Accepted|Unaccepted|Partially Accepted|Wrong Answer|Time Limit Exceeded|Memory Limit Exceeded|Runtime Error|Compile Error|Output Limit Exceeded|System Error|Judging|Waiting|Skipped|Unknown)\\b/i);" +
+            "const knownStatus = pick(/\\b(Accepted|Unaccepted|Partially Accepted|Wrong Answer|Time Limit Exceeded|Memory Limit Exceeded|Runtime Error|Compile Error|Output Limit Exceeded|System Error|Judging|Waiting|Pending|Compiling|Running|Queuing|Testing|Skipped|Unknown)\\b/i);" +
             "let status = knownStatus;" +
             "if (!status) {" +
             " const label = text.match(/(?:评测状态|状态)\\s*\\n?\\s*([^\\n]{2,40})/);" +
@@ -1279,6 +1258,8 @@ Dialog {
             "return JSON.stringify({id:id,status:status,score:score,time:time,memory:memory,memoryUnit:memoryUnit,language:lang,codeLength:codeLen,points:points});" +
             "})()",
             function(result) {
+                if (generation !== root.autoGeneration || !root.autoActive)
+                    return
                 const raw = root.decodedResult(result)
                 let data = raw
                 if (typeof data === "string") {
@@ -1301,7 +1282,7 @@ Dialog {
                     root.statusText = "已读取官方评测结果：" + root.judgeStatus
                     extractTimer.stop()
                     if (root.autoActive) {
-                        const finalStatus = !/^(Waiting|Judging)$/i.test(root.judgeStatus)
+                        const finalStatus = !/^(Waiting|Judging|Pending|Compiling|Running|Queuing|Queueing|Testing)$/i.test(root.judgeStatus)
                         root.autoPhase = finalStatus ? "Finished" : "Judging"
                         root.autoMessage = finalStatus
                             ? "洛谷评测完成：" + root.judgeStatus
@@ -1970,6 +1951,7 @@ Dialog {
             if (!root.autoActive || root.recordId.length === 0)
                 return
             if (root.judgePolls++ > 80) {
+                root.judgeStatus = "Unknown"
                 root.autoPhase = "Finished"
                 root.autoMessage = "评测查询超时，请打开官方记录查看最终结果。"
                 return

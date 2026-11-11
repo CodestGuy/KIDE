@@ -7,6 +7,7 @@
 #include "account/KideLoginPreferences.h"
 #include "account/KideRemoteApiConfig.h"
 #include "luogu/LuoguCaptchaController.h"
+#include "oj/SubmissionVerdictModel.h"
 #include "oj/OJManager.h"
 #include "web/WebView2Item.h"
 #include "kstars/KStarFieldItem.h"
@@ -166,6 +167,7 @@ int main(int argc, char *argv[])
     AppController controller;
     SmartEditController smartEdit;
     OJManager oj;
+    SubmissionVerdictModel submissionVerdict;
     SampleJudge localJudge;
     KideRemoteApiConfig remoteApi;
     KideAccountController account(&remoteApi);
@@ -176,6 +178,8 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "App", &controller);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "SmartEdit", &smartEdit);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "OJ", &oj);
+    qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "SubmissionVerdict",
+                                 &submissionVerdict);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "LocalJudge", &localJudge);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "KideAccount", &account);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "KideLoginPreferences",

@@ -9,13 +9,16 @@ AbstractButton {
     property bool compact: false
     property bool danger: false
     property bool emphasized: false
+    // Optional status colour used by the inline submission verdict.
+    property color statusColor: "transparent"
+    property color statusTextColor: "transparent"
     // Optional override for callers that need a larger primary action.
     property int textPixelSize: compact ? 11 : 13
 
     implicitWidth: compact ? 62 : 88
     implicitHeight: compact ? 26 : 34
     hoverEnabled: true
-    opacity: enabled ? 1.0 : 0.42
+    opacity: enabled || statusColor.a > 0 ? 1.0 : 0.42
     scale: down ? 0.98 : 1.0
 
     Behavior on opacity {
@@ -28,6 +31,8 @@ AbstractButton {
     background: Rectangle {
         radius: root.compact ? Theme.radiusSmall : Theme.radiusMedium
         color: {
+            if (root.statusColor.a > 0)
+                return root.statusColor
             if (root.down)
                 return Theme.buttonPressed
             if (root.hovered)
@@ -47,6 +52,8 @@ AbstractButton {
     contentItem: Text {
         text: root.text
         color: {
+            if (root.statusTextColor.a > 0)
+                return root.statusTextColor
             if (!root.enabled)
                 return Theme.textMuted
             if (root.danger)
