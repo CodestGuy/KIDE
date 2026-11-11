@@ -36,6 +36,10 @@ qt_add_library(kide_core STATIC
     src/account/KideAccountController.h
     src/account/KideAccountController.cpp
     src/account/KideAccountSolvedSync.cpp
+    src/account/KideCredentialStore.h
+    src/account/KideCredentialStore.cpp
+    src/account/KideLoginPreferences.h
+    src/account/KideLoginPreferences.cpp
     src/account/KideLoginMusicController.h
     src/account/KideLoginMusicController.cpp
     src/account/KideRemoteApiConfig.h

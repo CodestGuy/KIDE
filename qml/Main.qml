@@ -18,7 +18,7 @@ ApplicationWindow {
     visibility: Window.Maximized
     visible: true
     color: Theme.background
-    title: "KIDE — " + App.documentFileName + (App.documentModified ? " *" : "")
+    title: "KIDE"
 
     property bool forceClose: false
     property bool nativeModalActive: false

@@ -63,39 +63,83 @@ AbstractButton {
         cursorShape: Qt.PointingHandCursor
     }
 
-    onClicked: accountMenu.popup()
+    onClicked: accountMenu.opened ? accountMenu.close() : accountMenu.open()
 
-    ToolTip.visible: accountHover.hovered && !accountMenu.visible
+    ToolTip.visible: accountHover.hovered && !accountMenu.opened
     ToolTip.text: KideAccount.currentUser
 
-    Menu {
+    Popup {
         id: accountMenu
+        parent: root
+        popupType: Popup.Item
+        x: root.width - width
         y: root.height + 4
-        width: 240
+        width: 184
+        padding: 6
+        modal: false
+        focus: true
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
-        MenuItem {
-            text: KideAccount.currentUser
-            enabled: false
+        background: Rectangle {
+            color: Theme.surface
+            radius: Theme.radiusMedium
+            border.width: 1
+            border.color: Theme.borderStrong
         }
-        MenuItem {
-            text: KideAccount.email.length > 0 ? KideAccount.email : "未设置邮箱"
-            enabled: false
-        }
-        MenuItem {
-            text: KideAccount.emailVerified ? "邮箱已验证" : "邮箱未验证"
-            enabled: false
-        }
-        MenuSeparator {}
-        MenuItem {
-            text: "我的 K 星"
-            enabled: !KideAccount.busy
-            onTriggered: root.kStarsRequested()
-        }
-        MenuSeparator {}
-        MenuItem {
-            text: "退出登录"
-            enabled: !KideAccount.busy
-            onTriggered: KideAccount.logout()
+
+        contentItem: Column {
+            spacing: 2
+            width: accountMenu.width - 12
+
+            AbstractButton {
+                width: parent.width
+                height: 34
+                enabled: !KideAccount.busy
+                hoverEnabled: true
+                focusPolicy: Qt.StrongFocus
+                Accessible.role: Accessible.Button
+                Accessible.name: "我的K星"
+                background: Rectangle {
+                    radius: Theme.radiusSmall
+                    color: parent.hovered ? Theme.buttonHover : "transparent"
+                }
+                contentItem: Text {
+                    text: "我的K星"
+                    color: parent.enabled ? Theme.textPrimary : Theme.textMuted
+                    font.pixelSize: 12
+                    leftPadding: 8
+                    verticalAlignment: Text.AlignVCenter
+                }
+                onClicked: {
+                    accountMenu.close()
+                    root.kStarsRequested()
+                }
+            }
+
+            AbstractButton {
+                width: parent.width
+                height: 34
+                enabled: !KideAccount.busy
+                hoverEnabled: true
+                focusPolicy: Qt.StrongFocus
+                Accessible.role: Accessible.Button
+                Accessible.name: "退出登录"
+                background: Rectangle {
+                    radius: Theme.radiusSmall
+                    color: parent.hovered ? Theme.buttonHover : "transparent"
+                }
+                contentItem: Text {
+                    text: "退出登录"
+                    color: parent.enabled ? Theme.textPrimary : Theme.textMuted
+                    font.pixelSize: 12
+                    leftPadding: 8
+                    verticalAlignment: Text.AlignVCenter
+                }
+                onClicked: {
+                    accountMenu.close()
+                    KideAccount.logout()
+                }
+            }
         }
     }
 

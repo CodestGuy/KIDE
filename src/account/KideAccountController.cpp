@@ -1,5 +1,6 @@
 #include "account/KideAccountController.h"
 
+#include "account/KideCredentialStore.h"
 #include "account/KideRemoteApiConfig.h"
 
 #include <QCoreApplication>
@@ -18,11 +19,6 @@
 #include <QSslSocket>
 #include <QStandardPaths>
 #include <QUrl>
-
-#ifdef Q_OS_WIN
-#include <windows.h>
-#include <wincred.h>
-#endif
 
 namespace {
 constexpr auto kSessionTarget = "KIDE/session/token";
@@ -108,16 +104,16 @@ void KideAccountController::load()
     if (m_loaded)
         return;
 
+    // Remembered form values now live under the explicit Login/* preference
+    // keys.  Do not keep a second, unconditional username copy here.
     QSettings settings;
     m_username = settings.value(QStringLiteral("kideAccount/username")).toString();
+    settings.remove(QStringLiteral("kideAccount/username"));
     settings.remove(QStringLiteral("kideAccount/password"));
     settings.sync();
 
-#ifdef Q_OS_WIN
     // The old local-demo password credential is never reused for remote auth.
-    CredDeleteW(reinterpret_cast<LPCWSTR>(QString::fromLatin1(kLegacyPasswordTarget).utf16()),
-                CRED_TYPE_GENERIC, 0);
-#endif
+    KideCredentialStore::remove(QString::fromLatin1(kLegacyPasswordTarget));
 
     loadSavedToken();
     m_loaded = true;
@@ -633,8 +629,11 @@ void KideAccountController::clearSession(bool clearToken)
 void KideAccountController::saveLastUsername(const QString &username)
 {
     m_username = username;
+    // Persistence is opt-in and handled by KideLoginPreferences's
+    // Login/RememberAccount + Login/RememberedUsername keys.  An unselected
+    // account must not leave a username behind in QSettings.
     QSettings settings;
-    settings.setValue(QStringLiteral("kideAccount/username"), username);
+    settings.remove(QStringLiteral("kideAccount/username"));
     settings.remove(QStringLiteral("kideAccount/password"));
     settings.sync();
     emit usernameChanged();
@@ -666,7 +665,6 @@ void KideAccountController::loadSavedToken()
 
 void KideAccountController::saveToken(const QByteArray &token, const QDateTime &expiresAt)
 {
-#ifdef Q_OS_WIN
     QJsonObject record;
     record.insert(QStringLiteral("version"), kTokenVersion);
     record.insert(QStringLiteral("token"), QString::fromUtf8(token));
@@ -674,51 +672,22 @@ void KideAccountController::saveToken(const QByteArray &token, const QDateTime &
     record.insert(QStringLiteral("username"), m_tokenUsername);
     record.insert(QStringLiteral("expiresAt"), expiresAt.toUTC().toString(Qt::ISODateWithMs));
     QByteArray blob = QJsonDocument(record).toJson(QJsonDocument::Compact);
-    std::wstring target = QString::fromLatin1(kSessionTarget).toStdWString();
-    std::wstring user = m_tokenUsername.toStdWString();
-    CREDENTIALW credential{};
-    credential.Type = CRED_TYPE_GENERIC;
-    credential.TargetName = target.data();
-    credential.UserName = user.data();
-    credential.CredentialBlobSize = static_cast<DWORD>(blob.size());
-    credential.CredentialBlob = reinterpret_cast<LPBYTE>(blob.data());
-    credential.Persist = CRED_PERSIST_LOCAL_MACHINE;
-    CredWriteW(&credential, 0);
-    SecureZeroMemory(blob.data(), size_t(blob.size()));
-#else
-    Q_UNUSED(token);
-    Q_UNUSED(expiresAt);
-#endif
+    KideCredentialStore::write(QString::fromLatin1(kSessionTarget),
+                               m_tokenUsername, blob);
+    blob.fill('\0');
 }
 
 void KideAccountController::deleteToken()
 {
-#ifdef Q_OS_WIN
-    CredDeleteW(reinterpret_cast<LPCWSTR>(QString::fromLatin1(kSessionTarget).utf16()),
-                CRED_TYPE_GENERIC, 0);
-#endif
+    KideCredentialStore::remove(QString::fromLatin1(kSessionTarget));
 }
 
 QJsonObject KideAccountController::readTokenRecord() const
 {
-#ifdef Q_OS_WIN
-    PCREDENTIALW credential = nullptr;
-    if (!CredReadW(reinterpret_cast<LPCWSTR>(QString::fromLatin1(kSessionTarget).utf16()),
-                   CRED_TYPE_GENERIC, 0, &credential)
-        || !credential) {
+    const QByteArray blob = KideCredentialStore::read(
+        QString::fromLatin1(kSessionTarget));
+    if (blob.isEmpty())
         return {};
-    }
-    QJsonObject record;
-    if (credential->CredentialBlob && credential->CredentialBlobSize > 0) {
-        const QByteArray blob(reinterpret_cast<const char *>(credential->CredentialBlob),
-                              int(credential->CredentialBlobSize));
-        const QJsonDocument document = QJsonDocument::fromJson(blob);
-        if (document.isObject())
-            record = document.object();
-    }
-    CredFree(credential);
-    return record;
-#else
-    return {};
-#endif
+    const QJsonDocument document = QJsonDocument::fromJson(blob);
+    return document.isObject() ? document.object() : QJsonObject();
 }
