@@ -1,0 +1,73 @@
+{
+  "blend": "D:\\KIDE\\tools\\origami-lab\\blender\\lucky_star_v2.blend",
+  "frames": {
+    "1": {
+      "vertices": 82,
+      "faces": 90,
+      "finite": true,
+      "degenerate_faces": 0,
+      "non_manifold_edges": 0,
+      "bbox": [
+        -2.8532,
+        2.8532,
+        -3.0,
+        2.82,
+        -0.02,
+        0.02
+      ],
+      "thickness": 0.04,
+      "uv_layers": 1
+    },
+    "20": {
+      "vertices": 82,
+      "faces": 90,
+      "finite": true,
+      "degenerate_faces": 0,
+      "non_manifold_edges": 0,
+      "bbox": [
+        -2.8532,
+        2.8532,
+        -3.0,
+        2.4271,
+        -0.55,
+        0.55
+      ],
+      "thickness": 1.1,
+      "uv_layers": 1
+    },
+    "42": {
+      "vertices": 82,
+      "faces": 90,
+      "finite": true,
+      "degenerate_faces": 0,
+      "non_manifold_edges": 0,
+      "bbox": [
+        -2.8532,
+        2.8532,
+        -3.0,
+        2.4271,
+        -1.15,
+        1.15
+      ],
+      "thickness": 2.3,
+      "uv_layers": 1
+    },
+    "72": {
+      "vertices": 82,
+      "faces": 90,
+      "finite": true,
+      "degenerate_faces": 0,
+      "non_manifold_edges": 0,
+      "bbox": [
+        -2.8532,
+        2.8532,
+        -3.0,
+        2.4271,
+        -1.15,
+        1.15
+      ],
+      "thickness": 2.3,
+      "uv_layers": 1
+    }
+  }
+}
