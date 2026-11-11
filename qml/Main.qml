@@ -26,6 +26,7 @@ ApplicationWindow {
     property bool kstarCookieRequestActive: false
     property bool kstarReloginCookiePending: false
     property bool kstarLoginExpected: false
+    property string acRewardLastKey: ""
     // Only the supplied LightScan package is available.  The constant keeps the
     // splash swappable without touching the main-window flow.
     readonly property string startupAnimationStyle: "light-scan"
@@ -43,6 +44,21 @@ ApplicationWindow {
             }
         }
         return 0
+    }
+
+    readonly property int acRewardDemoDifficulty: {
+        const args = Qt.application.arguments || []
+        for (let i = 0; i < args.length; ++i) {
+            if (args[i] === "--ac-reward-demo" && i + 1 < args.length) {
+                const value = parseInt(args[i + 1])
+                return isNaN(value) ? 3 : Math.max(0, Math.min(8, value))
+            }
+            if (String(args[i]).indexOf("--ac-reward-demo=") === 0) {
+                const value = parseInt(String(args[i]).substring(17))
+                return isNaN(value) ? 3 : Math.max(0, Math.min(8, value))
+            }
+        }
+        return -1
     }
 
     function makeFixtureProblems(count) {
@@ -205,6 +221,19 @@ ApplicationWindow {
             KideAccount.recordAcceptedProblem(oj, problemId, recordId,
                                                difficulty, kideUsername,
                                                OJ.loggedInUid)
+            // This signal is emitted only by the real submission flow after a
+            // terminal Accepted record.  Never fold the current workspace for
+            // an AC that belongs to a problem the user has already left.
+            const key = oj + "/" + problemId + "/" + recordId
+            if (oj !== OJ.platformId || problemId !== OJ.problemId
+                    || key === acRewardLastKey)
+                return
+            // Remember the accepted record even if another reward is already
+            // on screen, so a repeated poll cannot play it a second time.
+            acRewardLastKey = key
+            if (acLuckyStar.active)
+                return
+            acLuckyStar.start(difficulty)
         }
 
         function onAutoPhaseChanged() {
@@ -327,6 +356,7 @@ ApplicationWindow {
                 // native problem WebView2 child while it is open, so no native
                 // HWND can cover the menu or steal its first click.
                 nativeSuspended: topBar.authMenuOpen || window.kstarsActive
+                                 || acLuckyStar.active
                 onSubmitRequested: {
                     if (!OJ.loggedIn) {
                         OJ.beginLogin()
@@ -444,7 +474,7 @@ ApplicationWindow {
 
     LuoguBrowserDialog {
         id: luoguBrowserDialog
-        nativeSuspended: window.kstarsActive
+        nativeSuspended: window.kstarsActive || acLuckyStar.active
     }
 
     LuoguCaptchaDialog {
@@ -748,12 +778,35 @@ ApplicationWindow {
         }
     }
 
+    Timer {
+        id: acRewardDemoTimer
+        interval: 3000
+        repeat: false
+        onTriggered: acLuckyStar.start(acRewardDemoDifficulty)
+    }
+
+    AcLuckyStarOverlay {
+        id: acLuckyStar
+        parent: window.contentItem
+        x: 0
+        y: 0
+        width: window.contentItem.width
+        height: window.contentItem.height
+        z: 30000
+        onDismissed: Qt.callLater(function() {
+            // Do not leave focus on the disappeared overlay.
+            editorPane.forceEditorFocus()
+        })
+    }
+
     Component.onCompleted: {
         editorPane.forceEditorFocus()
         editorPane.placeCursorInMainBody()
         startupCursorTimer.start()
         // Visual-fixture launches are intentionally test-only and bypass the
-        // login gate; normal launches never have kstarsFixtureCount > 0.
+        // login gate; normal launches never have this argument.
+        if (acRewardDemoDifficulty >= 0)
+            acRewardDemoTimer.start()
         if (kstarsFixtureCount > 0)
             Qt.callLater(openKStars)
     }

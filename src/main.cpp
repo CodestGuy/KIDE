@@ -136,6 +136,10 @@ int main(int argc, char *argv[])
     const QCommandLineOption musicRestartTestOption(
         QStringLiteral("music-restart-test"),
         QStringLiteral("Fade out then restart the login music (audio smoke test)."));
+    const QCommandLineOption acRewardDemoOption(
+        QStringLiteral("ac-reward-demo"),
+        QStringLiteral("Show the AC lucky-star overlay with <difficulty> 0..8 (test only)."),
+        QStringLiteral("difficulty"));
     parser.addOption(problemOption);
     parser.addOption(ojAccessOption);
     parser.addOption(webViewProbeOption);
@@ -150,6 +154,7 @@ int main(int argc, char *argv[])
     parser.addOption(kstarsFixtureOption);
     parser.addOption(musicFadeTestOption);
     parser.addOption(musicRestartTestOption);
+    parser.addOption(acRewardDemoOption);
     parser.addPositionalArgument(
         QStringLiteral("file"),
         QStringLiteral("C++ source file to open at startup (used by Explorer/Open With)."),

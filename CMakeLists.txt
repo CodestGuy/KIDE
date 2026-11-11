@@ -178,6 +178,7 @@ qt_add_qml_module(KIDE
         qml/components/Toast.qml
         qml/components/TopBar.qml
         qml/components/KStarSyncIndicator.qml
+        qml/components/ac/AcLuckyStarOverlay.qml
         qml/components/account/KideAccountStatus.qml
         qml/components/kstars/KStarsOverlay.qml
         qml/components/login/KideLoginSuccessWatercolor.qml
@@ -190,6 +191,16 @@ qt_add_qml_module(KIDE
         qml/components/startup/KideStartupOverlay.qml
         qml/theme/Theme.qml
     RESOURCES
+        qml/components/ac/assets/star_gray.png
+        qml/components/ac/assets/star_red.png
+        qml/components/ac/assets/star_orange.png
+        qml/components/ac/assets/star_yellow.png
+        qml/components/ac/assets/star_green.png
+        qml/components/ac/assets/star_teal.png
+        qml/components/ac/assets/star_blue.png
+        qml/components/ac/assets/star_purple.png
+        qml/components/ac/assets/star_black.png
+        qml/components/ac/assets/white_flash.png
         qml/components/login/assets/watercolor/splash_01.png
         qml/components/login/assets/watercolor/splash_02.png
         qml/components/login/assets/watercolor/splash_03.png
