@@ -8,6 +8,7 @@ Item {
 
     property int difficulty: -1
     property string state: "idle" // idle | flash | star | waiting | closing
+    property real entranceAngle: 0
     readonly property bool active: state !== "idle"
     readonly property int starSize: Math.round(Math.max(280, Math.min(460,
                                        Math.min(width, height) * 0.42)))
@@ -37,7 +38,8 @@ Item {
         difficulty = value
         star.source = spriteFor(value)
         star.opacity = 0
-        star.scale = 0.10
+        star.scale = 0.12
+        entranceAngle = -330
         whiteFill.opacity = 0
         glow.opacity = 0
         glow.scale = 0.10
@@ -84,7 +86,8 @@ Item {
         transformOrigin: Item.Center
         smooth: true
         opacity: 0
-        scale: 0.10
+        scale: 0.12
+        rotation: root.entranceAngle
         source: "assets/star_gray.png"
     }
 
@@ -121,32 +124,46 @@ Item {
         }
     }
 
-    SequentialAnimation {
+    ParallelAnimation {
         id: starAnim
-        ParallelAnimation {
+        // Deliberately animate a numeric proxy.  Item.rotation alone must not
+        // normalize -330 to 30 or shorten the intended 330-degree entrance.
+        NumberAnimation {
+            target: root
+            property: "entranceAngle"
+            from: -330; to: 0
+            duration: 860
+            easing.type: Easing.OutQuart
+        }
+        NumberAnimation {
+            target: star
+            property: "opacity"
+            from: 0; to: 1
+            duration: 220
+            easing.type: Easing.OutCubic
+        }
+        SequentialAnimation {
             NumberAnimation {
                 target: star
-                property: "opacity"
-                from: 0; to: 1
-                duration: 260
+                property: "scale"
+                from: 0.12; to: 1.05
+                duration: 700
                 easing.type: Easing.OutCubic
             }
             NumberAnimation {
                 target: star
                 property: "scale"
-                from: 0.10; to: 1.045
-                duration: 620
-                easing.type: Easing.OutCubic
+                from: 1.05; to: 1.0
+                duration: 160
+                easing.type: Easing.InOutQuad
             }
         }
-        NumberAnimation {
-            target: star
-            property: "scale"
-            from: 1.045; to: 1.0
-            duration: 190
-            easing.type: Easing.InOutQuad
+        onFinished: {
+            entranceAngle = 0
+            star.scale = 1.0
+            star.opacity = 1.0
+            state = "waiting"
         }
-        onFinished: state = "waiting"
     }
 
     MouseArea {

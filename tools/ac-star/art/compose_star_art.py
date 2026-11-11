@@ -17,7 +17,10 @@ COLORS = ["gray", "red", "orange", "yellow", "green", "teal", "blue",
 
 
 def with_shadow(src):
-    star = Image.open(src).convert("RGBA")
+    # The Blender camera renders the point down; rotate only the star body
+    # before adding the screen-space shadow so the final point is up and the
+    # shadow still falls to the lower-right.
+    star = Image.open(src).convert("RGBA").rotate(180, expand=False)
     alpha = star.getchannel("A")
     shadow = Image.new("RGBA", star.size, (0, 0, 0, 0))
     # Broad, restrained drop shadow.
@@ -91,3 +94,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

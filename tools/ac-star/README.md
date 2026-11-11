@@ -23,6 +23,21 @@ Fix:
 - Rebuilt and copied the Release binary to `D:\KIDE-Publish\KIDE.exe`.
   Previous binary backed up as `KIDE.exe.pre-ac-backup`.
 
+## Entrance animation
+
+- The star assets are rendered point-down by the Blender camera, so the shadow
+  composition rotates only the star body 180° before adding the screen-space
+  lower-right shadow. Final asset orientation is one point up.
+- QML animates a numeric `entranceAngle` proxy from `-330` to `0` over 860 ms
+  with `OutQuart`, avoiding Qt rotation shortest-path normalization.
+- Opacity fades 0→1 over 220 ms.
+- Scale goes 0.12→1.05 over 700 ms (`OutCubic`) and 1.05→1.00 over 160 ms
+  (`InOutQuad`).
+- On finish the angle is forced to exactly 0 and scale/opacity to exactly 1.
+- `transformOrigin: Item.Center`; QML starSize is unchanged.
+- The existing `waiting` state, click consumption, click-through protection and
+  no-auto-dismiss behavior are unchanged.
+
 ## Runtime flow
 
 1. A final Accepted submission is emitted by the existing Luogu result flow.
