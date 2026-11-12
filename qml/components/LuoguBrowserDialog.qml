@@ -89,6 +89,7 @@ Dialog {
     property bool manualRecordView: false
     property int autoConfirmTicks: 0
     property int judgePolls: 0
+    property int pageLoadRetries: 0
     property int captchaVerifyTicks: 0
     property int captchaProbeAttempts: 0
     property int showPageTicks: 0
@@ -438,6 +439,7 @@ Dialog {
         fillVerifyRetries = 0
         fillRequestId++
         judgePolls = 0
+        pageLoadRetries = 0
         autoProblemId = id
         autoProblemTitle = title || ""
         autoProblemDifficulty = (OJ.problemId === id) ? OJ.problemDifficulty : -1
@@ -1232,10 +1234,10 @@ Dialog {
         const generation = root.autoGeneration
         if (root.extractAttempts++ > 6) {
             if (root.autoActive) {
-                root.judgeStatus = "Unknown"
-                root.autoPhase = "Finished"
-                root.autoMessage = "官方记录已读取，但评测状态无法识别；请查看官方记录。"
-                judgePollTimer.stop()
+                // The record page may still be rendering.  Keep the control
+                // in its existing judging state; do not invent an error.
+                root.autoMessage = "官方记录仍在加载，继续等待评测结果…"
+                root.extractAttempts = 0
             }
             return
         }
@@ -1244,8 +1246,18 @@ Dialog {
             "const text = document.body ? document.body.innerText : '';" +
             "const id = (location.pathname.match(/\\/record\\/([0-9]+)/) || [])[1] || '';" +
             "const pick = function(re){ const m = text.match(re); return m ? m[1] : ''; };" +
-            "const knownStatus = pick(/\\b(Accepted|Unaccepted|Partially Accepted|Wrong Answer|Time Limit Exceeded|Memory Limit Exceeded|Runtime Error|Compile Error|Output Limit Exceeded|System Error|Judging|Waiting|Pending|Compiling|Running|Queuing|Testing|Skipped|Unknown)\\b/i);" +
-            "let status = knownStatus;" +
+            // Prefer a specific failure over Luogu's generic "Unaccepted"
+            // summary.  Otherwise a Wrong Answer record was projected as UKE.
+            "const specificStatus = pick(/\\b(Wrong Answer|Time Limit Exceeded|Memory Limit Exceeded|Runtime Error|Compile Error|Output Limit Exceeded|System Error|Skipped)\\b/i);" +
+            "const summaryStatus = pick(/\\b(Accepted|Unaccepted|Partially Accepted|Judging|Waiting|Pending|Compiling|Running|Queuing|Testing|Unknown)\\b/i);" +
+            "let status = specificStatus || summaryStatus;" +
+            "if (!specificStatus) {" +
+            " const cnSpecific = pick(/(答案错误|编译错误|运行错误|内存超限|输出超限|系统错误|超时)/);" +
+            " if (cnSpecific) {" +
+            "  const mapped = {'答案错误':'Wrong Answer','编译错误':'Compile Error','运行错误':'Runtime Error','超时':'Time Limit Exceeded','内存超限':'Memory Limit Exceeded','输出超限':'Output Limit Exceeded','系统错误':'System Error'};" +
+            "  status = mapped[cnSpecific] || cnSpecific;" +
+            " }" +
+            "}" +
             "if (!status) {" +
             " const label = text.match(/(?:评测状态|状态)\\s*\\n?\\s*([^\\n]{2,40})/);" +
             " if (label) {" +
@@ -1807,8 +1819,14 @@ Dialog {
                 return
             if (root.autoPhase === "OpeningOfficialPage"
                     || root.autoPhase === "WaitingForEditor") {
-                root.autoPhase = "Failed"
-                root.autoMessage = "洛谷官方提交页加载超时。请检查网络后再次点击提交；不会自动重复提交。"
+                if (root.pageLoadRetries < 2) {
+                    root.pageLoadRetries++
+                    root.autoMessage = "官方页面加载较慢，继续等待；不会重复提交。"
+                    openPageTimer.restart()
+                    return
+                }
+                root.autoPhase = "ManualRequired"
+                root.autoMessage = "官方页面长时间未加载完成，未确认本次提交；请检查网络后重试。"
                 captchaProbeTimer.stop()
                 autoConfirmTimer.stop()
             }
@@ -1959,12 +1977,9 @@ Dialog {
         onTriggered: {
             if (!root.autoActive || root.recordId.length === 0)
                 return
-            if (root.judgePolls++ > 80) {
-                root.judgeStatus = "Unknown"
-                root.autoPhase = "Finished"
-                root.autoMessage = "评测查询超时，请打开官方记录查看最终结果。"
-                return
-            }
+            // Do not turn a slow judge into an invented UKE/Unknown verdict.
+            // Keep the inline button in Judging and keep polling until the
+            // official record exposes a terminal status.
             // The Luogu record page can be opened while the judge is still
             // running and its DOM may not update by itself.  Reload it before
             // reading again; otherwise the native card stays "Judging" even

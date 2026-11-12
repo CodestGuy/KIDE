@@ -58,6 +58,7 @@ private:
     void setJudging();
     void showVerdict(const QString &label, const QString &background,
                      const QString &foreground);
+    void showError(const QString &phase);
     void showAccepted();
     void applyOutputs(const QString &label, const QString &background,
                       const QString &foreground, const QString &state,

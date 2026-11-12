@@ -254,14 +254,6 @@ ApplicationWindow {
     }
 
     Connections {
-        target: SubmissionVerdict
-        function onErrorReported(message) {
-            if (message.length > 0)
-                toast.show(message, true)
-        }
-    }
-
-    Connections {
         target: problemSheet
         function onMinimizedChanged() {
             if (problemSheet.minimized)

@@ -138,14 +138,16 @@ private slots:
         };
         const QList<Case> cases = {
             {QStringLiteral("Wrong Answer"), QStringLiteral("WA"), QStringLiteral("#E74C3C")},
+            {QStringLiteral("Unaccepted"), QStringLiteral("未通过"), QStringLiteral("#E74C3C")},
+            {QStringLiteral("Partially Accepted"), QStringLiteral("部分"), QStringLiteral("#F39C12")},
             {QStringLiteral("Runtime Error"), QStringLiteral("RE"), QStringLiteral("#9D3DCF")},
             {QStringLiteral("Compile Error"), QStringLiteral("CE"), QStringLiteral("#FADB14")},
             {QStringLiteral("Time Limit Exceeded"), QStringLiteral("TLE"), QStringLiteral("#052242")},
             {QStringLiteral("Memory Limit Exceeded"), QStringLiteral("MLE"), QStringLiteral("#052242")},
             {QStringLiteral("Output Limit Exceeded"), QStringLiteral("OLE"), QStringLiteral("#052242")},
-            {QStringLiteral("System Error"), QStringLiteral("UKE"), QStringLiteral("#0E1D69")},
-            {QStringLiteral("Unknown"), QStringLiteral("UKE"), QStringLiteral("#0E1D69")},
-            {QString(), QStringLiteral("UKE"), QStringLiteral("#0E1D69")}
+            {QStringLiteral("System Error"), QStringLiteral("SE"), QStringLiteral("#6B4C9A")},
+            {QStringLiteral("Unknown"), QStringLiteral("未知"), QStringLiteral("#5A6473")},
+            {QString(), QStringLiteral("Judging"), QStringLiteral("#14558F")}
         };
         for (const auto &entry : cases) {
             SubmissionVerdictModel model;
@@ -177,8 +179,10 @@ private slots:
         model.observe(QStringLiteral("Failed"), QString(), QStringLiteral("网络连接失败"),
                       QStringLiteral("P1001"), QStringLiteral("P1001"),
                       QStringLiteral("luogu"), false);
-        QCOMPARE(model.label(), QStringLiteral("递交"));
-        QCOMPARE(model.state(), QStringLiteral("idle"));
+        QCOMPARE(model.label(), QStringLiteral("失败"));
+        QCOMPARE(model.state(), QStringLiteral("verdict"));
+        QVERIFY(model.clickEnabled());
+        QVERIFY(!model.busy());
         QCOMPARE(errors.count(), 1);
         QCOMPARE(errors.constFirst().constFirst().toString(),
                  QStringLiteral("网络连接失败"));

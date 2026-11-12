@@ -29,6 +29,14 @@ Verdict knownVerdict(const QString &status)
     if (value == QStringLiteral("wrong answer") || value == QStringLiteral("答案错误"))
         return {QStringLiteral("WA"), QStringLiteral("#E74C3C"),
                 QStringLiteral("#FFFFFF"), QStringLiteral("wrongAnswer")};
+    if (value == QStringLiteral("unaccepted") || value == QStringLiteral("未通过"))
+        return {QStringLiteral("未通过"), QStringLiteral("#E74C3C"),
+                QStringLiteral("#FFFFFF"), QStringLiteral("unaccepted")};
+    if (value == QStringLiteral("partially accepted")
+        || value == QStringLiteral("部分通过")) {
+        return {QStringLiteral("部分"), QStringLiteral("#F39C12"),
+                QStringLiteral("#15181E"), QStringLiteral("partiallyAccepted")};
+    }
     if (value == QStringLiteral("runtime error") || value == QStringLiteral("运行错误"))
         return {QStringLiteral("RE"), QStringLiteral("#9D3DCF"),
                 QStringLiteral("#FFFFFF"), QStringLiteral("runtimeError")};
@@ -48,6 +56,15 @@ Verdict knownVerdict(const QString &status)
         return {QStringLiteral("OLE"), QStringLiteral("#052242"),
                 QStringLiteral("#F2F6FF"), QStringLiteral("outputLimitExceeded")};
     }
+    if (value == QStringLiteral("system error") || value == QStringLiteral("系统错误"))
+        return {QStringLiteral("SE"), QStringLiteral("#6B4C9A"),
+                QStringLiteral("#FFFFFF"), QStringLiteral("systemError")};
+    if (value == QStringLiteral("skipped") || value == QStringLiteral("跳过"))
+        return {QStringLiteral("跳过"), QStringLiteral("#5A6473"),
+                QStringLiteral("#FFFFFF"), QStringLiteral("skipped")};
+    if (value == QStringLiteral("unknown") || value == QStringLiteral("未知"))
+        return {QStringLiteral("未知"), QStringLiteral("#5A6473"),
+                QStringLiteral("#FFFFFF"), QStringLiteral("unknown")};
     if (!value.isEmpty())
         qWarning().noquote() << "submission verdict: unknown terminal status" << value;
     return {QStringLiteral("UKE"), QStringLiteral("#0E1D69"),
@@ -136,7 +153,13 @@ void SubmissionVerdictModel::observe(const QString &phase,
 
     if (phase == QStringLiteral("Finished")) {
         m_beginTimer.stop();
-        if (!status.trimmed().isEmpty() && ongoingStatus(status)) {
+        if (status.trimmed().isEmpty()) {
+            // An empty final status is not an Unknown Error.  Keep the inline
+            // control in the waiting state instead of inventing a verdict.
+            setJudging();
+            return;
+        }
+        if (ongoingStatus(status)) {
             setJudging();
             return;
         }
@@ -161,7 +184,10 @@ void SubmissionVerdictModel::observe(const QString &phase,
             qWarning().noquote() << "submission verdict error:" << phase << message;
             emit errorReported(message);
         }
-        reset();
+        // Keep the failure on the submit button.  The QML toast is not used
+        // for submission state anymore; a transient page-load failure must
+        // not compete with the inline verdict.
+        showError(phase);
         return;
     }
 
@@ -226,6 +252,35 @@ void SubmissionVerdictModel::showVerdict(const QString &label,
 {
     m_state = State::Verdict;
     applyOutputs(label, background, foreground, QStringLiteral("verdict"), true, false);
+    m_resetTimer.start();
+}
+
+void SubmissionVerdictModel::showError(const QString &phase)
+{
+    QString label = QStringLiteral("失败");
+    QString background = QStringLiteral("#E74C3C");
+    QString foreground = QStringLiteral("#FFFFFF");
+    if (phase == QStringLiteral("ManualRequired")) {
+        label = QStringLiteral("手动");
+    } else if (phase == QStringLiteral("Cancelled")) {
+        label = QStringLiteral("取消");
+        background = QStringLiteral("#5A6473");
+    } else if (phase == QStringLiteral("NeedLogin")) {
+        label = QStringLiteral("登录");
+        background = QStringLiteral("#14558F");
+    } else if (phase == QStringLiteral("VerificationRequired")
+               || phase == QStringLiteral("CaptchaExtractionFailed")) {
+        label = QStringLiteral("验证");
+        background = QStringLiteral("#F39C12");
+        foreground = QStringLiteral("#15181E");
+    } else if (phase == QStringLiteral("SubmissionUnconfirmed")) {
+        label = QStringLiteral("待确认");
+        background = QStringLiteral("#F39C12");
+        foreground = QStringLiteral("#15181E");
+    }
+    m_state = State::Verdict;
+    applyOutputs(label, background, foreground, QStringLiteral("verdict"),
+                 true, false);
     m_resetTimer.start();
 }
 
