@@ -7,6 +7,7 @@
 #include "account/KideLoginPreferences.h"
 #include "account/KideRemoteApiConfig.h"
 #include "ac/AcStarAssetManager.h"
+#include "effects/ConfettiQuickItem.h"
 #include "luogu/LuoguCaptchaController.h"
 #include "oj/SubmissionVerdictModel.h"
 #include "oj/OJManager.h"
@@ -198,6 +199,7 @@ int main(int argc, char *argv[])
     qmlRegisterType<LineNumberGutter>("KIDE.Widgets", 1, 0, "LineNumberGutter");
     qmlRegisterType<WebView2Item>("KIDE.Web", 1, 0, "WebView2Item");
     qmlRegisterType<KStarFieldItem>("KIDE.KStars", 1, 0, "KStarField");
+    qmlRegisterType<ConfettiQuickItem>("KIDE.Effects", 1, 0, "ConfettiField");
 
     QQmlApplicationEngine engine;
     auto *captchaProvider = new CaptchaImageProvider;
