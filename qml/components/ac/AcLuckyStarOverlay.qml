@@ -38,6 +38,10 @@ Item {
     property bool settlementStatsVisible: false
     property bool awaitingAwardSkin: false
     property bool flashFinished: false
+    property bool fpsProbeEnabled: false
+    property int fpsProbeFrames: 0
+    property real fpsProbeTotalMs: 0
+    property real fpsProbeMaxMs: 0
     signal dismissed()
 
     visible: active
@@ -84,11 +88,17 @@ Item {
 
     function beginFlash() {
         awardTimeout.stop()
+        fpsProbeFrames = 0
+        fpsProbeTotalMs = 0
+        fpsProbeMaxMs = 0
         resetSettlement()
         resetSubject()
         confetti.stop()
         confetti.opacity = 1
-        whiteFill.opacity = 0
+        whiteBase.visible = true
+        whiteBase.opacity = 0
+        whiteFill.visible = false
+        whiteFill.opacity = 1
         whiteFill.progress = 0
         glow.opacity = 0
         glow.scale = 0.10
@@ -148,6 +158,9 @@ Item {
         resetSettlement()
         resetSubject()
         confetti.stop()
+        whiteBase.visible = false
+        whiteBase.opacity = 0
+        whiteFill.visible = true
         whiteFill.opacity = 1
         whiteFill.progress = Math.max(0, Math.min(1, value))
         acceptedWord.opacity = 1
@@ -228,18 +241,36 @@ Item {
         starAnim.stop()
         acceptedAnim.stop()
         confetti.stopEmission()
+        // The normal reward uses a cheap solid Rectangle.  Only Closing uses
+        // the corner ShaderEffect.  Both are full white at this instant, so
+        // switching layers cannot produce a visible flash.
+        whiteBase.visible = false
+        whiteBase.opacity = 0
+        whiteFill.visible = true
+        whiteFill.opacity = 1
+        whiteFill.progress = 0
         exitAnim.restart()
     }
 
-    // ---------------------------------------------------------------------
-    // The single white surface used for both entry and the four-corner exit.
-    // Transparent shader pixels reveal the real QML/native workspace below.
-    // ---------------------------------------------------------------------
+    // The fixed white layer used during flash, growth, cannons, and settlement.
+    // It is a normal Rectangle so the full-screen ShaderEffect is not sampled
+    // while the star is rotating/growing.
+    Rectangle {
+        id: whiteBase
+        anchors.fill: parent
+        color: "#FFFFFF"
+        opacity: 0
+        visible: root.state !== "idle"
+    }
+
+    // The single white surface used for the four-corner exit.  It is hidden
+    // until Closing; at progress 0 it is exactly the same full-white surface
+    // as whiteBase.
     ShaderEffect {
         id: whiteFill
         anchors.fill: parent
-        opacity: 0
-        visible: root.state !== "idle"
+        opacity: 1
+        visible: false
         property vector2d itemSize: Qt.vector2d(width, height)
         property real progress: 0
         property real feather: 24
@@ -277,7 +308,7 @@ Item {
         id: subjectLayer
         x: root.width * root.starCenterFraction - width / 2
         y: (root.height - height) / 2
-        width: root.subjectWidth
+        width: root.subjectMode === "accepted" ? root.subjectWidth : root.starSize
         height: root.starSize
         opacity: 1
 
@@ -496,7 +527,7 @@ Item {
         SequentialAnimation {
             PauseAnimation { duration: 300 }
             NumberAnimation {
-                target: whiteFill
+                target: whiteBase
                 property: "opacity"
                 from: 0; to: 1
                 duration: 200
@@ -655,7 +686,28 @@ Item {
         onActivated: root.dismiss()
     }
 
+    FrameAnimation {
+        id: fpsProbe
+        running: root.fpsProbeEnabled
+                 && (root.state === "flash" || root.state === "star")
+        onTriggered: {
+            if (!running || frameTime <= 0)
+                return
+            const ms = frameTime * 1000.0
+            root.fpsProbeFrames += 1
+            root.fpsProbeTotalMs += ms
+            root.fpsProbeMaxMs = Math.max(root.fpsProbeMaxMs, ms)
+        }
+    }
+
     onStateChanged: {
+        if (state === "waiting" && fpsProbeEnabled && fpsProbeFrames > 0) {
+            const avg = fpsProbeTotalMs / fpsProbeFrames
+            console.log("AC_FPS frames=" + fpsProbeFrames
+                        + " avg_ms=" + avg.toFixed(2)
+                        + " max_ms=" + fpsProbeMaxMs.toFixed(2)
+                        + " approx_fps=" + (1000.0 / avg).toFixed(1))
+        }
         if (state === "idle") {
             resetSettlement()
             resetSubject()
@@ -666,7 +718,10 @@ Item {
             confetti.stop()
             confetti.opacity = 1
             glow.opacity = 0
-            whiteFill.opacity = 0
+            whiteBase.visible = false
+            whiteBase.opacity = 0
+            whiteFill.visible = false
+            whiteFill.opacity = 1
             whiteFill.progress = 0
         }
     }

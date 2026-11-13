@@ -154,6 +154,9 @@ int main(int argc, char *argv[])
         QStringLiteral("ac-reward-demo-dismiss-delay"),
         QStringLiteral("Auto-dismiss the AC demo after <milliseconds> (test only)."),
         QStringLiteral("milliseconds"));
+    const QCommandLineOption acRewardDemoFpsOption(
+        QStringLiteral("ac-reward-demo-fps"),
+        QStringLiteral("Print frame timing during the AC demo (test only)."));
     parser.addOption(problemOption);
     parser.addOption(ojAccessOption);
     parser.addOption(webViewProbeOption);
@@ -172,6 +175,7 @@ int main(int argc, char *argv[])
     parser.addOption(acRewardDemoRepeatOption);
     parser.addOption(acRewardDemoExitProgressOption);
     parser.addOption(acRewardDemoDismissOption);
+    parser.addOption(acRewardDemoFpsOption);
     parser.addPositionalArgument(
         QStringLiteral("file"),
         QStringLiteral("C++ source file to open at startup (used by Explorer/Open With)."),

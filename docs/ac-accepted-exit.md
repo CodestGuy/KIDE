@@ -153,7 +153,34 @@ WaitingForDismiss
 
 截图底部是测试模式登录页，不是已登录 IDE；真实 WebView2 恢复未验证。
 
-## 7. 测试
+## 7. 旋转卡顿修复
+
+用户实际观看测试时发现星星旋转/放大阶段只有几帧。定位到的回归点：
+
+- 退出用的全屏 `ShaderEffect` 在 flash/star 阶段仍然可见；
+- `subjectLayer` 在星星模式下仍然绑定了 ACCEPTED 的 `implicitWidth`。
+
+修复：
+
+- flash/growth/cannon/settlement 阶段只使用普通白色 `Rectangle`；
+- `ShaderEffect` 只在 `Closing` 阶段显示，入口时白色层切换到 Shader 且 progress=0，视觉上完全连续；
+- 星星模式下 `subjectLayer.width` 固定为 `starSize`，不再依赖隐藏的 ACCEPTED 文本；
+- Shader 在正常展示阶段不参与采样，不产生每帧全屏片元开销。
+
+修复后在同一台 Windows 测试机上用 `FrameAnimation` 实测：
+
+```text
+--ac-reward-demo 1 --ac-reward-demo-fps
+
+AC_FPS frames=165 avg_ms=8.29 max_ms=8.89 approx_fps=120.6
+```
+
+这是 flash + 星星旋转/生长阶段的 165 个实际渲染帧；当前显示环境约为 120Hz。
+最慢帧 8.89ms，没有出现几十毫秒的单帧尖峰。
+
+该结果来自当前测试主机，**不是** i3-10100 + UHD 630 的性能数据。
+
+## 8. 测试
 
 - `tst_confetti` 新增 `stopEmissionKeepsCurrentParticlesAndSuppressesTheRightCannon`；
 - Debug CTest：22/22；
@@ -165,7 +192,7 @@ WaitingForDismiss
   - 实际 auto-dismiss 四角退出帧；
   - 退出后无残留白点/彩纸。
 
-## 8. 未验证
+## 9. 未验证
 
 - 真实洛谷 AC 的服务器 `newlyAwarded=false` 端到端；
 - 真实登录 KIDE + 洛谷后的 WebView2 四角显露；

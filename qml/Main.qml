@@ -87,6 +87,10 @@ ApplicationWindow {
         }
         return 0
     }
+    readonly property bool acRewardDemoFpsProbe: {
+        const args = Qt.application.arguments || []
+        return args.indexOf("--ac-reward-demo-fps") >= 0
+    }
 
     function makeFixtureProblems(count) {
         let list = []
@@ -888,6 +892,7 @@ ApplicationWindow {
         width: window.contentItem.width
         height: window.contentItem.height
         z: 30000
+        fpsProbeEnabled: window.acRewardDemoFpsProbe
         onDismissed: Qt.callLater(function() {
             // Do not leave focus on the disappeared overlay.
             editorPane.forceEditorFocus()
