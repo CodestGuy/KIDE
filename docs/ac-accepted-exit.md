@@ -167,6 +167,27 @@ WaitingForDismiss
 - 星星模式下 `subjectLayer.width` 固定为 `starSize`，不再依赖隐藏的 ACCEPTED 文本；
 - Shader 在正常展示阶段不参与采样，不产生每帧全屏片元开销。
 
+### 真实账号的第二个卡顿来源：异步皮肤纹理
+
+真实账号走服务器领取路径时，皮肤 URL 在服务器确认后才写入 `Image.source`。
+特殊纸星原图为 1024px 外部 PNG，`asynchronous: true` 时可能直到动画后段才完成解码，
+于是用户只看到“斜着的第一帧 + 最终正立的最后一帧”。
+
+修复：
+
+- 在 `Image.status === Image.Ready` 之前不启动 `starAnim`；
+- 白光保持，最多等待 2 秒；
+- 2 秒仍未就绪则使用纯色回退并启动，避免无限白屏；
+- 星星以 `opacity = 0.001` 参与 flash 阶段渲染，提前完成纹理上传；
+- `Image.Error` 时使用 QRC 纯色回退，不改变服务器永久 `skinId`；
+- 动画开始后不再切换纹理。
+
+使用真实特殊纸星 `red_star_1.png` 的受控帧：
+
+![特殊星小尺寸](<D:\KIDE\docs\screenshots\ac_special_star_growth_1.png>)
+
+![特殊星放大中](<D:\KIDE\docs\screenshots\ac_special_star_growth_2.png>)
+
 修复后在同一台 Windows 测试机上用 `FrameAnimation` 实测：
 
 ```text
@@ -177,6 +198,12 @@ AC_FPS frames=165 avg_ms=8.29 max_ms=8.89 approx_fps=120.6
 
 这是 flash + 星星旋转/生长阶段的 165 个实际渲染帧；当前显示环境约为 120Hz。
 最慢帧 8.89ms，没有出现几十毫秒的单帧尖峰。
+
+使用真实特殊纸星 `red_star_1.png` 时：
+
+```text
+AC_FPS frames=165 avg_ms=8.28 max_ms=8.87 approx_fps=120.8
+```
 
 该结果来自当前测试主机，**不是** i3-10100 + UHD 630 的性能数据。
 

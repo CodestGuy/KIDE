@@ -91,6 +91,14 @@ ApplicationWindow {
         const args = Qt.application.arguments || []
         return args.indexOf("--ac-reward-demo-fps") >= 0
     }
+    readonly property string acRewardDemoSkin: {
+        const args = Qt.application.arguments || []
+        for (let i = 0; i < args.length; ++i) {
+            if (args[i] === "--ac-reward-demo-skin" && i + 1 < args.length)
+                return args[i + 1]
+        }
+        return ""
+    }
 
     function makeFixtureProblems(count) {
         let list = []
@@ -869,7 +877,7 @@ ApplicationWindow {
             else if (acRewardDemoRepeat)
                 acLuckyStar.startAccepted(acRewardDemoDifficulty, "repeat")
             else
-                acLuckyStar.start(acRewardDemoDifficulty)
+                acLuckyStar.start(acRewardDemoDifficulty, acRewardDemoSkin)
             if (acRewardDemoDismissDelay > 0) {
                 acRewardDemoDismissTimer.interval = acRewardDemoDismissDelay
                 acRewardDemoDismissTimer.start()

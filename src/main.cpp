@@ -157,6 +157,10 @@ int main(int argc, char *argv[])
     const QCommandLineOption acRewardDemoFpsOption(
         QStringLiteral("ac-reward-demo-fps"),
         QStringLiteral("Print frame timing during the AC demo (test only)."));
+    const QCommandLineOption acRewardDemoSkinOption(
+        QStringLiteral("ac-reward-demo-skin"),
+        QStringLiteral("Use a specific paper-star image in the AC demo (test only)."),
+        QStringLiteral("source"));
     parser.addOption(problemOption);
     parser.addOption(ojAccessOption);
     parser.addOption(webViewProbeOption);
@@ -176,6 +180,7 @@ int main(int argc, char *argv[])
     parser.addOption(acRewardDemoExitProgressOption);
     parser.addOption(acRewardDemoDismissOption);
     parser.addOption(acRewardDemoFpsOption);
+    parser.addOption(acRewardDemoSkinOption);
     parser.addPositionalArgument(
         QStringLiteral("file"),
         QStringLiteral("C++ source file to open at startup (used by Explorer/Open With)."),

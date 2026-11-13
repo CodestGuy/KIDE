@@ -37,6 +37,7 @@ Item {
     property bool settlementStarted: false
     property bool settlementStatsVisible: false
     property bool awaitingAwardSkin: false
+    property bool awaitingSkinImage: false
     property bool flashFinished: false
     property bool fpsProbeEnabled: false
     property int fpsProbeFrames: 0
@@ -88,6 +89,8 @@ Item {
 
     function beginFlash() {
         awardTimeout.stop()
+        skinReadyTimeout.stop()
+        awaitingSkinImage = false
         fpsProbeFrames = 0
         fpsProbeTotalMs = 0
         fpsProbeMaxMs = 0
@@ -103,12 +106,16 @@ Item {
         glow.opacity = 0
         glow.scale = 0.10
         flashFinished = false
+        // Keep the image in the render list at a visually invisible alpha so
+        // its texture is uploaded before the rotation animation starts.
+        if (subjectMode === "star" || awaitingAwardSkin)
+            star.opacity = 0.001
         state = "flash"
         flashAnim.restart()
     }
 
     // Demo/preview-only path.  This is the only remaining local 80/20 roll.
-    function start(value) {
+    function start(value, sourceOverride) {
         if (state !== "idle")
             return
         difficulty = value
@@ -116,7 +123,8 @@ Item {
         subjectMode = "star"
         awardOutcome = "new"
         awaitingAwardSkin = false
-        star.source = sourceFor(value)
+        star.source = (sourceOverride && sourceOverride.length > 0)
+                      ? sourceOverride : sourceFor(value)
         beginFlash()
     }
 
@@ -130,6 +138,8 @@ Item {
         subjectMode = "pending"
         awardOutcome = "unconfirmed"
         awaitingAwardSkin = true
+        // Preload the safe fallback while the server request is in flight.
+        star.source = fallbackSource
         beginFlash()
         awardTimeout.start()
     }
@@ -184,15 +194,48 @@ Item {
         if (state !== "flash")
             return
         if (subjectMode === "star") {
+            // Loading a server-selected 1024px paper texture can take longer
+            // than the animation itself.  Do not start the rotation until the
+            // texture is ready; otherwise the user sees only its first and
+            // last decoded frames.
+            if (star.status !== Image.Ready) {
+                if (star.status === Image.Error && fallbackSource.length > 0
+                        && star.source !== fallbackSource) {
+                    star.source = fallbackSource
+                }
+                awaitingSkinImage = true
+                skinReadyTimeout.start()
+                return
+            }
+            awaitingSkinImage = false
+            skinReadyTimeout.stop()
             state = "star"
             starAnim.restart()
         } else if (subjectMode === "accepted") {
+            awaitingSkinImage = false
+            skinReadyTimeout.stop()
             state = "star"
             acceptedAnim.restart()
         } else {
             // The bounded wait should already have converted this to accepted;
             // this is a defensive path for a malformed server response.
             applyAwardSkin("", "accepted", "unconfirmed")
+        }
+    }
+
+    // Called by star.onStatusChanged once the selected texture is decoded.
+    function startStarWhenReady() {
+        if (!awaitingSkinImage || state !== "flash")
+            return
+        if (star.status === Image.Ready) {
+            awaitingSkinImage = false
+            skinReadyTimeout.stop()
+            state = "star"
+            starAnim.restart()
+        } else if (star.status === Image.Error && fallbackSource.length > 0
+                   && star.source !== fallbackSource) {
+            // Let the QRC fallback load; this does not change the server award.
+            star.source = fallbackSource
         }
     }
 
@@ -204,9 +247,13 @@ Item {
         if (mode === "star") {
             if (source.length > 0)
                 star.source = source
+            star.opacity = 0.001
+            awaitingSkinImage = true
         } else {
             acceptedWord.opacity = 0
             acceptedWord.scale = 0.15
+            awaitingSkinImage = false
+            skinReadyTimeout.stop()
         }
         awaitingAwardSkin = false
         awardTimeout.stop()
@@ -240,6 +287,8 @@ Item {
         statsRevealAnim.stop()
         starAnim.stop()
         acceptedAnim.stop()
+        skinReadyTimeout.stop()
+        awaitingSkinImage = false
         confetti.stopEmission()
         // The normal reward uses a cheap solid Rectangle.  Only Closing uses
         // the corner ShaderEffect.  Both are full white at this instant, so
@@ -324,9 +373,11 @@ Item {
             scale: 0.12
             rotation: root.entranceAngle
             source: "assets/plain_gray.png"
-            visible: root.subjectMode === "star"
+            visible: root.subjectMode === "star" || root.awaitingAwardSkin
 
             onStatusChanged: {
+                if (root.awaitingSkinImage)
+                    root.startStarWhenReady()
                 // A corrupt/removed library file must not leave the reward
                 // blank.  Only swap while the white flash still covers it.
                 if (status === Image.Error && root.state === "flash"
@@ -552,6 +603,24 @@ Item {
         }
     }
 
+    Timer {
+        id: skinReadyTimeout
+        interval: 2000
+        repeat: false
+        onTriggered: {
+            if (!root.awaitingSkinImage || root.state !== "flash")
+                return
+            // Bounded visual fallback: the server award is unchanged, but a
+            // missing/slow texture must not hold the user on white forever.
+            if (root.fallbackSource.length > 0
+                    && root.star.source !== root.fallbackSource)
+                root.star.source = root.fallbackSource
+            root.awaitingSkinImage = false
+            root.state = "star"
+            root.starAnim.restart()
+        }
+    }
+
     ParallelAnimation {
         id: starAnim
         NumberAnimation {
@@ -712,7 +781,9 @@ Item {
             resetSettlement()
             resetSubject()
             awardTimeout.stop()
+            skinReadyTimeout.stop()
             awaitingAwardSkin = false
+            awaitingSkinImage = false
             flashFinished = false
             AcSettlement.clearReward()
             confetti.stop()
