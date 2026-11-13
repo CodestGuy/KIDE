@@ -14,6 +14,9 @@ Item {
     property string state: "idle" // idle | flash | star | waiting | closing
     property string rewardKind: "star" // star | accepted | pending
     property string awardOutcome: "unconfirmed" // new | repeat | unconfirmed
+    property string announcementKind: "none" // none | plain | special
+    property bool announcementShown: false
+    property real announcementOffset: 12
     property real entranceAngle: 0
     property string fallbackSource: ""
     readonly property bool active: state !== "idle"
@@ -67,6 +70,25 @@ Item {
         acceptedWord.scale = 0.15
     }
 
+    function resetAnnouncementVisual() {
+        announcementAnim.stop()
+        announcementShown = false
+        announcementOffset = 12
+        rewardAnnouncement.opacity = 0
+        rewardAnnouncement.scale = 0.965
+    }
+
+    function revealAnnouncement() {
+        if (announcementKind === "none" || announcementShown
+                || state !== "waiting")
+            return
+        announcementShown = true
+        announcementOffset = 12
+        rewardAnnouncement.opacity = 0
+        rewardAnnouncement.scale = 0.965
+        announcementAnim.restart()
+    }
+
     function resetSettlement() {
         settlementDelayTimer.stop()
         dividerStartTimer.stop()
@@ -93,6 +115,7 @@ Item {
         fpsProbeMaxMs = 0
         resetSettlement()
         resetSubject()
+        resetAnnouncementVisual()
         confetti.stop()
         confetti.opacity = 1
         whiteBase.visible = true
@@ -112,13 +135,15 @@ Item {
     }
 
     // Demo/preview-only path.  This is the only remaining local 80/20 roll.
-    function start(value, sourceOverride) {
+    function start(value, sourceOverride, announcement) {
         if (state !== "idle")
             return
         difficulty = value
         fallbackSource = spriteFor(value)
         rewardKind = "star"
         awardOutcome = "new"
+        announcementKind = (announcement === "plain" || announcement === "special")
+                           ? announcement : "none"
         awaitingAwardSkin = false
         star.source = (sourceOverride && sourceOverride.length > 0)
                       ? sourceOverride : sourceFor(value)
@@ -133,6 +158,7 @@ Item {
         fallbackSource = spriteFor(value)
         rewardKind = "pending"
         awardOutcome = "unconfirmed"
+        announcementKind = "none"
         awaitingAwardSkin = true
         star.source = fallbackSource
         beginFlash()
@@ -146,6 +172,7 @@ Item {
         fallbackSource = spriteFor(value)
         rewardKind = "accepted"
         awardOutcome = outcome.length > 0 ? outcome : "unconfirmed"
+        announcementKind = "none"
         awaitingAwardSkin = false
         beginFlash()
     }
@@ -157,9 +184,11 @@ Item {
         difficulty = 3
         rewardKind = "accepted"
         awardOutcome = "unconfirmed"
+        announcementKind = "none"
         awaitingAwardSkin = false
         resetSettlement()
         resetSubject()
+        resetAnnouncementVisual()
         confetti.stop()
         whiteBase.visible = false
         whiteBase.opacity = 0
@@ -233,11 +262,15 @@ Item {
         }
     }
 
-    function applyAwardSkin(source, mode, outcome) {
+    function applyAwardSkin(source, mode, outcome, skinKind) {
         if (state !== "flash")
             return
         rewardKind = mode
         awardOutcome = outcome
+        announcementKind = (mode === "star" && outcome === "new"
+                            && (skinKind === "plain" || skinKind === "special"))
+                           ? skinKind : "none"
+        resetAnnouncementVisual()
         if (mode === "star") {
             if (source.length > 0)
                 star.source = source
@@ -269,6 +302,7 @@ Item {
         statsRevealAnim.stop()
         starAnim.stop()
         acceptedAnim.stop()
+        announcementAnim.stop()
         skinReadyTimeout.stop()
         awaitingSkinImage = false
         confetti.stopEmission()
@@ -462,6 +496,60 @@ Item {
         }
     }
 
+    // One quiet line, horizontally centred in the client area.  It is a
+    // sibling of the settlement content and does not participate in subject
+    // layout.  The highlighted phrase comes from the official skin kind.
+    Text {
+        id: rewardAnnouncement
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: root.height * 0.17 - height / 2 + root.announcementOffset
+        width: implicitWidth
+        height: implicitHeight
+        text: root.announcementKind === "special"
+              ? "你找到了一个<font color=\"#B18438\">独特K星</font>！"
+              : "你找到了一颗<font color=\"#29865F\">新的K星</font>！"
+        textFormat: Text.StyledText
+        wrapMode: Text.NoWrap
+        color: "#304052"
+        font.family: "Microsoft YaHei UI"
+        font.pixelSize: Math.round(Math.max(23, Math.min(30,
+                                                      root.width * 0.0175)))
+        font.weight: Font.DemiBold
+        font.letterSpacing: 0.4
+        smooth: true
+        opacity: 0
+        scale: 0.965
+        visible: root.announcementKind !== "none"
+    }
+
+    ParallelAnimation {
+        id: announcementAnim
+        NumberAnimation {
+            target: rewardAnnouncement
+            property: "opacity"
+            from: 0
+            to: 1
+            duration: 300
+            easing.type: Easing.OutCubic
+        }
+        NumberAnimation {
+            target: root
+            property: "announcementOffset"
+            from: 12
+            to: 0
+            duration: 460
+            easing.type: Easing.OutCubic
+        }
+        NumberAnimation {
+            target: rewardAnnouncement
+            property: "scale"
+            from: 0.965
+            to: 1.0
+            duration: 460
+            easing.type: Easing.OutCubic
+        }
+    }
+
     NumberAnimation {
         id: starMoveAnim
         target: root
@@ -530,6 +618,7 @@ Item {
                 return
             root.settlementStatsVisible = true
             statsRevealAnim.restart()
+            root.revealAnnouncement()
         }
     }
 
@@ -699,6 +788,13 @@ Item {
             easing.type: Easing.OutCubic
         }
         NumberAnimation {
+            target: rewardAnnouncement
+            property: "opacity"
+            to: 0
+            duration: 210
+            easing.type: Easing.OutCubic
+        }
+        NumberAnimation {
             target: confetti
             property: "opacity"
             to: 0
@@ -765,6 +861,8 @@ Item {
         if (state === "idle") {
             resetSettlement()
             resetSubject()
+            resetAnnouncementVisual()
+            announcementKind = "none"
             awardTimeout.stop()
             skinReadyTimeout.stop()
             awaitingAwardSkin = false

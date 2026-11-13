@@ -36,6 +36,10 @@ public:
     Q_INVOKABLE void claim(const QString &oj, const QString &problemId,
                            const QString &recordId, int difficulty,
                            const QString &externalUid);
+    Q_INVOKABLE QString skinKind(const QString &skinId) const
+    {
+        return m_model.kindForSkin(skinId);
+    }
 
 signals:
     void loadingChanged();

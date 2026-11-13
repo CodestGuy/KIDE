@@ -99,6 +99,11 @@ private slots:
         QVERIFY(thumb.startsWith(QStringLiteral("file:")));
         QVERIFY(QFileInfo(QUrl(thumb).toLocalFile()).exists());
         QCOMPARE(model.assetForSkin(QStringLiteral("not:a:skin")), QString());
+        QCOMPARE(model.kindForSkin(QStringLiteral("kstar:plain:red")),
+                 QStringLiteral("plain"));
+        QCOMPARE(model.kindForSkin(QStringLiteral("kstar:special:red:000001")),
+                 QStringLiteral("special"));
+        QCOMPARE(model.kindForSkin(QStringLiteral("not:a:skin")), QString());
     }
 };
 

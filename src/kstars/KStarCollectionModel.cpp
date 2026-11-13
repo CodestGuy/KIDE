@@ -217,6 +217,11 @@ QString KStarCollectionModel::thumbnailForSkin(const QString &skinId) const
     return m_skins.value(skinId).thumbnail;
 }
 
+QString KStarCollectionModel::kindForSkin(const QString &skinId) const
+{
+    return m_skins.value(skinId).kind;
+}
+
 QString KStarCollectionModel::plainAssetForColor(const QString &color) const
 {
     const QString id = QStringLiteral("kstar:plain:%1").arg(color);

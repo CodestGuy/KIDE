@@ -85,6 +85,7 @@ public:
     Q_INVOKABLE void applyFixture(int count);
     Q_INVOKABLE QString assetForSkin(const QString &skinId) const;
     Q_INVOKABLE QString thumbnailForSkin(const QString &skinId) const;
+    Q_INVOKABLE QString kindForSkin(const QString &skinId) const;
     Q_INVOKABLE QString plainAssetForColor(const QString &color) const;
 
 signals:

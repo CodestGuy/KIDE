@@ -103,6 +103,14 @@ ApplicationWindow {
         const args = Qt.application.arguments || []
         return args.indexOf("--ac-reward-demo-pending") >= 0
     }
+    readonly property string acRewardDemoKind: {
+        const args = Qt.application.arguments || []
+        for (let i = 0; i < args.length; ++i) {
+            if (args[i] === "--ac-reward-demo-kind" && i + 1 < args.length)
+                return args[i + 1] === "special" ? "special" : "plain"
+        }
+        return "plain"
+    }
 
     function makeFixtureProblems(count) {
         let list = []
@@ -779,7 +787,8 @@ ApplicationWindow {
                 return
             if (ok) {
                 if (newlyAwarded)
-                    acLuckyStar.applyAwardSkin(asset, "star", "new")
+                    acLuckyStar.applyAwardSkin(asset, "star", "new",
+                                               KStars.skinKind(skinId))
                 else
                     acLuckyStar.applyAwardSkin("", "accepted", "repeat")
             } else {
@@ -884,7 +893,8 @@ ApplicationWindow {
             else if (acRewardDemoRepeat)
                 acLuckyStar.startAccepted(acRewardDemoDifficulty, "repeat")
             else
-                acLuckyStar.start(acRewardDemoDifficulty, acRewardDemoSkin)
+                acLuckyStar.start(acRewardDemoDifficulty, acRewardDemoSkin,
+                                  acRewardDemoKind)
             if (acRewardDemoDismissDelay > 0) {
                 acRewardDemoDismissTimer.interval = acRewardDemoDismissDelay
                 acRewardDemoDismissTimer.start()
@@ -898,7 +908,8 @@ ApplicationWindow {
         repeat: false
         onTriggered: {
             if (acLuckyStar.active)
-                acLuckyStar.applyAwardSkin(acRewardDemoSkin, "star", "new")
+                acLuckyStar.applyAwardSkin(acRewardDemoSkin, "star", "new",
+                                           acRewardDemoKind)
         }
     }
 

@@ -164,6 +164,10 @@ int main(int argc, char *argv[])
     const QCommandLineOption acRewardDemoPendingOption(
         QStringLiteral("ac-reward-demo-pending"),
         QStringLiteral("Simulate the asynchronous server-confirmed star path (test only)."));
+    const QCommandLineOption acRewardDemoKindOption(
+        QStringLiteral("ac-reward-demo-kind"),
+        QStringLiteral("Announcement kind for the AC demo: plain or special (test only)."),
+        QStringLiteral("kind"));
     parser.addOption(problemOption);
     parser.addOption(ojAccessOption);
     parser.addOption(webViewProbeOption);
@@ -185,6 +189,7 @@ int main(int argc, char *argv[])
     parser.addOption(acRewardDemoFpsOption);
     parser.addOption(acRewardDemoSkinOption);
     parser.addOption(acRewardDemoPendingOption);
+    parser.addOption(acRewardDemoKindOption);
     parser.addPositionalArgument(
         QStringLiteral("file"),
         QStringLiteral("C++ source file to open at startup (used by Explorer/Open With)."),
