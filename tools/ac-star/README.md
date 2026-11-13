@@ -1,5 +1,11 @@
 # KIDE AC white-light lucky star
 
+> **2026-11-13 update:** production now uses nine official-colour QRC plain
+> stars with an 80/20 plain-vs-special-paper decision.  See
+> [`docs/ac-star-rarity.md`](../../docs/ac-star-rarity.md).  The older sections
+> below describe the original white-light overlay and the now-superseded
+> pastel palette; they are kept as history.
+
 A 2D-only AC reward overlay. No Blender, no Qt Quick 3D, no 3D mesh, no
 additional server communication.
 
@@ -57,36 +63,37 @@ Fix:
 
 - `qml/components/ac/AcLuckyStarOverlay.qml` — overlay, state machine, click
   dismissal, Esc support.
-- `qml/components/ac/assets/star_*.png` — pre-rendered pseudo-3D star sprites.
+- `qml/components/ac/assets/plain_*.png` — permanent QRC, official-colour
+  folded-paper star sprites.
 - `qml/components/ac/assets/white_flash.png` — radial white-light sprite.
-- `tools/ac-star/generate_star_sprites.py` — reproducible sprite generator.
-- `tools/ac-star/gui_star_1..8.png` — actual GUI captures for the eight Luogu
-  difficulties.
-- `tools/ac-star/colors_contact.png` — colour contact sheet.
-- `tools/ac-star/gui_after_click.png` — actual capture after dismissing; the
-  original login surface is intact.
-- `tools/ac-star/gui_flash.png` — actual capture during the radial white-light
-  transition.
-- `tools/ac-star/release_star.png` — actual Release-build overlay capture.
+- `tools/ac-star/art/generate_plain_stars.py` — canonical generator for the
+  official-colour plain stars and the comparison sheet.
+- `tools/ac-star/generate_star_sprites.py` — historical procedural sprite
+  generator, no longer used for production.
+- `tools/ac-star/gui_star_1..8.png` — historical GUI captures for the old
+  eight-colour palette.
 
 ## Difficulty colours
 
-The existing `SolvedProblemsRepository::difficultyColor` table is reused:
+Current production colors are the live Luogu label colors, verified on
+2026-11-13:
 
 ```text
-0 #8C8C8C  unknown/neutral
-1 #E74C3C  red
-2 #F39C12  orange
-3 #F1C40F  yellow
-4 #2ECC71  green
-5 #1ABC9C  teal
+0 #BFBFBF  unknown/neutral
+1 #FE4C61  red
+2 #F39C11  orange
+3 #FFC116  yellow
+4 #52C41A  green
+5 #13C2C2  cyan
 6 #3498DB  blue
-7 #9B59B6  purple
-8 #2C3E50  dark blue-black
+7 #9D3DCF  purple
+8 #0E1D69  black
 ```
 
-No network request is made to obtain difficulty. An unknown difficulty uses the
-neutral sprite.
+The old values `#8C8C8C`, `#E74C3C`, `#F39C12`, `#F1C40F`, `#2ECC71`,
+`#1ABC9C`, `#9B59B6`, `#2C3E50` are retired for rewards.  The 80% plain branch
+uses the QRC `plain_*.png`; only the 20% special branch reads the external
+paper-star library.
 
 ## Artwork
 
@@ -110,7 +117,9 @@ D:\KIDE\.tools\python\cmake\data\bin\cmake.exe --build D:\KIDE\build --parallel 
 D:\KIDE\.tools\python\cmake\data\bin\ctest.exe --test-dir D:\KIDE\build --output-on-failure
 ```
 
-Debug build passed. CTest: **18/18 passed**.
+Debug build passed. CTest: **20/20 passed** for the current tree.  The focused
+`tst_acstarassets` suite covers the 80/20 decision, official colors, missing
+folders, and damaged assets.
 
 A Release build was also produced at `D:\KIDE\build-release\KIDE.exe` and its
 overlay was run visually. It is not a deployed/released binary and

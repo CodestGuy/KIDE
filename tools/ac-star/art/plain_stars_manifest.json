@@ -1,0 +1,159 @@
+{
+  "source_date": "2026-11-13",
+  "colors_source": "https://www.luogu.com.cn/problem/list",
+  "stars": [
+    {
+      "color": "gray",
+      "base_hex": "#BFBFBF",
+      "output": "qml/components/ac/assets/plain_gray.png",
+      "source": "tools/ac-star/art/final/star_gray.png",
+      "median_body_rgb": [
+        191,
+        191,
+        191
+      ],
+      "bbox": [
+        118,
+        116,
+        943,
+        890
+      ]
+    },
+    {
+      "color": "red",
+      "base_hex": "#FE4C61",
+      "output": "qml/components/ac/assets/plain_red.png",
+      "source": "tools/ac-star/art/final/star_red.png",
+      "median_body_rgb": [
+        254,
+        76,
+        97
+      ],
+      "bbox": [
+        118,
+        116,
+        943,
+        890
+      ]
+    },
+    {
+      "color": "orange",
+      "base_hex": "#F39C11",
+      "output": "qml/components/ac/assets/plain_orange.png",
+      "source": "tools/ac-star/art/final/star_orange.png",
+      "median_body_rgb": [
+        243,
+        156,
+        17
+      ],
+      "bbox": [
+        118,
+        116,
+        943,
+        890
+      ]
+    },
+    {
+      "color": "yellow",
+      "base_hex": "#FFC116",
+      "output": "qml/components/ac/assets/plain_yellow.png",
+      "source": "tools/ac-star/art/final/star_yellow.png",
+      "median_body_rgb": [
+        255,
+        193,
+        22
+      ],
+      "bbox": [
+        118,
+        116,
+        943,
+        890
+      ]
+    },
+    {
+      "color": "green",
+      "base_hex": "#52C41A",
+      "output": "qml/components/ac/assets/plain_green.png",
+      "source": "tools/ac-star/art/final/star_green.png",
+      "median_body_rgb": [
+        82,
+        196,
+        26
+      ],
+      "bbox": [
+        118,
+        116,
+        943,
+        890
+      ]
+    },
+    {
+      "color": "cyan",
+      "base_hex": "#13C2C2",
+      "output": "qml/components/ac/assets/plain_cyan.png",
+      "source": "tools/ac-star/art/final/star_teal.png",
+      "median_body_rgb": [
+        19,
+        194,
+        194
+      ],
+      "bbox": [
+        118,
+        116,
+        943,
+        890
+      ]
+    },
+    {
+      "color": "blue",
+      "base_hex": "#3498DB",
+      "output": "qml/components/ac/assets/plain_blue.png",
+      "source": "tools/ac-star/art/final/star_blue.png",
+      "median_body_rgb": [
+        52,
+        152,
+        219
+      ],
+      "bbox": [
+        118,
+        116,
+        943,
+        890
+      ]
+    },
+    {
+      "color": "purple",
+      "base_hex": "#9D3DCF",
+      "output": "qml/components/ac/assets/plain_purple.png",
+      "source": "tools/ac-star/art/final/star_purple.png",
+      "median_body_rgb": [
+        157,
+        61,
+        207
+      ],
+      "bbox": [
+        118,
+        116,
+        943,
+        890
+      ]
+    },
+    {
+      "color": "black",
+      "base_hex": "#0E1D69",
+      "output": "qml/components/ac/assets/plain_black.png",
+      "source": "tools/ac-star/art/final/star_black.png",
+      "median_body_rgb": [
+        14,
+        29,
+        105
+      ],
+      "bbox": [
+        118,
+        116,
+        943,
+        890
+      ]
+    }
+  ]
+}

@@ -30,6 +30,14 @@ QString fileNameOf(const QString &url)
 {
     return QFileInfo(QUrl(url).toLocalFile()).fileName();
 }
+
+void writeRedFolder(const QDir &root, int count)
+{
+    QVERIFY(root.mkpath(QStringLiteral("red")));
+    for (int i = 1; i <= count; ++i)
+        writeStar(root.filePath(QStringLiteral("red/red_star_%1.png").arg(i)),
+                  Qt::red);
+}
 }
 
 class AcStarAssetManagerTest : public QObject
@@ -37,18 +45,103 @@ class AcStarAssetManagerTest : public QObject
     Q_OBJECT
 
 private slots:
-    void mapsDifficultyToColor()
+    void mapsDifficultyToOfficialColors()
     {
-        QCOMPARE(AcStarAssetManager::colorForDifficultyValue(0),
-                 QStringLiteral("gray"));
-        QCOMPARE(AcStarAssetManager::colorForDifficultyValue(1),
-                 QStringLiteral("red"));
-        QCOMPARE(AcStarAssetManager::colorForDifficultyValue(5),
-                 QStringLiteral("cyan"));
-        QCOMPARE(AcStarAssetManager::colorForDifficultyValue(8),
-                 QStringLiteral("black"));
+        const QStringList expectedColors = {
+            QStringLiteral("gray"), QStringLiteral("red"),
+            QStringLiteral("orange"), QStringLiteral("yellow"),
+            QStringLiteral("green"), QStringLiteral("cyan"),
+            QStringLiteral("blue"), QStringLiteral("purple"),
+            QStringLiteral("black")
+        };
+        const QStringList expectedHex = {
+            QStringLiteral("#BFBFBF"), QStringLiteral("#FE4C61"),
+            QStringLiteral("#F39C11"), QStringLiteral("#FFC116"),
+            QStringLiteral("#52C41A"), QStringLiteral("#13C2C2"),
+            QStringLiteral("#3498DB"), QStringLiteral("#9D3DCF"),
+            QStringLiteral("#0E1D69")
+        };
+        QCOMPARE(expectedColors.size(), 9);
+        for (int difficulty = 0; difficulty <= 8; ++difficulty) {
+            QCOMPARE(AcStarAssetManager::colorForDifficultyValue(difficulty),
+                     expectedColors.at(difficulty));
+            QCOMPARE(AcStarAssetManager::baseColorForDifficultyValue(difficulty),
+                     expectedHex.at(difficulty));
+        }
         QCOMPARE(AcStarAssetManager::colorForDifficultyValue(99),
                  QStringLiteral("gray"));
+    }
+
+    void permanentPlainStarsAreAddressable()
+    {
+        const QStringList expectedNames = {
+            QStringLiteral("plain_gray.png"), QStringLiteral("plain_red.png"),
+            QStringLiteral("plain_orange.png"), QStringLiteral("plain_yellow.png"),
+            QStringLiteral("plain_green.png"), QStringLiteral("plain_cyan.png"),
+            QStringLiteral("plain_blue.png"), QStringLiteral("plain_purple.png"),
+            QStringLiteral("plain_black.png")
+        };
+        for (int difficulty = 0; difficulty <= 8; ++difficulty) {
+            const QString plain = AcStarAssetManager().plainStar(difficulty);
+            QVERIFY2(plain.endsWith(QStringLiteral("assets/") + expectedNames.at(difficulty)),
+                     qPrintable(plain));
+            QVERIFY(plain.startsWith(QStringLiteral("qrc:/")));
+        }
+    }
+
+    void specialRollBoundariesAreExact()
+    {
+        for (int roll = 0; roll <= 19; ++roll)
+            QVERIFY(AcStarAssetManager::isSpecialRoll(roll));
+        for (int roll = 20; roll <= 99; ++roll)
+            QVERIFY(!AcStarAssetManager::isSpecialRoll(roll));
+        QVERIFY(!AcStarAssetManager::isSpecialRoll(-1));
+        QVERIFY(AcStarAssetManager::appearanceForRoll(0)
+                == AcStarAssetManager::Appearance::Special);
+        QVERIFY(AcStarAssetManager::appearanceForRoll(20)
+                == AcStarAssetManager::Appearance::Plain);
+    }
+
+    void integerRollMappingIsTwentyEighty()
+    {
+        QTemporaryDir tmp;
+        QVERIFY(tmp.isValid());
+        writeRedFolder(QDir(tmp.path()), 4);
+        AcStarAssetManager manager;
+        manager.setRootPathForTesting(tmp.path());
+
+        int special = 0;
+        int plain = 0;
+        for (int roll = 0; roll <= 99; ++roll) {
+            const QString selected = manager.selectStarForRoll(1, roll);
+            if (selected.isEmpty())
+                ++plain;
+            else {
+                ++special;
+                QVERIFY(QUrl(selected).isLocalFile());
+            }
+        }
+        QCOMPARE(special, 20);
+        QCOMPARE(plain, 80);
+    }
+
+    void statisticalSpecialRateIsNearTwentyPercent()
+    {
+        QTemporaryDir tmp;
+        QVERIFY(tmp.isValid());
+        writeRedFolder(QDir(tmp.path()), 6);
+        AcStarAssetManager manager;
+        manager.setRootPathForTesting(tmp.path());
+        manager.setRandomSeed(20261113);
+
+        int special = 0;
+        const int samples = 10000;
+        for (int i = 0; i < samples; ++i) {
+            if (!manager.selectStar(1).isEmpty())
+                ++special;
+        }
+        QVERIFY2(special > samples * 18 / 100 && special < samples * 22 / 100,
+                 qPrintable(QStringLiteral("special=%1/%2").arg(special).arg(samples)));
     }
 
     void scansOnlyValidStarPngs()
@@ -78,7 +171,7 @@ private slots:
         QCOMPARE(manager.countForDifficulty(6), 2);
         QCOMPARE(manager.totalStars(), 5);
         QVERIFY(!manager.lastError().isEmpty());
-        const QString red = manager.nextStar(1);
+        const QString red = manager.selectStarForRoll(1, 0);
         QVERIFY(!red.isEmpty());
         QVERIFY(QUrl(red).isLocalFile());
         QVERIFY(fileNameOf(red).startsWith(QStringLiteral("red_star_")));
@@ -88,24 +181,50 @@ private slots:
     {
         QTemporaryDir tmp;
         QVERIFY(tmp.isValid());
-        const QDir root(tmp.path());
-        QVERIFY(root.mkpath(QStringLiteral("red")));
-        for (int i = 1; i <= 3; ++i)
-            writeStar(root.filePath(QStringLiteral("red/red_star_%1.png").arg(i)),
-                      Qt::red);
+        writeRedFolder(QDir(tmp.path()), 3);
         AcStarAssetManager manager;
         manager.setRootPathForTesting(tmp.path());
         manager.setRandomSeed(0xC0FFEE);
         QString previous;
         QSet<QString> seen;
         for (int i = 0; i < 15; ++i) {
-            const QString next = manager.nextStar(1);
+            const QString next = manager.selectStarForRoll(1, 0);
             QVERIFY(!next.isEmpty());
-            QVERIFY2(next != previous, "two consecutive rewards repeated");
+            QVERIFY2(next != previous, "two consecutive special rewards repeated");
             previous = next;
             seen.insert(fileNameOf(next));
         }
         QCOMPARE(seen.size(), 3);
+    }
+
+    void plainRollsDoNotConsumeSpecialBag()
+    {
+        QTemporaryDir tmp;
+        QVERIFY(tmp.isValid());
+        writeRedFolder(QDir(tmp.path()), 3);
+        AcStarAssetManager manager;
+        manager.setRootPathForTesting(tmp.path());
+        const QString first = manager.selectStarForRoll(1, 0);
+        QVERIFY(!first.isEmpty());
+        for (int i = 0; i < 10; ++i)
+            QVERIFY(manager.selectStarForRoll(1, 50).isEmpty());
+        const QString second = manager.selectStarForRoll(1, 0);
+        QVERIFY(!second.isEmpty());
+        QVERIFY(second != first);
+    }
+
+    void damagedFileAfterScanFallsBackWithoutRetryLoop()
+    {
+        QTemporaryDir tmp;
+        QVERIFY(tmp.isValid());
+        writeRedFolder(QDir(tmp.path()), 1);
+        AcStarAssetManager manager;
+        manager.setRootPathForTesting(tmp.path());
+        QFile file(tmp.filePath(QStringLiteral("red/red_star_1.png")));
+        QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        file.write("truncated");
+        file.close();
+        QVERIFY(manager.selectStarForRoll(1, 0).isEmpty());
     }
 
     void emptyOrMissingFolderReturnsEmpty()
@@ -116,13 +235,13 @@ private slots:
         QVERIFY(root.mkpath(QStringLiteral("red")));
         AcStarAssetManager manager;
         manager.setRootPathForTesting(tmp.path());
-        QVERIFY(manager.nextStar(1).isEmpty());
+        QVERIFY(manager.selectStarForRoll(1, 0).isEmpty());
         QCOMPARE(manager.countForDifficulty(6), 0);
 
         AcStarAssetManager missing;
         missing.setRootPathForTesting(
             root.filePath(QStringLiteral("does-not-exist")));
-        QVERIFY(missing.nextStar(1).isEmpty());
+        QVERIFY(missing.selectStarForRoll(1, 0).isEmpty());
         QVERIFY(!missing.lastError().isEmpty());
     }
 

@@ -1,5 +1,7 @@
 #include "ac/AcStarAssetManager.h"
 
+#include "oj/LuoguDifficultyPalette.h"
+
 #include <QCoreApplication>
 #include <QDebug>
 #include <QDir>
@@ -12,11 +14,17 @@
 #include <random>
 
 namespace {
-const QStringList kColors = {
-    QStringLiteral("gray"), QStringLiteral("red"), QStringLiteral("orange"),
-    QStringLiteral("yellow"), QStringLiteral("green"), QStringLiteral("cyan"),
-    QStringLiteral("blue"), QStringLiteral("purple"), QStringLiteral("black")
-};
+const QStringList &starColors()
+{
+    static const QStringList colors = [] {
+        QStringList result;
+        for (const LuoguDifficultyPalette::Entry &entry
+             : LuoguDifficultyPalette::kEntries)
+            result.append(QString::fromLatin1(entry.color));
+        return result;
+    }();
+    return colors;
+}
 
 const QRegularExpression &starNamePattern()
 {
@@ -60,25 +68,67 @@ void AcStarAssetManager::setRandomSeed(quint32 seed)
     m_lastPick.clear();
 }
 
+bool AcStarAssetManager::isSpecialRoll(int roll)
+{
+    return roll >= 0 && roll < kSpecialRolls;
+}
+
+AcStarAssetManager::Appearance AcStarAssetManager::appearanceForRoll(int roll)
+{
+    return isSpecialRoll(roll) ? Appearance::Special : Appearance::Plain;
+}
+
 QString AcStarAssetManager::colorForDifficultyValue(int difficulty)
 {
-    // Luogu difficulty: 1 red ... 7 purple, 8 black; 0/unknown gray.
-    switch (difficulty) {
-    case 1: return QStringLiteral("red");
-    case 2: return QStringLiteral("orange");
-    case 3: return QStringLiteral("yellow");
-    case 4: return QStringLiteral("green");
-    case 5: return QStringLiteral("cyan");
-    case 6: return QStringLiteral("blue");
-    case 7: return QStringLiteral("purple");
-    case 8: return QStringLiteral("black");
-    default: return QStringLiteral("gray");
-    }
+    return LuoguDifficultyPalette::colorName(difficulty);
+}
+
+QString AcStarAssetManager::baseColorForDifficultyValue(int difficulty)
+{
+    return LuoguDifficultyPalette::hex(difficulty);
 }
 
 QString AcStarAssetManager::colorForDifficulty(int difficulty) const
 {
     return colorForDifficultyValue(difficulty);
+}
+
+QString AcStarAssetManager::baseColor(int difficulty) const
+{
+    return baseColorForDifficultyValue(difficulty);
+}
+
+QString AcStarAssetManager::plainStar(int difficulty) const
+{
+    // This is a QRC resource embedded in KIDE.exe, not an external asset.  The
+    // fallback therefore remains available even when assets/paperstars is
+    // completely absent.
+    return QStringLiteral(
+               "qrc:/qt/qml/KIDE/qml/components/ac/assets/plain_%1.png")
+        .arg(colorForDifficultyValue(difficulty));
+}
+
+QString AcStarAssetManager::selectStar(int difficulty)
+{
+    ensureLoaded();
+    // Deterministic visual-test hook; it is an environment variable, not a
+    // user-facing control.  Normal launches always use the random roll.
+    const QString forced = qEnvironmentVariable("KIDE_AC_FORCE_STAR")
+        .trimmed().toLower();
+    if (forced == QStringLiteral("special"))
+        return selectStarForRoll(difficulty, 0);
+    if (forced == QStringLiteral("plain"))
+        return {};
+    std::uniform_int_distribution<int> distribution(0, kRollCount - 1);
+    return selectStarForRoll(difficulty, distribution(m_rng));
+}
+
+QString AcStarAssetManager::selectStarForRoll(int difficulty, int roll)
+{
+    ensureLoaded();
+    if (appearanceForRoll(roll) == Appearance::Plain)
+        return {}; // 80% branch: do not touch the shuffle bag.
+    return takeSpecialStar(colorForDifficultyValue(difficulty));
 }
 
 void AcStarAssetManager::clear()
@@ -123,7 +173,7 @@ void AcStarAssetManager::scan()
     }
 
     int skipped = 0;
-    for (const QString &color : kColors) {
+    for (const QString &color : starColors()) {
         QStringList valid;
         const QDir dir(root.filePath(color));
         if (!dir.exists())
@@ -173,22 +223,30 @@ void AcStarAssetManager::refillBag(const QString &color)
     m_bags.insert(color, bag);
 }
 
-QString AcStarAssetManager::nextStar(int difficulty)
+QString AcStarAssetManager::takeSpecialStar(const QString &color)
 {
-    ensureLoaded();
-    const QString color = colorForDifficultyValue(difficulty);
     const QStringList &files = m_files.value(color);
     if (files.isEmpty())
-        return QString();
+        return {};
 
-    if (!m_bags.contains(color) || m_bags.value(color).isEmpty())
-        refillBag(color);
-    // refillBag may replace the hash node; fetch the current vector.
-    QVector<int> &current = m_bags[color];    if (current.isEmpty())
-        return QString();
-    const int index = current.takeLast();
-    m_lastPick.insert(color, index);
-    return QUrl::fromLocalFile(files.at(index)).toString(QUrl::FullyEncoded);
+    // The folder scan normally rejects corrupt images.  A file can still be
+    // removed or truncated between the scan and the reward; try a bounded
+    // number of bag entries, then let the caller use the permanent plain star.
+    constexpr int kMaxAttempts = 4;
+    for (int attempt = 0; attempt < kMaxAttempts; ++attempt) {
+        if (!m_bags.contains(color) || m_bags.value(color).isEmpty())
+            refillBag(color);
+        QVector<int> &current = m_bags[color];
+        if (current.isEmpty())
+            return {};
+        const int index = current.takeLast();
+        const QString path = files.value(index);
+        if (!isUsablePng(path))
+            continue;
+        m_lastPick.insert(color, index);
+        return QUrl::fromLocalFile(path).toString(QUrl::FullyEncoded);
+    }
+    return {};
 }
 
 int AcStarAssetManager::countForDifficulty(int difficulty)

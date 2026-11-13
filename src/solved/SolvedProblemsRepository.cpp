@@ -1,5 +1,7 @@
 #include "solved/SolvedProblemsRepository.h"
 
+#include "oj/LuoguDifficultyPalette.h"
+
 #include <algorithm>
 
 namespace {
@@ -115,11 +117,7 @@ QString SolvedProblemsRepository::difficultyColor(const QString &ojCode, int val
         return QStringLiteral("#5A6473");
     if (!isLuoguDifficulty(value))
         return QStringLiteral("#5A6473");
-    static const char *colors[] = {
-        "#8C8C8C", "#E74C3C", "#F39C12", "#F1C40F",
-        "#2ECC71", "#1ABC9C", "#3498DB", "#9B59B6", "#2C3E50"
-    };
-    return QString::fromLatin1(colors[value]);
+    return LuoguDifficultyPalette::hex(value);
 }
 
 void SolvedProblemsRepository::clear()

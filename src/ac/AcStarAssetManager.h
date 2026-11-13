@@ -7,15 +7,21 @@
 #include <QVector>
 #include <random>
 
-// Selects a random paper-star texture for the current Luogu difficulty.
+// Selects the visual for one AC reward.
 //
-// Assets are external files, not QRC entries:
+// The reward is a single decision:
+//   - 80%: permanent QRC plain star for the Luogu difficulty colour.
+//   - 20%: a shuffled paper-star texture from that colour's external folder.
+// If the 20% branch is selected but the folder/file is missing, the caller
+// falls back to the permanent plain star.  No second probability roll occurs.
+//
+// External paper-star assets:
 //   <applicationDirPath>/assets/paperstars/<color>/<color>_star_<n>.png
 //
-// The manager only scans the nine known color folders, never recurses across
+// The manager only scans the nine known colour folders, never recurses across
 // the user's disk, and keeps the decoded image out of memory.  Selection uses
-// a per-color shuffle bag so every texture gets a turn and two consecutive
-// rewards do not show the same file when more than one is available.
+// a per-colour shuffle bag so every texture gets a turn and two consecutive
+// special rewards do not show the same file when more than one is available.
 class AcStarAssetManager : public QObject
 {
     Q_OBJECT
@@ -24,25 +30,47 @@ class AcStarAssetManager : public QObject
     Q_PROPERTY(int totalStars READ totalStars NOTIFY changed)
 
 public:
+    enum class Appearance {
+        Plain,
+        Special
+    };
+
+    static constexpr int kSpecialRolls = 20; // rolls 0..19 are special
+    static constexpr int kRollCount = 100;
+
     explicit AcStarAssetManager(QObject *parent = nullptr);
 
     QString rootPath() const { return m_rootPath; }
     QString lastError() const { return m_lastError; }
     int totalStars() const { return m_totalStars; }
 
-    // QML entry point.  Returns a file URL, or an empty string when the
-    // matching folder is absent/empty.  The caller must use its built-in PNG
-    // fallback in that case.
-    Q_INVOKABLE QString nextStar(int difficulty);
+    // QML entry point.  Performs exactly one 80/20 roll and returns the
+    // selected special-paper file URL, or an empty string when the permanent
+    // plain star should be shown (either the 80% branch or a special fallback).
+    Q_INVOKABLE QString selectStar(int difficulty);
+
+    // Permanent QRC fallback, independent of the external asset library.
+    Q_INVOKABLE QString plainStar(int difficulty) const;
+
+    // Official Luogu difficulty colour used by the plain star, e.g. #FE4C61.
+    Q_INVOKABLE QString baseColor(int difficulty) const;
+
     Q_INVOKABLE int countForDifficulty(int difficulty);
     Q_INVOKABLE QString colorForDifficulty(int difficulty) const;
     Q_INVOKABLE void reload();
 
+    // Deterministic decision helper used by the unit tests.  It is public but
+    // not exposed to QML, and never contains a second random source.
+    QString selectStarForRoll(int difficulty, int roll);
+
+    static bool isSpecialRoll(int roll);
+    static Appearance appearanceForRoll(int roll);
+    static QString colorForDifficultyValue(int difficulty);
+    static QString baseColorForDifficultyValue(int difficulty);
+
     // Test/development hooks.  Not exposed as QML methods.
     void setRootPathForTesting(const QString &path);
     void setRandomSeed(quint32 seed);
-
-    static QString colorForDifficultyValue(int difficulty);
 
 signals:
     void changed();
@@ -52,6 +80,7 @@ private:
     void scan();
     void clear();
     void refillBag(const QString &color);
+    QString takeSpecialStar(const QString &color);
 
     QString m_rootPath;
     QString m_lastError;

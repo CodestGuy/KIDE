@@ -22,24 +22,15 @@ Item {
     focus: active
 
     function spriteFor(value) {
-        switch (value) {
-        case 1: return "assets/star_red.png"
-        case 2: return "assets/star_orange.png"
-        case 3: return "assets/star_yellow.png"
-        case 4: return "assets/star_green.png"
-        case 5: return "assets/star_teal.png"
-        case 6: return "assets/star_blue.png"
-        case 7: return "assets/star_purple.png"
-        case 8: return "assets/star_black.png"
-        default: return "assets/star_gray.png"
-        }
+        return AcStarAssets.plainStar(value)
     }
 
     function sourceFor(value) {
-        // The manager returns a file URL when the external library has a
-        // matching difficulty colour.  It returns empty for an absent/empty
-        // folder, in which case the old QRC texture remains the safe fallback.
-        const selected = AcStarAssets.nextStar(value)
+        // One decision per reward, made only here in start().  The manager
+        // returns a special-paper URL only when the single 20% roll wins and
+        // that difficulty's folder has a usable image.  In every other case
+        // the permanent QRC plain star is used without another roll.
+        const selected = AcStarAssets.selectStar(value)
         return selected.length > 0 ? selected : spriteFor(value)
     }
 
@@ -52,6 +43,8 @@ Item {
         // Randomness happens exactly once per reward, before the flash.  The
         // same source is kept through rotation, growth, hold and dismissal.
         star.source = sourceFor(value)
+        // The selected source is fixed for this whole reward lifecycle.  No
+        // QML binding or image-status callback performs another roll.
         star.opacity = 0
         star.scale = 0.12
         entranceAngle = -330
@@ -112,7 +105,7 @@ Item {
         opacity: 0
         scale: 0.12
         rotation: root.entranceAngle
-        source: "assets/star_gray.png"
+        source: "assets/plain_gray.png"
 
         onStatusChanged: {
             // A corrupt/removed library file must not leave the reward blank.

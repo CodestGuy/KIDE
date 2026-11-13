@@ -71,6 +71,7 @@ qt_add_library(kide_core STATIC
     src/editor/SmartEditController.cpp
 
     src/oj/ProblemData.h
+    src/oj/LuoguDifficultyPalette.h
     src/oj/OJProvider.h
     src/oj/OJAuthStore.h
     src/oj/OJManager.h
@@ -197,15 +198,15 @@ qt_add_qml_module(KIDE
         qml/components/startup/KideStartupOverlay.qml
         qml/theme/Theme.qml
     RESOURCES
-        qml/components/ac/assets/star_gray.png
-        qml/components/ac/assets/star_red.png
-        qml/components/ac/assets/star_orange.png
-        qml/components/ac/assets/star_yellow.png
-        qml/components/ac/assets/star_green.png
-        qml/components/ac/assets/star_teal.png
-        qml/components/ac/assets/star_blue.png
-        qml/components/ac/assets/star_purple.png
-        qml/components/ac/assets/star_black.png
+        qml/components/ac/assets/plain_gray.png
+        qml/components/ac/assets/plain_red.png
+        qml/components/ac/assets/plain_orange.png
+        qml/components/ac/assets/plain_yellow.png
+        qml/components/ac/assets/plain_green.png
+        qml/components/ac/assets/plain_cyan.png
+        qml/components/ac/assets/plain_blue.png
+        qml/components/ac/assets/plain_purple.png
+        qml/components/ac/assets/plain_black.png
         qml/components/ac/assets/white_flash.png
         qml/components/login/assets/watercolor/splash_01.png
         qml/components/login/assets/watercolor/splash_02.png

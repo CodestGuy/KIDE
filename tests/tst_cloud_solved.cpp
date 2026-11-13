@@ -65,7 +65,7 @@ private slots:
             QCOMPARE(repository.difficultyLabel(QStringLiteral("luogu"), value),
                      expected.at(value));
         QCOMPARE(repository.difficultyColor(QStringLiteral("luogu"), 5),
-                 QStringLiteral("#1ABC9C"));
+                 QStringLiteral("#13C2C2"));
         QCOMPARE(repository.difficultyLabel(QStringLiteral("luogu"), -1),
                  QStringLiteral("未知"));
         QCOMPARE(repository.difficultyLabel(QStringLiteral("codeforces"), 1800),
