@@ -225,7 +225,7 @@ Item {
 
     // Called by star.onStatusChanged once the selected texture is decoded.
     function startStarWhenReady() {
-        if (!awaitingSkinImage || state !== "flash")
+        if (!awaitingSkinImage || !flashFinished || state !== "flash")
             return
         if (star.status === Image.Ready) {
             awaitingSkinImage = false

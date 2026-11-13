@@ -176,6 +176,7 @@ WaitingForDismiss
 修复：
 
 - 在 `Image.status === Image.Ready` 之前不启动 `starAnim`；
+- 不在白光 flash 结束前启动星星动画；
 - 白光保持，最多等待 2 秒；
 - 2 秒仍未就绪则使用纯色回退并启动，避免无限白屏；
 - 星星以 `opacity = 0.001` 参与 flash 阶段渲染，提前完成纹理上传；
