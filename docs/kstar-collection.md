@@ -232,12 +232,15 @@ GET /v1/kstars/awards
 
 ```text
 AC 终态
+  → 确认本次是自动提交、cloudRecordEligible、KIDE 已登录、洛谷 UID 存在
   → 开始白光
   → 请求服务器领取
   → 服务器返回皮肤 ID
   → 映射本地 Catalog
   → 再开始星星旋转/生长
 ```
+
+预览记录或未登录 KIDE 的 AC 只播放原有视觉动画，绝不发送领取请求。
 
 [AcLuckyStarOverlay](<D:\KIDE\qml\components\ac\AcLuckyStarOverlay.qml>) 新增
 `startPending()` / `applyAwardSkin()`。白光立即开始，但在服务器确认前不宣布

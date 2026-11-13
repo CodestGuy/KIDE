@@ -241,11 +241,18 @@ ApplicationWindow {
             // shown, so a stale/background AC cannot poison the next one.
             AcSettlement.beginReward(oj, problemId, recordId,
                                      timeText, memoryText, codeLengthText)
-            // Start the white flash immediately.  The star waits for the
-            // server-authoritative permanent skin so the animation and the
-            // collection cannot disagree on a newly awarded K-star.
-            acLuckyStar.startPending(difficulty)
-            KStars.claim(oj, problemId, recordId, difficulty, OJ.loggedInUid)
+            // Preview/manual record views still get the existing celebration,
+            // but only a real cloud-eligible auto submission may claim a
+            // permanent K-star.  The server is idempotent, but the client must
+            // not turn a preview into an award in the first place.
+            if (luoguBrowserDialog.cloudRecordEligible
+                    && KideAccount.loggedIn
+                    && OJ.loggedInUid.length > 0) {
+                acLuckyStar.startPending(difficulty)
+                KStars.claim(oj, problemId, recordId, difficulty, OJ.loggedInUid)
+            } else {
+                acLuckyStar.start(difficulty)
+            }
         }
 
         function onAutoPhaseChanged() {
