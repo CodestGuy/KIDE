@@ -51,6 +51,31 @@ if (Test-Path -LiteralPath $audioSource) {
     throw "Login background music asset directory not found: $audioSource"
 }
 
+# The external problem renderer is not embedded in KIDE.exe.  Refresh it from
+# the current source tree on every publish; otherwise an old staging copy of
+# assets/web can silently keep the dark problem theme after the source was
+# changed to the white statement panel.
+$webSource = Join-Path $PSScriptRoot '..\assets\web'
+if (-not (Test-Path -LiteralPath $webSource)) {
+    throw "Problem renderer asset directory not found: $webSource"
+}
+$webDestination = Join-Path $Destination 'assets\web'
+New-Item -ItemType Directory -Force -Path $webDestination | Out-Null
+Copy-Item -Path (Join-Path $webSource '*') -Destination $webDestination -Recurse -Force
+$sourceProblemTemplate = Join-Path $webSource 'problem.html'
+$publishedProblemTemplate = Join-Path $webDestination 'problem.html'
+if (-not (Test-Path -LiteralPath $publishedProblemTemplate)) {
+    throw "Published problem.html is missing: $publishedProblemTemplate"
+}
+if ((Get-FileHash -LiteralPath $sourceProblemTemplate -Algorithm SHA256).Hash -ne
+    (Get-FileHash -LiteralPath $publishedProblemTemplate -Algorithm SHA256).Hash) {
+    throw "Published problem.html does not match the source template."
+}
+$problemTemplateText = Get-Content -LiteralPath $publishedProblemTemplate -Raw
+if ($problemTemplateText -notmatch '--bg:\s*#ffffff') {
+    throw "Published problem.html is not using the white statement theme."
+}
+
 # Paper-star library: external PNG files, deliberately not embedded in the EXE.
 # The organizer/catalog are the source of truth; publishing carries the full
 # validated library so the runtime never needs D:\paperstars.
