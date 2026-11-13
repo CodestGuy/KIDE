@@ -1,5 +1,31 @@
 # AC 幸运星：80/20 奖励与洛谷标准色
 
+## 0. 重影与底部投影修复
+
+问题不在 QML 图层。`AcLuckyStarOverlay.qml` 只有一张 `star` Image、一个白色
+`glow`，没有 DropShadow、阴影 Image 或第二个星形图层。
+
+问题来自离线 PNG：`tools/ac-star/art/compose_star_art.py` 给 Blender 渲染结果叠加了：
+
+```text
+broad shadow:   offset (18,24), Gaussian blur 28, alpha 0.20
+contact shadow: offset (6,9),   Gaussian blur 8,  alpha 0.22
+```
+
+上一版 `generate_plain_stars.py` 又把 `final/star_*.png` 作为输入并保留了低 Alpha 阴影像素，
+所以外部投影和柔和暗色轮廓被直接烘焙进了九张生产 PNG。原始 `final_raw/star_*.png` 的
+Alpha 是干净的透明背景，没有这层投影。
+
+修复方式：
+
+- 九张生产 PNG 改从 `final_raw` 生成；
+- 旋转 180° 让星角朝上；
+- 平移主体到画布中心；
+- 只使用 raw render 的 Alpha，不合成任何 shadow/contact shadow；
+- 保留星体内部的高光、折面、边缘暗部和体积；
+- 清理透明像素的陈旧 RGB；
+- 增加 alpha/bbox/颜色验证脚本。
+
 ## 1. 奖励决策
 
 每次有效 AC 奖励只走一次决策：
@@ -129,22 +155,25 @@ qml/components/ac/assets/plain_black.png
 
 - 1024×1024 RGBA PNG；
 - 透明背景；
-- 同一颗原有 Blender 纸星的轮廓、折面、光照方向、投影和包围盒；
+- 同一颗原有 Blender 纸星的轮廓、折面、光照方向、表面暗部和体积；
 - 一星角朝上；
-- 主体 bbox 统一为约 `(118,116)-(943,890)`；
+- 无外部投影、无接触阴影、无分离的重影轮廓；
+- 主体 bbox 统一为 `(148,172)-(877,852)`，视觉中心居中；
 - 仅替换颜色，不改变动画显示尺寸。
 
 制作方式：
 
 [generate_plain_stars.py](<D:\KIDE\tools\ac-star\art\generate_plain_stars.py>)
 
-1. 读取原 Blender studio render `tools/ac-star/art/final/star_*.png`；
-2. 取其 alpha、几何遮挡和光照形成的相对亮度场；
-3. 在线性 sRGB 中把亮度场归一化；
-4. 以官方 HEX 对应的线性 sRGB 作为基础色；
-5. 保留高光/折面，再转换回 sRGB；
-6. 阴影像素保持中性，不染色；
-7. 断言不透明主体的 median RGB 精确等于官方 HEX。
+1. 读取干净透明背景的 `tools/ac-star/art/final_raw/star_*.png`；
+2. 旋转 180° 使一个星角朝上，并平移主体到画布中心；
+3. 取其 alpha、几何遮挡和光照形成的相对亮度场；
+4. 在线性 sRGB 中把亮度场归一化；
+5. 以官方 HEX 对应的线性 sRGB 作为基础色；
+6. 保留高光/折面，再转换回 sRGB；
+7. 不使用 `final/` 中的 broad/contact drop shadow；
+8. 断言不透明主体的 median RGB 精确等于官方 HEX；
+9. 断言四角透明，且没有超出抗锯齿边缘的 Alpha 像素。
 
 这不是运行时 ColorOverlay，也不是全局饱和度滤镜。基础色由官方 HEX 直接给出，几何/明暗来自
 原有 Blender 渲染；这样既满足基础色准确，又不会把星形压成平面剪影。
@@ -152,7 +181,9 @@ qml/components/ac/assets/plain_black.png
 生成的结果：
 
 - 主体 median 与标准 HEX 完全一致；
-- 高光、阴影和折面保留；
+- 高光、折面、星体内部暗部保留；
+- 外部投影和底部暗影删除；
+- 透明背景干净，无黑边/白边光晕；
 - 旧版偏白的红、黄、绿、青、紫全部变得更鲜明；
 - 黑色使用官方深蓝黑 `#0E1D69`，不是纯黑或旧 `#2C3E50`。
 
@@ -166,6 +197,22 @@ D:\ana\python.exe D:\KIDE\tools\ac-star\art\generate_plain_stars.py
 
 [plain_stars_manifest.json](<D:\KIDE\tools\ac-star\art\plain_stars_manifest.json>)
 
+透明/阴影验证：
+
+```powershell
+D:\ana\python.exe D:\KIDE\tools\ac-star\art\validate_plain_stars.py
+```
+
+验证结果：
+
+```text
+九张均为 1024x1024 RGBA
+四角 Alpha = 0
+九张 bbox 全部为 (148,172)-(877,852)
+不透明主体之外没有超出抗锯齿范围的 Alpha 像素
+主体 median 分别精确等于九个官方 HEX
+```
+
 ## 5. 视觉证据
 
 新旧对比、标准色块、白底实际尺寸：
@@ -176,6 +223,14 @@ D:\ana\python.exe D:\KIDE\tools\ac-star\art\generate_plain_stars.py
 
 ![九色纯色星](<D:\KIDE\docs\screenshots\plain_stars_nine.png>)
 
+深色背景检查（无白边、黑边或残余暗影）：
+
+![九色深色底](<D:\KIDE\docs\screenshots\plain_stars_dark_nine.png>)
+
+Alpha 轮廓检查：
+
+![Alpha 轮廓](<D:\KIDE\docs\screenshots\plain_stars_alpha.png>)
+
 实际 KIDE D3D11 渲染的九色 GUI：
 
 ![九色 GUI](<D:\KIDE\docs\screenshots\plain_stars_gui_nine.png>)
@@ -183,6 +238,10 @@ D:\ana\python.exe D:\KIDE\tools\ac-star\art\generate_plain_stars.py
 白光阶段：
 
 ![白光](<D:\KIDE\docs\screenshots\ac_plain_red_flash.png>)
+
+旋转入场、缩放中间阶段：
+
+![旋转入场](<D:\KIDE\docs\screenshots\ac_plain_red_entrance.png>)
 
 旋转生长阶段：
 

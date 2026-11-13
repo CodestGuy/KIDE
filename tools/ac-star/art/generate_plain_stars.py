@@ -1,10 +1,17 @@
 """Generate the nine permanent plain AC stars with official Luogu colours.
 
-The existing Blender studio render is kept as the geometric/shading source.
-Its old, intentionally-pastel albedo is converted to a neutral luminance field,
-then remapped to the current official Luogu difficulty colour in linear sRGB.
-The median opaque body pixel is exactly the official HEX value; brighter facets
-and white specular highlights remain, so the folded-paper volume is preserved.
+The clean Blender studio render is kept as the geometric/shading source.  The
+old composited `final/` images are deliberately NOT used: they contain a broad
+and contact drop shadow below the star.  That shadow is the source of the
+dark halo/ghost in the AC overlay.  This generator starts from
+`final_raw/` (transparent film, no composited shadow), rotates the point-down
+Blender camera result so one point is up, recentres the body, and remaps the
+old pastel albedo to the official Luogu colour in linear sRGB.
+
+The median opaque body pixel is exactly the official HEX value; brighter
+facets and white specular highlights remain, so the folded-paper volume is
+preserved.  The alpha channel comes from the clean raw render, not from a
+thresholded or manually painted mask.
 
 This is an offline asset-generation step.  The runtime still loads one static
 RGBA PNG for each difficulty, and never recolours or applies a shader.
@@ -19,7 +26,8 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 PROJECT = Path(__file__).resolve().parents[3]
-SOURCE = PROJECT / "tools" / "ac-star" / "art" / "final"
+SOURCE_RAW = PROJECT / "tools" / "ac-star" / "art" / "final_raw"
+SOURCE_OLD = PROJECT / "tools" / "ac-star" / "art" / "final"
 OUTPUT = PROJECT / "qml" / "components" / "ac" / "assets"
 SCREENSHOTS = PROJECT / "docs" / "screenshots"
 
@@ -65,8 +73,19 @@ def font(size: int) -> ImageFont.FreeTypeFont:
 
 
 def make_star(name: str, hex_value: str, source_name: str) -> tuple[Image.Image, dict]:
-    src = SOURCE / f"star_{source_name}.png"
-    image = Image.open(src).convert("RGBA")
+    src = SOURCE_RAW / f"star_{source_name}.png"
+    raw = Image.open(src).convert("RGBA").rotate(180, expand=False)
+
+    # The Blender camera renders the point down.  Rotate it upright and
+    # recentre the body.  No shadow/ground plane is present in final_raw.
+    bbox = raw.getbbox()
+    if bbox is None:
+        raise RuntimeError(f"{name}: empty raw render")
+    shift_x = round(512 - (bbox[0] + bbox[2]) / 2)
+    shift_y = round(512 - (bbox[1] + bbox[3]) / 2)
+    image = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
+    image.alpha_composite(raw, (shift_x, shift_y))
+
     pixels = np.asarray(image, dtype=np.float64) / 255.0
     rgb = pixels[:, :, :3]
     alpha = pixels[:, :, 3]
@@ -89,8 +108,9 @@ def make_star(name: str, hex_value: str, source_name: str) -> tuple[Image.Image,
     result += 0.085 * specular[:, :, None]
     result = linear_to_srgb(np.clip(result, 0.0, 1.0))
 
-    # Shadow/contact pixels are neutral in the source; do not tint them.
-    result = np.where((alpha < 0.35)[:, :, None], rgb, result)
+    # Clean transparent pixels must not carry stale RGB.  Partial-alpha edge
+    # pixels keep the recoloured edge colour; no shadow layer is synthesized.
+    result = np.where((alpha <= 0.0)[:, :, None], 0.0, result)
     out = Image.fromarray(
         (np.dstack([result, alpha]) * 255.0).round().astype(np.uint8),
         "RGBA")
@@ -103,11 +123,20 @@ def make_star(name: str, hex_value: str, source_name: str) -> tuple[Image.Image,
     if measured != expected:
         raise RuntimeError(f"{name}: median {measured} != {expected}")
 
+    # The raw alpha already contains only the star and its antialiased edge.
+    # Basic alpha gates catch an accidentally reintroduced shadow/composite.
+    alpha_out = np.asarray(out, dtype=np.uint8)[:, :, 3]
+    if alpha_out[0, 0] or alpha_out[0, 1023] or alpha_out[1023, 0] or alpha_out[1023, 1023]:
+        raise RuntimeError(f"{name}: transparent corners are not clean")
+    if int((alpha_out > 0).sum()) != int((np.asarray(image)[:, :, 3] > 0).sum()):
+        raise RuntimeError(f"{name}: alpha changed unexpectedly")
+
     return out, {
         "color": name,
         "base_hex": hex_value,
         "output": f"qml/components/ac/assets/plain_{name}.png",
-        "source": f"tools/ac-star/art/final/star_{source_name}.png",
+        "source": f"tools/ac-star/art/final_raw/star_{source_name}.png",
+        "source_note": "clean Blender render; no composited drop shadow",
         "median_body_rgb": measured,
         "bbox": list(out.getbbox()),
     }
@@ -125,7 +154,7 @@ def write_comparison(stars: dict[str, Image.Image]) -> None:
     row_h = 250
     sheet = Image.new("RGB", (1150, 50 + row_h * 9), "white")
     draw = ImageDraw.Draw(sheet)
-    draw.text((20, 12), "Old plain star / new official-colour plain star / "
+    draw.text((20, 12), "OLD (baked shadow) / NEW (no external shadow) / "
                         "official Luogu HEX", fill="black", font=label)
     for i, (name, hex_value, source_name) in enumerate(COLORS):
         y = 50 + i * row_h
@@ -133,7 +162,7 @@ def write_comparison(stars: dict[str, Image.Image]) -> None:
         draw.text((20, y + 44), hex_value, fill="#444444", font=small)
         draw.rectangle([120, y + 18, 260, y + 168], fill=hex_value,
                        outline="#888888")
-        old = Image.open(SOURCE / f"star_{source_name}.png").convert("RGBA")
+        old = Image.open(SOURCE_OLD / f"star_{source_name}.png").convert("RGBA")
         sheet.paste(white_preview(old, 200), (300, y + 8))
         sheet.paste(white_preview(stars[name], 200), (550, y + 8))
         sheet.paste(white_preview(stars[name], 200), (800, y + 8))

@@ -6,153 +6,162 @@
       "color": "gray",
       "base_hex": "#BFBFBF",
       "output": "qml/components/ac/assets/plain_gray.png",
-      "source": "tools/ac-star/art/final/star_gray.png",
+      "source": "tools/ac-star/art/final_raw/star_gray.png",
+      "source_note": "clean Blender render; no composited drop shadow",
       "median_body_rgb": [
         191,
         191,
         191
       ],
       "bbox": [
-        118,
-        116,
-        943,
-        890
+        148,
+        172,
+        877,
+        852
       ]
     },
     {
       "color": "red",
       "base_hex": "#FE4C61",
       "output": "qml/components/ac/assets/plain_red.png",
-      "source": "tools/ac-star/art/final/star_red.png",
+      "source": "tools/ac-star/art/final_raw/star_red.png",
+      "source_note": "clean Blender render; no composited drop shadow",
       "median_body_rgb": [
         254,
         76,
         97
       ],
       "bbox": [
-        118,
-        116,
-        943,
-        890
+        148,
+        172,
+        877,
+        852
       ]
     },
     {
       "color": "orange",
       "base_hex": "#F39C11",
       "output": "qml/components/ac/assets/plain_orange.png",
-      "source": "tools/ac-star/art/final/star_orange.png",
+      "source": "tools/ac-star/art/final_raw/star_orange.png",
+      "source_note": "clean Blender render; no composited drop shadow",
       "median_body_rgb": [
         243,
         156,
         17
       ],
       "bbox": [
-        118,
-        116,
-        943,
-        890
+        148,
+        172,
+        877,
+        852
       ]
     },
     {
       "color": "yellow",
       "base_hex": "#FFC116",
       "output": "qml/components/ac/assets/plain_yellow.png",
-      "source": "tools/ac-star/art/final/star_yellow.png",
+      "source": "tools/ac-star/art/final_raw/star_yellow.png",
+      "source_note": "clean Blender render; no composited drop shadow",
       "median_body_rgb": [
         255,
         193,
         22
       ],
       "bbox": [
-        118,
-        116,
-        943,
-        890
+        148,
+        172,
+        877,
+        852
       ]
     },
     {
       "color": "green",
       "base_hex": "#52C41A",
       "output": "qml/components/ac/assets/plain_green.png",
-      "source": "tools/ac-star/art/final/star_green.png",
+      "source": "tools/ac-star/art/final_raw/star_green.png",
+      "source_note": "clean Blender render; no composited drop shadow",
       "median_body_rgb": [
         82,
         196,
         26
       ],
       "bbox": [
-        118,
-        116,
-        943,
-        890
+        148,
+        172,
+        877,
+        852
       ]
     },
     {
       "color": "cyan",
       "base_hex": "#13C2C2",
       "output": "qml/components/ac/assets/plain_cyan.png",
-      "source": "tools/ac-star/art/final/star_teal.png",
+      "source": "tools/ac-star/art/final_raw/star_teal.png",
+      "source_note": "clean Blender render; no composited drop shadow",
       "median_body_rgb": [
         19,
         194,
         194
       ],
       "bbox": [
-        118,
-        116,
-        943,
-        890
+        148,
+        172,
+        877,
+        852
       ]
     },
     {
       "color": "blue",
       "base_hex": "#3498DB",
       "output": "qml/components/ac/assets/plain_blue.png",
-      "source": "tools/ac-star/art/final/star_blue.png",
+      "source": "tools/ac-star/art/final_raw/star_blue.png",
+      "source_note": "clean Blender render; no composited drop shadow",
       "median_body_rgb": [
         52,
         152,
         219
       ],
       "bbox": [
-        118,
-        116,
-        943,
-        890
+        148,
+        172,
+        877,
+        852
       ]
     },
     {
       "color": "purple",
       "base_hex": "#9D3DCF",
       "output": "qml/components/ac/assets/plain_purple.png",
-      "source": "tools/ac-star/art/final/star_purple.png",
+      "source": "tools/ac-star/art/final_raw/star_purple.png",
+      "source_note": "clean Blender render; no composited drop shadow",
       "median_body_rgb": [
         157,
         61,
         207
       ],
       "bbox": [
-        118,
-        116,
-        943,
-        890
+        148,
+        172,
+        877,
+        852
       ]
     },
     {
       "color": "black",
       "base_hex": "#0E1D69",
       "output": "qml/components/ac/assets/plain_black.png",
-      "source": "tools/ac-star/art/final/star_black.png",
+      "source": "tools/ac-star/art/final_raw/star_black.png",
+      "source_note": "clean Blender render; no composited drop shadow",
       "median_body_rgb": [
         14,
         29,
         105
       ],
       "bbox": [
-        118,
-        116,
-        943,
-        890
+        148,
+        172,
+        877,
+        852
       ]
     }
   ]
