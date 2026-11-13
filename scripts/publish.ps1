@@ -51,6 +51,41 @@ if (Test-Path -LiteralPath $audioSource) {
     throw "Login background music asset directory not found: $audioSource"
 }
 
+# Paper-star library: external PNG files, deliberately not embedded in the EXE.
+# The organizer/catalog are the source of truth; publishing carries the full
+# validated library so the runtime never needs D:\paperstars.
+$paperstarSource = Join-Path $PSScriptRoot '..\assets\paperstars'
+if (-not (Test-Path -LiteralPath $paperstarSource)) {
+    throw "Paper-star asset directory not found: $paperstarSource"
+}
+New-Item -ItemType Directory -Force -Path (Join-Path $Destination 'assets\paperstars') | Out-Null
+Copy-Item -Path (Join-Path $paperstarSource '*') -Destination (Join-Path $Destination 'assets\paperstars') -Recurse -Force
+$paperstarColors = @('gray','red','orange','yellow','green','cyan','blue','purple','black')
+foreach ($color in $paperstarColors) {
+    $dir = Join-Path (Join-Path $Destination 'assets\paperstars') $color
+    if (-not (Test-Path -LiteralPath $dir)) {
+        throw "Published paper-star folder missing: $dir"
+    }
+}
+$paperstarManifest = Join-Path (Join-Path $Destination 'assets\paperstars') 'manifest.json'
+if (-not (Test-Path -LiteralPath $paperstarManifest)) {
+    throw "Published paper-star manifest missing: $paperstarManifest"
+}
+$manifestData = Get-Content -LiteralPath $paperstarManifest -Raw | ConvertFrom-Json
+if (-not $manifestData.files -or $manifestData.files.Count -lt 9) {
+    throw "Published paper-star manifest is empty or incomplete."
+}
+foreach ($item in $manifestData.files) {
+    $file = Join-Path (Join-Path $Destination 'assets\paperstars') $item.output
+    if (-not (Test-Path -LiteralPath $file)) {
+        throw "Published paper-star file missing: $file"
+    }
+    $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($hash -ne $item.sha256.ToLowerInvariant()) {
+        throw "Published paper-star hash mismatch: $file"
+    }
+}
+
 $requiredMultimedia = @(
     (Join-Path $Destination 'Qt6Multimedia.dll'),
     (Join-Path $Destination 'avcodec-61.dll'),

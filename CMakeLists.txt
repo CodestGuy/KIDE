@@ -44,6 +44,8 @@ qt_add_library(kide_core STATIC
     src/account/KideLoginMusicController.cpp
     src/account/KideRemoteApiConfig.h
     src/account/KideRemoteApiConfig.cpp
+    src/ac/AcStarAssetManager.h
+    src/ac/AcStarAssetManager.cpp
     src/solved/SolvedProblemsRepository.h
     src/solved/SolvedProblemsRepository.cpp
     src/kstars/KStarFieldItem.h
@@ -237,7 +239,10 @@ if(WIN32)
         COMMAND ${CMAKE_COMMAND} -E copy_directory
             "${CMAKE_CURRENT_SOURCE_DIR}/assets/audio"
             "$<TARGET_FILE_DIR:KIDE>/assets/audio"
-        COMMENT "Copying WebView2 runtime, problem renderer and login music assets"
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets/paperstars"
+            "$<TARGET_FILE_DIR:KIDE>/assets/paperstars"
+        COMMENT "Copying WebView2 runtime, problem renderer, login music and paper-star assets"
     )
 endif()
 

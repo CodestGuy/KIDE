@@ -61,3 +61,7 @@ secrets/
 *.p12
 *.pfx
 *.token
+
+# Paper-star asset pack: the full 84MB PNG library is shipped in the release
+# resource pack; only its manifest and the organizer/catalog are versioned.
+/assets/paperstars/*/*.png

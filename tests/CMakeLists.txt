@@ -33,6 +33,7 @@ kide_add_unit_test(tst_luogu_practice_online tst_luogu_practice_online.cpp)
 kide_add_unit_test(tst_captcha tst_captcha.cpp)
 kide_add_unit_test(tst_samplejudge tst_samplejudge.cpp TestSupport.h)
 kide_add_unit_test(tst_submission_verdict tst_submission_verdict.cpp)
+kide_add_unit_test(tst_acstarassets tst_acstarassets.cpp)
 
 # The real application is also launched once in offscreen mode.  It loads the
 # complete QML module, creates the window and writes a screenshot, which catches
