@@ -21,29 +21,55 @@ ok && newlyAwarded == false → ACCEPTED，awardOutcome=repeat
 `unconfirmed` 不会增加客户端收藏，也不会被当作 `repeat`。服务器最终确认由
 [KStarClient.cpp](<D:\KIDE\src\kstars\KStarClient.cpp>) 的幂等重试和收藏刷新完成。
 
-## 2. 统一主体
+## 2. 两个独立主体
 
 [AcLuckyStarOverlay.qml](<D:\KIDE\qml\components\ac\AcLuckyStarOverlay.qml>)
-只有一个 `subjectLayer`：
+不再让 ACCEPTED 和星星共享一个 `subjectLayer`。它们是两个独立兄弟：
 
 ```text
-subjectLayer
-  ├── StarImage           subjectMode == star
-  └── AcceptedWordmark    subjectMode == accepted
+StarImage                 ACCEPTED Text
+  x = center - width/2      x = center - width/2
+  y = center                 y = center
+  rotation / scale          scale (no rotation)
 ```
 
-`pending` 时两者均不可见，只保留白光，直到服务器返回或 2.6s 有界超时。
+不是父子关系，也没有共同的 `width` 绑定。ACCEPTED 的存在不会参与星星的布局、
+旋转、缩放或可见性。
 
-首次和重复 AC 共用：
+两种奖励只共用以下流程：
 
 - 白光；
 - 礼炮；
-- 主体左移 `starCenterFraction 0.50 → 0.30`；
+- `starCenterFraction 0.50 → 0.30` 左移；
 - 分割线；
 - 时间/空间/码长/重试；
 - 数字增长；
 - 点击退出；
 - `AcSettlement` 本次提交数据快照。
+
+星星使用原始代码：
+
+```qml
+Image {
+    id: star
+    x: root.width * root.starCenterFraction - width / 2
+    y: (root.height - height) / 2
+    opacity: 0
+    scale: 0.12
+    rotation: root.entranceAngle
+}
+```
+
+`starAnim` 的构造仍然是：
+
+```text
+entranceAngle -330 → 0       860ms OutQuart
+opacity 0 → 1               220ms OutCubic
+scale 0.12 → 1.05           700ms OutCubic
+scale 1.05 → 1.0            160ms InOutQuad
+```
+
+ACCEPTED 单独使用 `acceptedAnim`，两者不会互相调用。
 
 ## 3. ACCEPTED 美术
 
@@ -162,9 +188,10 @@ WaitingForDismiss
 
 修复：
 
+- 星星与 ACCEPTED 拆成独立兄弟 Item，星星恢复原始直接 `Image` 代码；
 - flash/growth/cannon/settlement 阶段只使用普通白色 `Rectangle`；
 - `ShaderEffect` 只在 `Closing` 阶段显示，入口时白色层切换到 Shader 且 progress=0，视觉上完全连续；
-- 星星模式下 `subjectLayer.width` 固定为 `starSize`，不再依赖隐藏的 ACCEPTED 文本；
+- 星星模式不再有共享 `subjectLayer` 宽度或 ACCEPTED 布局依赖；
 - Shader 在正常展示阶段不参与采样，不产生每帧全屏片元开销。
 
 ### 真实账号的第二个卡顿来源：异步皮肤纹理
@@ -189,6 +216,12 @@ WaitingForDismiss
 
 ![特殊星放大中](<D:\KIDE\docs\screenshots\ac_special_star_growth_2.png>)
 
+服务端 pending → applyAwardSkin 路径的受控帧：
+
+![pending 特殊星小尺寸](<D:\KIDE\docs\screenshots\ac_pending_star_growth_1.png>)
+
+![pending 特殊星放大中](<D:\KIDE\docs\screenshots\ac_pending_star_growth_2.png>)
+
 修复后在同一台 Windows 测试机上用 `FrameAnimation` 实测：
 
 ```text
@@ -203,7 +236,13 @@ AC_FPS frames=165 avg_ms=8.29 max_ms=8.89 approx_fps=120.6
 使用真实特殊纸星 `red_star_1.png` 时：
 
 ```text
-AC_FPS frames=165 avg_ms=8.28 max_ms=8.87 approx_fps=120.8
+AC_FPS frames=165 avg_ms=8.27 max_ms=8.90 approx_fps=121.0
+```
+
+服务端 pending → applyAwardSkin 的模拟路径：
+
+```text
+AC_FPS frames=165 avg_ms=8.25 max_ms=8.83 approx_fps=121.3
 ```
 
 该结果来自当前测试主机，**不是** i3-10100 + UHD 630 的性能数据。

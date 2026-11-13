@@ -99,6 +99,10 @@ ApplicationWindow {
         }
         return ""
     }
+    readonly property bool acRewardDemoPending: {
+        const args = Qt.application.arguments || []
+        return args.indexOf("--ac-reward-demo-pending") >= 0
+    }
 
     function makeFixtureProblems(count) {
         let list = []
@@ -872,7 +876,10 @@ ApplicationWindow {
         repeat: false
         onTriggered: {
             AcSettlement.beginDemo()
-            if (acRewardDemoExitProgress >= 0)
+            if (acRewardDemoPending) {
+                acLuckyStar.startPending(acRewardDemoDifficulty)
+                acRewardDemoApplyTimer.start()
+            } else if (acRewardDemoExitProgress >= 0)
                 acLuckyStar.previewExitProgress(acRewardDemoExitProgress)
             else if (acRewardDemoRepeat)
                 acLuckyStar.startAccepted(acRewardDemoDifficulty, "repeat")
@@ -882,6 +889,16 @@ ApplicationWindow {
                 acRewardDemoDismissTimer.interval = acRewardDemoDismissDelay
                 acRewardDemoDismissTimer.start()
             }
+        }
+    }
+
+    Timer {
+        id: acRewardDemoApplyTimer
+        interval: 320
+        repeat: false
+        onTriggered: {
+            if (acLuckyStar.active)
+                acLuckyStar.applyAwardSkin(acRewardDemoSkin, "star", "new")
         }
     }
 

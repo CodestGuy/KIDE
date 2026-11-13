@@ -4,31 +4,30 @@ import KIDE 1.0
 import KIDE.Backend 1.0
 import KIDE.Effects 1.0
 
-// Temporary AC celebration layer.  It never touches editor/document state.
+// AC celebration layer.  The lucky-star and ACCEPTED presentations are
+// intentionally independent siblings; they share only the flash, cannons,
+// left movement fraction, settlement column, dismissal and corner mask.
 Item {
     id: root
 
     property int difficulty: -1
     property string state: "idle" // idle | flash | star | waiting | closing
-    property string subjectMode: "star" // star | accepted | pending
+    property string rewardKind: "star" // star | accepted | pending
     property string awardOutcome: "unconfirmed" // new | repeat | unconfirmed
     property real entranceAngle: 0
     property string fallbackSource: ""
     readonly property bool active: state !== "idle"
     readonly property int starSize: Math.round(Math.max(280, Math.min(460,
                                        Math.min(width, height) * 0.42)))
-    // The star and wordmark share one left-moving visual region.  Their
-    // intrinsic widths differ, but their centre and settlement divider are
-    // computed from the same subjectWidth.
     property real starCenterFraction: 0.50
-    readonly property real subjectWidth: Math.max(starSize,
-                                                  acceptedWord.implicitWidth + 36)
+    readonly property real subjectHalfWidth:
+        rewardKind === "accepted" ? acceptedWord.implicitWidth / 2 : starSize / 2
     readonly property real dividerFinalHeight: Math.max(210,
                                                         Math.min(280, height * 0.34))
     readonly property real dividerX: {
         const preferred = Math.max(width * 0.56,
                                    width * starCenterFraction
-                                   + subjectWidth * 0.5 + 48)
+                                   + subjectHalfWidth + 48)
         return Math.max(0, Math.min(width - 250, preferred))
     }
     readonly property real statsX: dividerX + 38
@@ -61,13 +60,11 @@ Item {
     }
 
     function resetSubject() {
-        subjectLayer.opacity = 1
+        entranceAngle = -330
         star.opacity = 0
         star.scale = 0.12
-        star.rotation = -330
         acceptedWord.opacity = 0
         acceptedWord.scale = 0.15
-        entranceAngle = -330
     }
 
     function resetSettlement() {
@@ -107,8 +104,8 @@ Item {
         glow.scale = 0.10
         flashFinished = false
         // Keep the image in the render list at a visually invisible alpha so
-        // its texture is uploaded before the rotation animation starts.
-        if (subjectMode === "star" || awaitingAwardSkin)
+        // the texture is uploaded before the star rotation begins.
+        if (rewardKind !== "accepted")
             star.opacity = 0.001
         state = "flash"
         flashAnim.restart()
@@ -120,7 +117,7 @@ Item {
             return
         difficulty = value
         fallbackSource = spriteFor(value)
-        subjectMode = "star"
+        rewardKind = "star"
         awardOutcome = "new"
         awaitingAwardSkin = false
         star.source = (sourceOverride && sourceOverride.length > 0)
@@ -128,41 +125,37 @@ Item {
         beginFlash()
     }
 
-    // Real AC path: white flash starts immediately, but the central subject is
-    // chosen only after the server's newlyAwarded result is known.
+    // Real AC path: white flash first, then the server-confirmed presentation.
     function startPending(value) {
         if (state !== "idle")
             return
         difficulty = value
         fallbackSource = spriteFor(value)
-        subjectMode = "pending"
+        rewardKind = "pending"
         awardOutcome = "unconfirmed"
         awaitingAwardSkin = true
-        // Preload the safe fallback while the server request is in flight.
         star.source = fallbackSource
         beginFlash()
         awardTimeout.start()
     }
 
-    // OJ success without a confirmed K-star (no KIDE login, server unavailable,
-    // or a bounded wait timeout).  This is a visual fallback, not a claim.
     function startAccepted(value, outcome) {
         if (state !== "idle")
             return
         difficulty = value
         fallbackSource = spriteFor(value)
-        subjectMode = "accepted"
+        rewardKind = "accepted"
         awardOutcome = outcome.length > 0 ? outcome : "unconfirmed"
         awaitingAwardSkin = false
         beginFlash()
     }
 
-    // Test-only static exit frame.  Not reachable from production AC paths.
+    // Test-only static frame for the corner mask.
     function previewExitProgress(value) {
         if (state !== "idle")
             return
         difficulty = 3
-        subjectMode = "accepted"
+        rewardKind = "accepted"
         awardOutcome = "unconfirmed"
         awaitingAwardSkin = false
         resetSettlement()
@@ -190,14 +183,28 @@ Item {
         dividerStartTimer.start()
     }
 
+    function startStar() {
+        if (state !== "flash")
+            return
+        awaitingSkinImage = false
+        skinReadyTimeout.stop()
+        state = "star"
+        starAnim.restart()
+    }
+
+    function beginAcceptedAnimation() {
+        if (state !== "flash")
+            return
+        awaitingSkinImage = false
+        skinReadyTimeout.stop()
+        state = "star"
+        acceptedAnim.restart()
+    }
+
     function startSubject() {
         if (state !== "flash")
             return
-        if (subjectMode === "star") {
-            // Loading a server-selected 1024px paper texture can take longer
-            // than the animation itself.  Do not start the rotation until the
-            // texture is ready; otherwise the user sees only its first and
-            // last decoded frames.
+        if (rewardKind === "star") {
             if (star.status !== Image.Ready) {
                 if (star.status === Image.Error && fallbackSource.length > 0
                         && star.source !== fallbackSource) {
@@ -207,34 +214,21 @@ Item {
                 skinReadyTimeout.start()
                 return
             }
-            awaitingSkinImage = false
-            skinReadyTimeout.stop()
-            state = "star"
-            starAnim.restart()
-        } else if (subjectMode === "accepted") {
-            awaitingSkinImage = false
-            skinReadyTimeout.stop()
-            state = "star"
-            acceptedAnim.restart()
+            startStar()
+        } else if (rewardKind === "accepted") {
+            beginAcceptedAnimation()
         } else {
-            // The bounded wait should already have converted this to accepted;
-            // this is a defensive path for a malformed server response.
             applyAwardSkin("", "accepted", "unconfirmed")
         }
     }
 
-    // Called by star.onStatusChanged once the selected texture is decoded.
     function startStarWhenReady() {
         if (!awaitingSkinImage || !flashFinished || state !== "flash")
             return
         if (star.status === Image.Ready) {
-            awaitingSkinImage = false
-            skinReadyTimeout.stop()
-            state = "star"
-            starAnim.restart()
+            startStar()
         } else if (star.status === Image.Error && fallbackSource.length > 0
                    && star.source !== fallbackSource) {
-            // Let the QRC fallback load; this does not change the server award.
             star.source = fallbackSource
         }
     }
@@ -242,14 +236,16 @@ Item {
     function applyAwardSkin(source, mode, outcome) {
         if (state !== "flash")
             return
-        subjectMode = mode
+        rewardKind = mode
         awardOutcome = outcome
         if (mode === "star") {
             if (source.length > 0)
                 star.source = source
             star.opacity = 0.001
+            acceptedWord.opacity = 0
             awaitingSkinImage = true
         } else {
+            star.opacity = 0
             acceptedWord.opacity = 0
             acceptedWord.scale = 0.15
             awaitingSkinImage = false
@@ -261,24 +257,10 @@ Item {
             startSubject()
     }
 
-    function finishSubject() {
-        entranceAngle = 0
-        star.rotation = 0
-        star.scale = 1.0
-        star.opacity = root.subjectMode === "star" ? 1.0 : 0.0
-        acceptedWord.color = "#52C41A"
-        acceptedWord.scale = 1.0
-        acceptedWord.opacity = root.subjectMode === "accepted" ? 1.0 : 0.0
-        state = "waiting"
-        // Natural completion only.  stop()/dismiss() never reaches this.
-        confetti.startCelebration()
-    }
-
     function dismiss() {
         if (state !== "waiting")
             return
         state = "closing"
-        // Cancel delayed stages without clearing the already-visible content.
         settlementDelayTimer.stop()
         dividerStartTimer.stop()
         statsDelayTimer.stop()
@@ -301,9 +283,7 @@ Item {
         exitAnim.restart()
     }
 
-    // The fixed white layer used during flash, growth, cannons, and settlement.
-    // It is a normal Rectangle so the full-screen ShaderEffect is not sampled
-    // while the star is rotating/growing.
+    // Fixed white layer used during flash, growth, cannons, and settlement.
     Rectangle {
         id: whiteBase
         anchors.fill: parent
@@ -312,9 +292,7 @@ Item {
         visible: root.state !== "idle"
     }
 
-    // The single white surface used for the four-corner exit.  It is hidden
-    // until Closing; at progress 0 it is exactly the same full-white surface
-    // as whiteBase.
+    // Four-corner exit layer, hidden until Closing.
     ShaderEffect {
         id: whiteFill
         anchors.fill: parent
@@ -331,7 +309,6 @@ Item {
         }
     }
 
-    // One batched Scene Graph item; no input handlers.
     ConfettiField {
         id: confetti
         anchors.fill: parent
@@ -352,58 +329,55 @@ Item {
         scale: 0.10
     }
 
-    // Shared visual subject region.  Only one child is visible at a time.
-    Item {
-        id: subjectLayer
+    // ---------------------------------------------------------------------
+    // Lucky-star presentation.  This is the original star animation, kept
+    // independent of the ACCEPTED text and its animation.
+    // ---------------------------------------------------------------------
+    Image {
+        id: star
+        width: root.starSize
+        height: root.starSize
         x: root.width * root.starCenterFraction - width / 2
         y: (root.height - height) / 2
-        width: root.subjectMode === "accepted" ? root.subjectWidth : root.starSize
-        height: root.starSize
-        opacity: 1
+        transformOrigin: Item.Center
+        smooth: true
+        asynchronous: true
+        opacity: 0
+        scale: 0.12
+        rotation: root.entranceAngle
+        source: "assets/plain_gray.png"
 
-        Image {
-            id: star
-            width: root.starSize
-            height: root.starSize
-            anchors.centerIn: parent
-            transformOrigin: Item.Center
-            smooth: true
-            asynchronous: true
-            opacity: 0
-            scale: 0.12
-            rotation: root.entranceAngle
-            source: "assets/plain_gray.png"
-            visible: root.subjectMode === "star" || root.awaitingAwardSkin
-
-            onStatusChanged: {
-                if (root.awaitingSkinImage)
-                    root.startStarWhenReady()
-                // A corrupt/removed library file must not leave the reward
-                // blank.  Only swap while the white flash still covers it.
-                if (status === Image.Error && root.state === "flash"
-                        && root.fallbackSource.length > 0
-                        && source !== root.fallbackSource) {
-                    source = root.fallbackSource
-                }
+        onStatusChanged: {
+            if (root.awaitingSkinImage)
+                root.startStarWhenReady()
+            if (status === Image.Error && root.state === "flash"
+                    && root.fallbackSource.length > 0
+                    && source !== root.fallbackSource) {
+                source = root.fallbackSource
             }
         }
+    }
 
-        Text {
-            id: acceptedWord
-            anchors.centerIn: parent
-            text: "ACCEPTED"
-            color: "#52C41A"
-            font.family: "Segoe UI"
-            font.pixelSize: Math.round(Math.max(58, Math.min(92, root.width * 0.045)))
-            font.weight: Font.Bold
-            font.letterSpacing: 2.2
-            smooth: true
-            opacity: 0
-            scale: 0.15
-            visible: root.subjectMode === "accepted"
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
-        }
+    // ---------------------------------------------------------------------
+    // Repeated-AC presentation.  Sibling of the star, never a parent/child.
+    // ---------------------------------------------------------------------
+    Text {
+        id: acceptedWord
+        x: root.width * root.starCenterFraction - width / 2
+        y: (root.height - height) / 2
+        width: implicitWidth
+        height: implicitHeight
+        text: "ACCEPTED"
+        color: "#52C41A"
+        font.family: "Segoe UI"
+        font.pixelSize: Math.round(Math.max(58, Math.min(92, root.width * 0.045)))
+        font.weight: Font.Bold
+        font.letterSpacing: 2.2
+        smooth: true
+        opacity: 0
+        scale: 0.15
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
     }
 
     // Two joined halves, fading at both outer ends.
@@ -610,19 +584,18 @@ Item {
         onTriggered: {
             if (!root.awaitingSkinImage || root.state !== "flash")
                 return
-            // Bounded visual fallback: the server award is unchanged, but a
-            // missing/slow texture must not hold the user on white forever.
             if (root.fallbackSource.length > 0
                     && root.star.source !== root.fallbackSource)
                 root.star.source = root.fallbackSource
             root.awaitingSkinImage = false
-            root.state = "star"
-            root.starAnim.restart()
+            root.startStar()
         }
     }
 
     ParallelAnimation {
         id: starAnim
+        // Deliberately animate a numeric proxy.  Item.rotation alone must not
+        // normalize -330 to 30 or shorten the intended 330-degree entrance.
         NumberAnimation {
             target: root
             property: "entranceAngle"
@@ -653,11 +626,15 @@ Item {
                 easing.type: Easing.InOutQuad
             }
         }
-        onFinished: root.finishSubject()
+        onFinished: {
+            entranceAngle = 0
+            star.scale = 1.0
+            star.opacity = 1.0
+            state = "waiting"
+            confetti.startCelebration()
+        }
     }
 
-    // ACCEPTED does not rotate.  It grows from 0.15, slightly overshoots, and
-    // settles exactly upright at 1.0.
     SequentialAnimation {
         id: acceptedAnim
         ParallelAnimation {
@@ -683,14 +660,25 @@ Item {
             duration: 150
             easing.type: Easing.InOutQuad
         }
-        onFinished: root.finishSubject()
+        onFinished: {
+            acceptedWord.scale = 1.0
+            acceptedWord.opacity = 1.0
+            state = "waiting"
+            confetti.startCelebration()
+        }
     }
 
     ParallelAnimation {
         id: exitAnim
-        // Foreground leaves together with the white reveal; no hard cuts.
         NumberAnimation {
-            target: subjectLayer
+            target: star
+            property: "opacity"
+            to: 0
+            duration: 210
+            easing.type: Easing.OutCubic
+        }
+        NumberAnimation {
+            target: acceptedWord
             property: "opacity"
             to: 0
             duration: 210
@@ -717,7 +705,6 @@ Item {
             duration: 210
             easing.type: Easing.OutCubic
         }
-        // 400 ms: corners are exposed first; the last centre pixels go last.
         NumberAnimation {
             target: whiteFill
             property: "progress"
@@ -739,8 +726,6 @@ Item {
         preventStealing: true
         propagateComposedEvents: false
         onPressed: function(mouse) {
-            // Consume every press, including the transparent corners during
-            // Closing, so the underlying editor cannot be clicked through.
             mouse.accepted = true
             if (root.state === "waiting")
                 root.dismiss()
