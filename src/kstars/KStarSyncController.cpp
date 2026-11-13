@@ -253,7 +253,7 @@ void KStarSyncController::startSync(const QString &luoguUid,
                                     const QString &cookieHeader)
 {
     if (m_busy) {
-        setStatus(QStringLiteral("K 星同步正在进行中，请稍候。"));
+        setStatus(QStringLiteral("数据同步正在进行中，请稍候。"));
         return;
     }
     if (!m_account || !m_config) {
@@ -262,7 +262,7 @@ void KStarSyncController::startSync(const QString &luoguUid,
     }
     if (!m_account->loggedIn() || m_account->currentUserId().isEmpty()
         || m_account->authTokenForSync().isEmpty()) {
-        fail(QStringLiteral("请先登录 KIDE 账号，再同步 K 星。"));
+        fail(QStringLiteral("请先登录 KIDE 账号，再同步数据。"));
         return;
     }
     const QString uid = luoguUid.trimmed();
@@ -295,7 +295,7 @@ void KStarSyncController::cancel()
 {
     if (!m_busy)
         return;
-    cancelInternal(QStringLiteral("已取消 K 星同步。"), false);
+    cancelInternal(QStringLiteral("已取消数据同步。"), false);
 }
 
 void KStarSyncController::cancelInternal(const QString &message, bool emitFailure)
@@ -443,7 +443,7 @@ void KStarSyncController::beginUpload()
     setState(State::Uploading);
     setProgress(0, m_total);
     if (m_total == 0) {
-        setStatus(QStringLiteral("该洛谷账号暂无已通过题目，正在刷新 K 星…"));
+        setStatus(QStringLiteral("该洛谷账号暂无已通过题目，正在刷新数据…"));
         startRefresh();
         return;
     }
@@ -553,7 +553,7 @@ void KStarSyncController::handleApiReply(int status, const QJsonObject &root,
         handleUploadReply(status, root);
         break;
     case ApiCall::None:
-        fail(QStringLiteral("K 星同步收到未知的云端响应。"));
+        fail(QStringLiteral("数据同步收到未知的云端响应。"));
         break;
     }
 }
@@ -574,7 +574,7 @@ void KStarSyncController::failBindingResponse(int status, const QJsonObject &roo
 {
     const QString code = errorCode(root);
     if (code == QStringLiteral("binding_conflict")) {
-        fail(QStringLiteral("此洛谷账号已绑定其他 KIDE 账号，无法重复同步 K 星。"));
+        fail(QStringLiteral("此洛谷账号已绑定其他 KIDE 账号，无法重复同步数据。"));
         return;
     }
     if (code == QStringLiteral("binding_required")) {
@@ -619,7 +619,7 @@ void KStarSyncController::handleCheckBindingReply(int status,
         return;
     }
     if (bound) {
-        fail(QStringLiteral("此洛谷账号已绑定其他 KIDE 账号，无法重复同步 K 星。"));
+        fail(QStringLiteral("此洛谷账号已绑定其他 KIDE 账号，无法重复同步数据。"));
         return;
     }
     m_apiRetry = 0;
@@ -720,7 +720,7 @@ void KStarSyncController::startRefresh()
 {
     setState(State::Refreshing);
     setProgress(m_total, m_total);
-    setStatus(QStringLiteral("K 星已上传，正在刷新当前账号的 K 星数据…"));
+    setStatus(QStringLiteral("历史过题已上传，正在刷新当前账号数据…"));
     m_refreshTimeout->start();
     m_account->retrySolvedSync();
 }
@@ -731,7 +731,7 @@ void KStarSyncController::finishAfterRefresh(bool timedOut)
     if (!m_busy)
         return;
     const QString base = QStringLiteral(
-        "K 星同步完成：已通过 %1 道，新增 %2 颗，已有 %3 颗。")
+        "数据同步完成：已读取 %1 道，新增 %2 道，已有 %3 道。")
         .arg(m_total).arg(m_added).arg(m_existing);
     finishSuccess(timedOut
         ? base + QStringLiteral("本地刷新稍后会在下次登录时完成。")

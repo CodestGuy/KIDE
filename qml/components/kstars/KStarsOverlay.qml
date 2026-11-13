@@ -1,12 +1,10 @@
 import QtQuick
 import QtQuick.Controls
-import KIDE 1.0
 import KIDE.Backend 1.0
-import KIDE.KStars 1.0
 
-// Full-client-area K-star experience.  The Windows title bar is outside the
-// Qt Quick scene and therefore remains native and functional while this item
-// covers every other client-area pixel.
+// The KIDE trophy gallery.  It covers only the client area; the native Windows
+// title bar remains outside this Item.  All skin identities and counts come
+// from the server-backed model; this page only lays out the official catalog.
 Item {
     id: root
 
@@ -16,312 +14,342 @@ Item {
 
     property bool fixtureMode: false
     property var fixtureProblems: []
-    property var repository: KideAccount.solvedProblems
-    property bool blackDone: false
-    property bool starsStarted: false
     property bool closing: false
-    property bool dataReady: false
-    property bool dataError: false
-    property int totalStars: 0
-    property bool hudVisible: false
-    property bool overReturn: false
-    property string statusText: ""
+    opacity: 0
 
     signal closed()
 
-    Keys.onEscapePressed: close()
-
-    function dataList() {
-        if (fixtureMode)
-            return fixtureProblems || []
-        return repository ? repository.all() : []
-    }
-
-    function canStartStars() {
-        return blackDone && dataReady && !closing && !starsStarted
-    }
-
-    function startStars() {
-        if (!canStartStars())
-            return
-        starsStarted = true
-        starField.layoutSeed = fixtureMode ? "kstars-fixture"
-                                           : (KideAccount.currentUserId.length > 0
-                                              ? KideAccount.currentUserId : "kide")
-        starField.started = true
-    }
-
-    function refreshData() {
-        if (closing)
-            return
-        if (fixtureMode) {
-            dataError = false
-            dataReady = true
-            statusText = ""
-            applyData(fixtureProblems || [])
-            return
+    function colorTitle(color) {
+        switch (color) {
+        case "gray": return "灰色 K 星"
+        case "red": return "红色 K 星"
+        case "orange": return "橙色 K 星"
+        case "yellow": return "黄色 K 星"
+        case "green": return "绿色 K 星"
+        case "cyan": return "青色 K 星"
+        case "blue": return "蓝色 K 星"
+        case "purple": return "紫色 K 星"
+        case "black": return "黑色 K 星"
+        default: return "K 星"
         }
-        if (!repository) {
-            dataReady = false
-            dataError = true
-            statusText = "星空数据暂时不可用"
-            return
-        }
-        if (!repository.ready) {
-            if (repository.lastError.length > 0) {
-                dataReady = false
-                dataError = true
-                statusText = repository.lastError
-            } else {
-                dataReady = false
-                dataError = false
-                statusText = "正在读取你的 K 星…"
-            }
-            loadingText.visible = blackDone && statusText.length > 0
-            retryButton.visible = blackDone && dataError
-            emptyText.visible = false
-            return
-        }
-        dataError = false
-        dataReady = true
-        statusText = ""
-        applyData(dataList())
-        if (canStartStars())
-            startStars()
-    }
-
-    function applyData(list) {
-        totalStars = list ? list.length : 0
-        starField.setProblems(list || [])
-        loadingText.visible = false
-        retryButton.visible = false
-        emptyText.visible = blackDone && totalStars === 0
-        if (canStartStars())
-            startStars()
-    }
-
-    function onBlackComplete() {
-        blackDone = true
-        refreshData()
-        if (dataReady && totalStars === 0)
-            emptyText.visible = true
-        if (canStartStars())
-            startStars()
     }
 
     function close() {
         if (closing)
             return
         closing = true
-        hudVisible = false
-        retryButton.visible = false
-        emptyText.visible = false
-        loadingText.visible = false
-        enterAnimation.stop()
         exitAnimation.start()
     }
 
+    Keys.onEscapePressed: close()
+
     Component.onCompleted: {
-        starField.started = false
-        starField.setProblems([])
-        mainArea.enabled = true
+        if (fixtureMode)
+            KStars.model.applyFixture(fixtureProblems ? fixtureProblems.length : 0)
+        else
+            KStars.refresh()
         forceActiveFocus()
         enterAnimation.start()
     }
 
-    Connections {
-        target: root.repository
-        function onChanged() {
-            if (root.visible && !root.fixtureMode)
-                root.refreshData()
-        }
-        function onReadyChanged() {
-            if (root.visible && !root.fixtureMode)
-                root.refreshData()
-        }
-        function onSyncingChanged() {
-            if (root.visible && !root.fixtureMode)
-                root.refreshData()
-        }
-        function onLastErrorChanged() {
-            if (root.visible && !root.fixtureMode)
-                root.refreshData()
-        }
+    Rectangle {
+        anchors.fill: parent
+        color: "#0B101A"
     }
 
     Rectangle {
-        id: blackLayer
         anchors.fill: parent
-        color: "#000000"
-        opacity: 0.0
-    }
-
-    KStarField {
-        id: starField
-        z: 1
-        anchors.fill: parent
-        visible: true
-        opacity: 1.0
-    }
-
-    Text {
-        id: loadingText
-        anchors.centerIn: parent
-        width: Math.min(540, parent.width - 64)
-        horizontalAlignment: Text.AlignHCenter
-        wrapMode: Text.Wrap
-        text: root.statusText
-        color: "#8B95A8"
-        font.pixelSize: 13
-        opacity: 0.92
-        visible: false
-    }
-
-    Text {
-        id: emptyText
-        anchors.centerIn: parent
-        width: Math.min(540, parent.width - 64)
-        horizontalAlignment: Text.AlignHCenter
-        text: "你的第一颗 K 星，还在等待被点亮。"
-        color: "#7E8797"
-        font.pixelSize: 14
-        visible: false
-    }
-
-    AbstractButton {
-        id: retryButton
-        z: 3
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.top: loadingText.bottom
-        anchors.topMargin: 16
-        width: 104
-        height: 30
-        text: "重试同步"
-        visible: false
-        onClicked: KideAccount.retrySolvedSync()
-
-        contentItem: Text {
-            text: retryButton.text
-            color: "#AEB8C8"
-            font.pixelSize: 12
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
-        }
-        background: Rectangle {
-            radius: 5
-            color: retryButton.hovered ? "#1B2230" : "transparent"
-            border.width: 1
-            border.color: retryButton.hovered ? "#46536A" : "#2B3444"
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: "#111827" }
+            GradientStop { position: 0.42; color: "#0D1420" }
+            GradientStop { position: 1.0; color: "#080C14" }
         }
     }
 
-    // The only persistent-looking UI is a quiet top-right HUD; it is hidden
-    // until the pointer enters the hot zone.
-    Item {
-        id: hud
-        z: 5
+    // A barely-there centre light keeps the black background from looking
+    // flat without turning the page into a particle scene.
+    Rectangle {
+        anchors.centerIn: parent
+        width: Math.min(parent.width * 0.78, 1240)
+        height: Math.min(parent.height * 0.86, 900)
+        radius: width / 2
+        color: "#111827"
+        opacity: 0.28
+    }
+
+    Text {
+        anchors.top: parent.top
+        anchors.topMargin: 28
+        anchors.right: parent.right
+        anchors.rightMargin: 34
+        text: root.fixtureMode
+              ? "K 星陈列馆"
+              : ("K 星陈列馆 · " + KStars.model.totalOwned)
+        color: "#6F7C91"
+        font.pixelSize: 12
+        font.letterSpacing: 1.2
+    }
+
+    ListView {
+        id: gallery
+        anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.rightMargin: 26
-        anchors.topMargin: 22
-        width: 190
-        height: 68
-        opacity: root.hudVisible ? 1.0 : 0.0
-        visible: opacity > 0.01
-
-        Behavior on opacity {
-            NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
+        anchors.topMargin: 70
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 20
+        anchors.leftMargin: 30
+        anchors.rightMargin: 30
+        clip: true
+        spacing: 16
+        model: KStars.model.categories
+        boundsBehavior: Flickable.StopAtBounds
+        ScrollBar.vertical: ScrollBar {
+            policy: ScrollBar.AsNeeded
+            width: 4
         }
 
-        Text {
-            anchors.right: parent.right
-            anchors.top: parent.top
-            text: root.dataReady ? ("我的 K 星 · " + root.totalStars)
-                                 : "我的 K 星 · …"
-            color: "#A9B3C5"
-            font.pixelSize: 12
-            font.letterSpacing: 0.6
+        delegate: Item {
+            id: category
+            required property string color
+            required property string colorHex
+            required property var skins
+            width: gallery.width
+            height: 232
+
+            Rectangle {
+                anchors.left: parent.left
+                anchors.top: parent.top
+                width: 22
+                height: 2
+                color: category.color === "black" ? "#9AA6B8" : category.colorHex
+                opacity: 0.85
+            }
+
+            Text {
+                anchors.left: parent.left
+                anchors.leftMargin: 34
+                anchors.top: parent.top
+                anchors.topMargin: -4
+                text: root.colorTitle(category.color)
+                color: "#D7DEEA"
+                font.pixelSize: 18
+                font.weight: Font.DemiBold
+            }
+
+            ListView {
+                id: skinStrip
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.topMargin: 32
+                height: 196
+                orientation: ListView.Horizontal
+                spacing: 12
+                clip: true
+                model: category.skins
+                boundsBehavior: Flickable.StopAtBounds
+                reuseItems: true
+
+                WheelHandler {
+                    // The page remains vertically scrollable even when the
+                    // pointer is over a horizontal trophy strip.  Shift or a
+                    // trackpad horizontal gesture scrolls the strip itself.
+                    onWheel: function(event) {
+                        const horizontal = (event.modifiers & Qt.ShiftModifier)
+                                || Math.abs(event.angleDelta.x) > Math.abs(event.angleDelta.y)
+                        if (horizontal) {
+                            const delta = event.angleDelta.x !== 0
+                                    ? event.angleDelta.x : event.angleDelta.y
+                            skinStrip.contentX = Math.max(0,
+                                Math.min(skinStrip.contentWidth - skinStrip.width,
+                                         skinStrip.contentX - delta))
+                        } else {
+                            const maxY = Math.max(0, gallery.contentHeight - gallery.height)
+                            gallery.contentY = Math.max(0,
+                                Math.min(maxY, gallery.contentY - event.angleDelta.y))
+                        }
+                        event.accepted = true
+                    }
+                }
+
+                delegate: Item {
+                    id: slot
+                    required property string skinId
+                    required property string color
+                    required property string kind
+                    required property string thumbnail
+                    required property int count
+                    required property bool owned
+                    width: 152
+                    height: 192
+
+                    property bool hovered: false
+                    property bool thumbError: false
+
+                    Rectangle {
+                        id: plate
+                        anchors.fill: parent
+                        radius: 9
+                        color: slot.owned
+                               ? (slot.hovered ? "#1A2537" : "#151D2B")
+                               : "#0E1520"
+                        border.width: 1
+                        border.color: slot.owned
+                                      ? (slot.hovered ? "#50617A" : "#2B3A50")
+                                      : "#192331"
+
+                        Behavior on color {
+                            ColorAnimation { duration: 180; easing.type: Easing.OutCubic }
+                        }
+                        Behavior on border.color {
+                            ColorAnimation { duration: 180; easing.type: Easing.OutCubic }
+                        }
+                    }
+
+                    // A quiet top-edge highlight, not a card glow.
+                    Rectangle {
+                        anchors.left: plate.left
+                        anchors.right: plate.right
+                        anchors.top: plate.top
+                        height: 1
+                        radius: 1
+                        color: slot.owned ? "#36445A" : "#1C2737"
+                        opacity: slot.owned ? 0.72 : 0.55
+                    }
+
+                    Image {
+                        id: starImage
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.top: parent.top
+                        anchors.topMargin: 8
+                        width: 124
+                        height: 124
+                        source: slot.owned
+                                ? (slot.thumbError ? KStars.model.plainAssetForColor(slot.color)
+                                                   : slot.thumbnail)
+                                : ""
+                        fillMode: Image.PreserveAspectFit
+                        smooth: true
+                        asynchronous: true
+                        visible: slot.owned
+                        scale: slot.hovered ? 1.035 : 1.0
+                        y: slot.hovered ? -3 : 0
+
+                        onStatusChanged: {
+                            if (status === Image.Error && !slot.thumbError)
+                                slot.thumbError = true
+                        }
+                        Behavior on scale {
+                            NumberAnimation { duration: 190; easing.type: Easing.OutCubic }
+                        }
+                        Behavior on y {
+                            NumberAnimation { duration: 190; easing.type: Easing.OutCubic }
+                        }
+                    }
+
+                    Text {
+                        anchors.centerIn: parent
+                        anchors.verticalCenterOffset: -8
+                        text: "★"
+                        color: "#202C3D"
+                        font.pixelSize: 76
+                        visible: !slot.owned
+                    }
+
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: 10
+                        text: slot.owned && slot.count > 1 ? "X" + slot.count : ""
+                        color: "#C9B47A"
+                        font.pixelSize: 15
+                        font.weight: Font.DemiBold
+                        visible: text.length > 0
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        acceptedButtons: Qt.NoButton
+                        onEntered: slot.hovered = true
+                        onExited: slot.hovered = false
+                    }
+                }
+            }
+        }
+    }
+
+    // Deliberately small, but with a generous hit target.
+    Item {
+        id: closeButton
+        x: 22
+        y: 18
+        width: 52
+        height: 52
+        z: 20
+
+        Rectangle {
+            anchors.centerIn: parent
+            width: 38
+            height: 38
+            radius: 8
+            color: closeArea.pressed ? "#6B2630"
+                   : closeArea.containsMouse ? "#59242D" : "#3A1B22"
+            border.width: 1
+            border.color: closeArea.containsMouse ? "#B65361" : "#7C3541"
+            opacity: closeArea.containsMouse ? 0.98 : 0.86
+
+            Behavior on color {
+                ColorAnimation { duration: 160 }
+            }
         }
 
-        AbstractButton {
-            id: returnButton
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.topMargin: 28
-            width: 92
-            height: 28
-            text: "返回 IDE"
-            focusPolicy: Qt.NoFocus
+        // Two thin bars keep the X crisp at every DPI.
+        Rectangle {
+            anchors.centerIn: parent
+            width: 16
+            height: 1.5
+            radius: 1
+            color: closeArea.containsMouse ? "#FF8B96" : "#D86B76"
+            rotation: 45
+        }
+        Rectangle {
+            anchors.centerIn: parent
+            width: 16
+            height: 1.5
+            radius: 1
+            color: closeArea.containsMouse ? "#FF8B96" : "#D86B76"
+            rotation: -45
+        }
+
+        MouseArea {
+            id: closeArea
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
             onClicked: root.close()
-
-            contentItem: Text {
-                text: returnButton.text
-                color: returnButton.hovered ? "#DCE5F2" : "#8E99AC"
-                font.pixelSize: 11
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-            }
-            background: Rectangle {
-                radius: 4
-                color: returnButton.hovered ? "#151C27" : "transparent"
-                border.width: 1
-                border.color: returnButton.hovered ? "#46536A" : "#222B39"
-            }
         }
     }
 
-    MouseArea {
-        id: mainArea
-        anchors.fill: parent
-        hoverEnabled: true
-        acceptedButtons: Qt.AllButtons
-        onClicked: {}
-        onPositionChanged: function(mouse) {
-            root.hudVisible = mouse.x > width - 270 && mouse.y < 150
-            if (root.hudVisible)
-                hudHideTimer.restart()
-        }
-        onExited: hudHideTimer.restart()
-    }
-
-    Timer {
-        id: hudHideTimer
-        interval: 2600
-        repeat: false
-        onTriggered: root.hudVisible = false
-    }
-
-    SequentialAnimation {
+    NumberAnimation {
         id: enterAnimation
-        NumberAnimation {
-            target: blackLayer
-            property: "opacity"
-            from: 0.0
-            to: 1.0
-            duration: 650
-            easing.type: Easing.InOutQuad
-        }
-        ScriptAction { script: root.onBlackComplete() }
+        target: root
+        property: "opacity"
+        from: 0
+        to: 1
+        duration: 380
+        easing.type: Easing.OutCubic
     }
 
     SequentialAnimation {
         id: exitAnimation
         NumberAnimation {
-            target: starField
+            target: root
             property: "opacity"
-            from: starField.opacity
-            to: 0.0
-            duration: 280
-            easing.type: Easing.InOutQuad
-        }
-        ScriptAction { script: starField.started = false }
-        NumberAnimation {
-            target: blackLayer
-            property: "opacity"
-            from: blackLayer.opacity
-            to: 0.0
-            duration: 380
-            easing.type: Easing.InOutQuad
+            to: 0
+            duration: 210
+            easing.type: Easing.InCubic
         }
         ScriptAction { script: root.closed() }
     }

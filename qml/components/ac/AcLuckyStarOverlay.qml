@@ -21,6 +21,8 @@ Item {
     property real starCenterFraction: 0.50
     property bool settlementStarted: false
     property bool settlementStatsVisible: false
+    property bool awaitingAwardSkin: false
+    property bool flashFinished: false
 
     readonly property real dividerFinalHeight: Math.max(210,
                                                         Math.min(280, height * 0.34))
@@ -77,6 +79,9 @@ Item {
     function start(value) {
         if (state !== "idle")
             return
+        awaitingAwardSkin = false
+        flashFinished = false
+        awardTimeout.stop()
         difficulty = value
         fallbackSource = spriteFor(value)
         resetSettlement()
@@ -94,6 +99,42 @@ Item {
         glow.scale = 0.10
         state = "flash"
         flashAnim.restart()
+    }
+
+    // Real AC path: the white flash starts immediately, but the star does not
+    // begin until the server-confirmed permanent skin has been resolved.
+    function startPending(value) {
+        if (state !== "idle")
+            return
+        difficulty = value
+        fallbackSource = spriteFor(value)
+        resetSettlement()
+        confetti.stop()
+        star.source = fallbackSource
+        star.opacity = 0
+        star.scale = 0.12
+        entranceAngle = -330
+        whiteFill.opacity = 0
+        glow.opacity = 0
+        glow.scale = 0.10
+        awaitingAwardSkin = true
+        flashFinished = false
+        state = "flash"
+        flashAnim.restart()
+        awardTimeout.start()
+    }
+
+    function applyAwardSkin(source) {
+        if (state !== "flash")
+            return
+        if (source.length > 0)
+            star.source = source
+        awaitingAwardSkin = false
+        awardTimeout.stop()
+        if (flashFinished) {
+            state = "star"
+            starAnim.restart()
+        }
     }
 
     function dismiss() {
@@ -344,8 +385,21 @@ Item {
         }
         onFinished: {
             glow.opacity = 0
-            state = "star"
-            starAnim.restart()
+            flashFinished = true
+            if (!awaitingAwardSkin) {
+                state = "star"
+                starAnim.restart()
+            }
+        }
+    }
+
+    Timer {
+        id: awardTimeout
+        interval: 2600
+        repeat: false
+        onTriggered: {
+            if (root.awaitingAwardSkin)
+                root.applyAwardSkin("")
         }
     }
 
@@ -419,6 +473,9 @@ Item {
     onStateChanged: {
         if (state === "idle") {
             resetSettlement()
+            awardTimeout.stop()
+            awaitingAwardSkin = false
+            flashFinished = false
             AcSettlement.clearReward()
             confetti.stop()
             glow.opacity = 0

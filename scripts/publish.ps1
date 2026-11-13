@@ -111,6 +111,30 @@ foreach ($item in $manifestData.files) {
     }
 }
 
+# Permanent K-star catalog and small display thumbnails.  The catalog is the
+# shared skin identity contract with the server; never publish without it.
+$kstarSource = Join-Path $PSScriptRoot '..\assets\kstars'
+if (-not (Test-Path -LiteralPath $kstarSource)) {
+    throw "K-star catalog directory not found: $kstarSource"
+}
+$kstarDestination = Join-Path $Destination 'assets\kstars'
+New-Item -ItemType Directory -Force -Path $kstarDestination | Out-Null
+Copy-Item -Path (Join-Path $kstarSource '*') -Destination $kstarDestination -Recurse -Force
+$kstarCatalogPath = Join-Path $kstarDestination 'catalog.json'
+if (-not (Test-Path -LiteralPath $kstarCatalogPath)) {
+    throw "Published K-star catalog missing: $kstarCatalogPath"
+}
+$kstarCatalog = Get-Content -LiteralPath $kstarCatalogPath -Raw | ConvertFrom-Json
+if ($kstarCatalog.count -ne $kstarCatalog.skins.Count -or $kstarCatalog.count -lt 103) {
+    throw "Published K-star catalog is incomplete."
+}
+foreach ($skin in $kstarCatalog.skins) {
+    $thumb = Join-Path $Destination $skin.thumbnail
+    if (-not (Test-Path -LiteralPath $thumb)) {
+        throw "Published K-star thumbnail missing: $thumb"
+    }
+}
+
 $requiredMultimedia = @(
     (Join-Path $Destination 'Qt6Multimedia.dll'),
     (Join-Path $Destination 'avcodec-61.dll'),

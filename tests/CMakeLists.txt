@@ -34,6 +34,7 @@ kide_add_unit_test(tst_captcha tst_captcha.cpp)
 kide_add_unit_test(tst_samplejudge tst_samplejudge.cpp TestSupport.h)
 kide_add_unit_test(tst_submission_verdict tst_submission_verdict.cpp)
 kide_add_unit_test(tst_acstarassets tst_acstarassets.cpp)
+kide_add_unit_test(tst_kstarcollection tst_kstarcollection.cpp)
 kide_add_unit_test(tst_acsettlement tst_acsettlement.cpp)
 kide_add_unit_test(tst_confetti tst_confetti.cpp)
 

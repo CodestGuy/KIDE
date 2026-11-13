@@ -89,11 +89,11 @@ ApplicationWindow {
 
     function startKStarsSync() {
         if (!KideAccount.loggedIn) {
-            toast.show("请先登录 KIDE 账号，再同步 K 星。", true)
+            toast.show("请先登录 KIDE 账号，再同步数据。", true)
             return
         }
         if (!OJ.loggedIn) {
-            toast.show("请先登录洛谷账号，再同步 K 星。", true)
+            toast.show("请先登录洛谷账号，再同步数据。", true)
             return
         }
         if (OJ.loggedInUid.length === 0) {
@@ -179,7 +179,7 @@ ApplicationWindow {
             kstarCookieRequestActive = false
             if (!KideAccount.loggedIn) {
                 kstarReloginCookiePending = false
-                toast.show("KIDE 登录状态已变化，请重新点击同步K星。", true)
+                toast.show("KIDE 登录状态已变化，请重新点击同步数据。", true)
                 return
             }
             // The controller, not OJ's secondary auth token, owns continuation.
@@ -192,7 +192,7 @@ ApplicationWindow {
             }
             if (!OJ.loggedIn || uid !== OJ.loggedInUid) {
                 kstarReloginCookiePending = false
-                toast.show("洛谷登录状态已变化，请重新点击同步K星。", true)
+                toast.show("洛谷登录状态已变化，请重新点击同步数据。", true)
                 return
             }
             if (kstarReloginCookiePending) {
@@ -241,7 +241,11 @@ ApplicationWindow {
             // shown, so a stale/background AC cannot poison the next one.
             AcSettlement.beginReward(oj, problemId, recordId,
                                      timeText, memoryText, codeLengthText)
-            acLuckyStar.start(difficulty)
+            // Start the white flash immediately.  The star waits for the
+            // server-authoritative permanent skin so the animation and the
+            // collection cannot disagree on a newly awarded K-star.
+            acLuckyStar.startPending(difficulty)
+            KStars.claim(oj, problemId, recordId, difficulty, OJ.loggedInUid)
         }
 
         function onAutoPhaseChanged() {
@@ -472,7 +476,7 @@ ApplicationWindow {
             window.nativeModalActive = false
             OJ.cancelLogout()
             if (KStarSync.state === "waitingForLogout")
-                KStarSync.reloginFailed("已取消洛谷退出登录，K 星同步未完成。")
+                KStarSync.reloginFailed("已取消洛谷退出登录，数据同步未完成。")
         }
     }
 
@@ -686,9 +690,7 @@ ApplicationWindow {
 
         function onLogoutRequested() {
             OJ.requestLogout()
-        }
-
-        function onLoginRequested() {
+        }        function onLoginRequested() {
             // confirmLogoutForPlatform emits authChanged before it invalidates
             // the old auth request.  Starting login synchronously here lets that
             // cleanup invalidate the brand-new login token, so the subsequent
@@ -709,6 +711,18 @@ ApplicationWindow {
             luoguBrowserDialog.requireSessionCookiesOnLogin = false
             luoguBrowserDialog.closeSyncCookieProbe()
             toast.show(message, error)
+        }
+    }
+
+    Connections {
+        target: KStars
+        function onClaimFinished(oj, problemId, recordId, ok, newlyAwarded,
+                                 skinId, asset, error) {
+            if (!acLuckyStar.active || acLuckyStar.state !== "flash")
+                return
+            if (String(recordId) !== String(AcSettlement.recordId))
+                return
+            acLuckyStar.applyAwardSkin(ok ? asset : "")
         }
     }
 

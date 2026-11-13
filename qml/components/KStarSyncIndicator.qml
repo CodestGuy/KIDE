@@ -4,8 +4,8 @@ import QtQuick.Layouts
 import KIDE 1.0
 import KIDE.Backend 1.0
 
-// Low-distraction status pill shown in the top bar while a background K-star
-// sync is running.  It never contains a browser surface.
+// Low-distraction status pill shown in the top bar while historical
+// solved-problem data is syncing.  It never contains a browser surface.
 Rectangle {
     id: root
 

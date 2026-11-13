@@ -154,13 +154,13 @@ void KideAccountController::recordAcceptedProblem(const QString &ojCode,
         return;
     const QString externalUid = luoguUid.trimmed();
     if (externalUid.isEmpty() || externalUid.size() > 20) {
-        setLastError(QStringLiteral("未能确认当前洛谷 UID；本次 AC 未自动记入 K 星，"
+        setLastError(QStringLiteral("未能确认当前洛谷 UID；本次 AC 未自动记入历史过题，"
                                     "请先重新登录洛谷后再同步。"));
         return;
     }
     for (const QChar ch : externalUid) {
         if (!ch.isDigit()) {
-            setLastError(QStringLiteral("洛谷 UID 无效；本次 AC 未自动记入 K 星。"));
+            setLastError(QStringLiteral("洛谷 UID 无效；本次 AC 未自动记入历史过题。"));
             return;
         }
     }
@@ -407,9 +407,9 @@ void KideAccountController::handleSolvedUploadReply(QNetworkReply *reply, quint6
         const QString code = root.value(QStringLiteral("error")).toObject()
             .value(QStringLiteral("code")).toString();
         setLastError(code == QStringLiteral("binding_conflict")
-            ? QStringLiteral("此洛谷账号已绑定其他 KIDE 账号，本次 AC 未记入 K 星。")
+            ? QStringLiteral("此洛谷账号已绑定其他 KIDE 账号，本次 AC 未记入历史过题。")
             : QStringLiteral("此洛谷账号尚未绑定当前 KIDE 账号，"
-                             "本次 AC 未记入 K 星；请先同步 K 星。"));
+                             "本次 AC 未记入历史过题；请先同步数据。"));
         m_solvedUploadRetry = 0;
         flushPendingSolved();
         return;

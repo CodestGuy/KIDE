@@ -54,8 +54,10 @@ qt_add_library(kide_core STATIC
     src/effects/ConfettiQuickItem.cpp
     src/solved/SolvedProblemsRepository.h
     src/solved/SolvedProblemsRepository.cpp
-    src/kstars/KStarFieldItem.h
-    src/kstars/KStarFieldItem.cpp
+    src/kstars/KStarCollectionModel.h
+    src/kstars/KStarCollectionModel.cpp
+    src/kstars/KStarClient.h
+    src/kstars/KStarClient.cpp
     src/kstars/KStarSyncController.h
     src/kstars/KStarSyncController.cpp
 
@@ -153,14 +155,11 @@ if(WIN32)
     )
 endif()
 
-qt_add_resources(KIDE "kstars_assets"
+qt_add_resources(KIDE "kstars_catalog"
     PREFIX "/kstars"
     BASE "assets/kstars"
     FILES
-        assets/kstars/kstar_atlas_1152x384.png
-        assets/kstars/kstar_atlas_manifest.json
-        assets/kstars/kstar.vert.qsb
-        assets/kstars/kstar.frag.qsb
+        assets/kstars/catalog.json
 )
 
 qt_add_qml_module(KIDE
@@ -250,7 +249,10 @@ if(WIN32)
         COMMAND ${CMAKE_COMMAND} -E copy_directory
             "${CMAKE_CURRENT_SOURCE_DIR}/assets/paperstars"
             "$<TARGET_FILE_DIR:KIDE>/assets/paperstars"
-        COMMENT "Copying WebView2 runtime, problem renderer, login music and paper-star assets"
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets/kstars"
+            "$<TARGET_FILE_DIR:KIDE>/assets/kstars"
+        COMMENT "Copying WebView2 runtime, problem renderer, login music, paper-star and K-star assets"
     )
 endif()
 

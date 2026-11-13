@@ -179,7 +179,7 @@ Item {
                 hoverEnabled: true
                 focusPolicy: Qt.StrongFocus
                 Accessible.role: Accessible.Button
-                Accessible.name: KStarSync.busy ? "正在同步K星" : "同步K星"
+                Accessible.name: KStarSync.busy ? "正在同步数据" : "同步数据"
 
                 background: Rectangle {
                     radius: Theme.radiusSmall
@@ -206,7 +206,7 @@ Item {
                     }
                     Text {
                         Layout.fillWidth: true
-                        text: KStarSync.busy ? "正在同步 K 星…" : "同步K星"
+                        text: KStarSync.busy ? "正在同步数据…" : "同步数据"
                         color: KStarSync.busy ? Theme.accent
                                               : (syncButton.enabled
                                                  ? Theme.textPrimary

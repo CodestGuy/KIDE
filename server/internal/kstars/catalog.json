@@ -1,0 +1,841 @@
+{
+  "version": "2026-11-14.1",
+  "colors": [
+    "gray",
+    "red",
+    "orange",
+    "yellow",
+    "green",
+    "cyan",
+    "blue",
+    "purple",
+    "black"
+  ],
+  "count": 103,
+  "skins": [
+    {
+      "id": "kstar:plain:gray",
+      "color": "gray",
+      "kind": "plain",
+      "asset": "qrc:/qt/qml/KIDE/qml/components/ac/assets/plain_gray.png",
+      "thumbnail": "assets/kstars/thumbnails/plain/gray.png",
+      "sha256": "79e42d5310810ad379d535d3823fd28d507cafe0014d8d8aee20340d153eac54"
+    },
+    {
+      "id": "kstar:special:gray:000001",
+      "color": "gray",
+      "kind": "special",
+      "asset": "assets/paperstars/gray/gray_star_1.png",
+      "thumbnail": "assets/kstars/thumbnails/special/gray_000001.png",
+      "sha256": "2c552c6bf57fa0f62e648025262aef3e486047af3f65a7c6317a18a6699d066f"
+    },
+    {
+      "id": "kstar:special:gray:000002",
+      "color": "gray",
+      "kind": "special",
+      "asset": "assets/paperstars/gray/gray_star_2.png",
+      "thumbnail": "assets/kstars/thumbnails/special/gray_000002.png",
+      "sha256": "29e4051e42b91bbbc355252b984742b456bf067c82126e238bd7729e7eae8581"
+    },
+    {
+      "id": "kstar:special:gray:000003",
+      "color": "gray",
+      "kind": "special",
+      "asset": "assets/paperstars/gray/gray_star_3.png",
+      "thumbnail": "assets/kstars/thumbnails/special/gray_000003.png",
+      "sha256": "54163964938f112f6459e546f4eee5738e63d516a15a19e2570ebc783b94e936"
+    },
+    {
+      "id": "kstar:special:gray:000004",
+      "color": "gray",
+      "kind": "special",
+      "asset": "assets/paperstars/gray/gray_star_4.png",
+      "thumbnail": "assets/kstars/thumbnails/special/gray_000004.png",
+      "sha256": "b30a2221dfe36a0d44a24e584e2bd68d3cb13520de35904b4411157894ddd95b"
+    },
+    {
+      "id": "kstar:special:gray:000005",
+      "color": "gray",
+      "kind": "special",
+      "asset": "assets/paperstars/gray/gray_star_5.png",
+      "thumbnail": "assets/kstars/thumbnails/special/gray_000005.png",
+      "sha256": "7e02127bfd6c3cdff86a08b8eb7a02e3625cfb01a6c1ef257818e9e515e702df"
+    },
+    {
+      "id": "kstar:special:gray:000006",
+      "color": "gray",
+      "kind": "special",
+      "asset": "assets/paperstars/gray/gray_star_6.png",
+      "thumbnail": "assets/kstars/thumbnails/special/gray_000006.png",
+      "sha256": "f0e1a3b191feb809132d46db6296bd1fc742e06441ac5149b688e93cf9e1159c"
+    },
+    {
+      "id": "kstar:special:gray:000007",
+      "color": "gray",
+      "kind": "special",
+      "asset": "assets/paperstars/gray/gray_star_7.png",
+      "thumbnail": "assets/kstars/thumbnails/special/gray_000007.png",
+      "sha256": "7ce531e4a916cac11a0907efd93cce28b2ffbc7406963f5957e120863ed5eacf"
+    },
+    {
+      "id": "kstar:special:gray:000008",
+      "color": "gray",
+      "kind": "special",
+      "asset": "assets/paperstars/gray/gray_star_8.png",
+      "thumbnail": "assets/kstars/thumbnails/special/gray_000008.png",
+      "sha256": "dd2cc6f1d4a866f3f8bdd1a062e0eec4680d00f90d8a1fc5163d886342f8c980"
+    },
+    {
+      "id": "kstar:special:gray:000009",
+      "color": "gray",
+      "kind": "special",
+      "asset": "assets/paperstars/gray/gray_star_9.png",
+      "thumbnail": "assets/kstars/thumbnails/special/gray_000009.png",
+      "sha256": "1f320177bc4503af4e760548341b022407460eee191c0345e3b2d7da18d22da2"
+    },
+    {
+      "id": "kstar:special:gray:000010",
+      "color": "gray",
+      "kind": "special",
+      "asset": "assets/paperstars/gray/gray_star_10.png",
+      "thumbnail": "assets/kstars/thumbnails/special/gray_000010.png",
+      "sha256": "20cca0d47a3f470a4a5e8f7db0fe1bc6463d8e198ae736b4c104dae15a072296"
+    },
+    {
+      "id": "kstar:special:gray:000011",
+      "color": "gray",
+      "kind": "special",
+      "asset": "assets/paperstars/gray/gray_star_11.png",
+      "thumbnail": "assets/kstars/thumbnails/special/gray_000011.png",
+      "sha256": "9ecde71acb044a7bbde791a65be27084db18a9bc479ffae09c9e694530577c9a"
+    },
+    {
+      "id": "kstar:special:gray:000012",
+      "color": "gray",
+      "kind": "special",
+      "asset": "assets/paperstars/gray/gray_star_12.png",
+      "thumbnail": "assets/kstars/thumbnails/special/gray_000012.png",
+      "sha256": "d2d0bd90ad5cf663c8b55e9fc1096cca28aeccf077d1c4da0185b7cbd4b326be"
+    },
+    {
+      "id": "kstar:special:gray:000013",
+      "color": "gray",
+      "kind": "special",
+      "asset": "assets/paperstars/gray/gray_star_13.png",
+      "thumbnail": "assets/kstars/thumbnails/special/gray_000013.png",
+      "sha256": "bec6c74fd7272d9b90385b3fffeff9c52ecdbf94371e0cc5fa422a5139e17331"
+    },
+    {
+      "id": "kstar:special:gray:000014",
+      "color": "gray",
+      "kind": "special",
+      "asset": "assets/paperstars/gray/gray_star_14.png",
+      "thumbnail": "assets/kstars/thumbnails/special/gray_000014.png",
+      "sha256": "78cfe2e545489a807a0519ee074ded77ae5946a08e05194ae4ff4130a9a312c7"
+    },
+    {
+      "id": "kstar:plain:red",
+      "color": "red",
+      "kind": "plain",
+      "asset": "qrc:/qt/qml/KIDE/qml/components/ac/assets/plain_red.png",
+      "thumbnail": "assets/kstars/thumbnails/plain/red.png",
+      "sha256": "8d5240075c8d5bd68d13fabe531ecdbf8d606794733892265859fdc27d04c349"
+    },
+    {
+      "id": "kstar:special:red:000001",
+      "color": "red",
+      "kind": "special",
+      "asset": "assets/paperstars/red/red_star_1.png",
+      "thumbnail": "assets/kstars/thumbnails/special/red_000001.png",
+      "sha256": "ed478eadce404e636ad45eaa6ca7e1dc74b9567762ef8cf3f1881fab7148a1c1"
+    },
+    {
+      "id": "kstar:special:red:000002",
+      "color": "red",
+      "kind": "special",
+      "asset": "assets/paperstars/red/red_star_2.png",
+      "thumbnail": "assets/kstars/thumbnails/special/red_000002.png",
+      "sha256": "92b91ff4b899a5322e9599cfaa365c8639680fabc4c641e5be497b6310feeb4e"
+    },
+    {
+      "id": "kstar:special:red:000003",
+      "color": "red",
+      "kind": "special",
+      "asset": "assets/paperstars/red/red_star_3.png",
+      "thumbnail": "assets/kstars/thumbnails/special/red_000003.png",
+      "sha256": "4d4388b243ebc64828f6da6a832b02dcd5dd6ee9de5215d03887a0dbbe882e32"
+    },
+    {
+      "id": "kstar:special:red:000004",
+      "color": "red",
+      "kind": "special",
+      "asset": "assets/paperstars/red/red_star_4.png",
+      "thumbnail": "assets/kstars/thumbnails/special/red_000004.png",
+      "sha256": "93caf84242c935651b5fc603b19cd512182ae70197fc3adf326befdb2fee1072"
+    },
+    {
+      "id": "kstar:special:red:000005",
+      "color": "red",
+      "kind": "special",
+      "asset": "assets/paperstars/red/red_star_5.png",
+      "thumbnail": "assets/kstars/thumbnails/special/red_000005.png",
+      "sha256": "fee793a5ff05a77127e2bcf684bfaca66b5ff4e4ed5a48e8c0ce250740b6d915"
+    },
+    {
+      "id": "kstar:special:red:000006",
+      "color": "red",
+      "kind": "special",
+      "asset": "assets/paperstars/red/red_star_6.png",
+      "thumbnail": "assets/kstars/thumbnails/special/red_000006.png",
+      "sha256": "f6b5c6067ff1005bfce3d45497cae9f5e436bc19fe5d5174081bbb1c6664b936"
+    },
+    {
+      "id": "kstar:special:red:000007",
+      "color": "red",
+      "kind": "special",
+      "asset": "assets/paperstars/red/red_star_7.png",
+      "thumbnail": "assets/kstars/thumbnails/special/red_000007.png",
+      "sha256": "1c05740b5f48d461cd22d84867060e64464bf80b9e0cfb4fb3169bae0094ecd6"
+    },
+    {
+      "id": "kstar:special:red:000008",
+      "color": "red",
+      "kind": "special",
+      "asset": "assets/paperstars/red/red_star_8.png",
+      "thumbnail": "assets/kstars/thumbnails/special/red_000008.png",
+      "sha256": "f6779c0fc661927c943af3fa4c0359460a192e9981c7e3caac194855d6b88edd"
+    },
+    {
+      "id": "kstar:special:red:000009",
+      "color": "red",
+      "kind": "special",
+      "asset": "assets/paperstars/red/red_star_9.png",
+      "thumbnail": "assets/kstars/thumbnails/special/red_000009.png",
+      "sha256": "6b8bb90618f539378ae0c4dd08c62dd4a699894ba386dfacb3f1283f4bff599f"
+    },
+    {
+      "id": "kstar:special:red:000010",
+      "color": "red",
+      "kind": "special",
+      "asset": "assets/paperstars/red/red_star_10.png",
+      "thumbnail": "assets/kstars/thumbnails/special/red_000010.png",
+      "sha256": "a47bc923ebf945ed56db3f2c6bbd18d10e2f8ba6b57b6654fc85b633eeea391a"
+    },
+    {
+      "id": "kstar:special:red:000011",
+      "color": "red",
+      "kind": "special",
+      "asset": "assets/paperstars/red/red_star_11.png",
+      "thumbnail": "assets/kstars/thumbnails/special/red_000011.png",
+      "sha256": "101476471d48f3d73649147d0612e4d82c9db311fc04c51fb9ecfb9793afbc0b"
+    },
+    {
+      "id": "kstar:special:red:000012",
+      "color": "red",
+      "kind": "special",
+      "asset": "assets/paperstars/red/red_star_12.png",
+      "thumbnail": "assets/kstars/thumbnails/special/red_000012.png",
+      "sha256": "72f70fdc953547c55e1ec6e375e016836a38d1e2ce430ebdf9e121bea8c2285d"
+    },
+    {
+      "id": "kstar:special:red:000013",
+      "color": "red",
+      "kind": "special",
+      "asset": "assets/paperstars/red/red_star_13.png",
+      "thumbnail": "assets/kstars/thumbnails/special/red_000013.png",
+      "sha256": "1a1140a0595e6b1a5b8b52e81b305196cd318e739b0cbc51db7d6281ad0e479d"
+    },
+    {
+      "id": "kstar:plain:orange",
+      "color": "orange",
+      "kind": "plain",
+      "asset": "qrc:/qt/qml/KIDE/qml/components/ac/assets/plain_orange.png",
+      "thumbnail": "assets/kstars/thumbnails/plain/orange.png",
+      "sha256": "94d748dab6f75bf24b581869e03858592f4a571cd636795b828535d5c9a1b150"
+    },
+    {
+      "id": "kstar:special:orange:000001",
+      "color": "orange",
+      "kind": "special",
+      "asset": "assets/paperstars/orange/orange_star_1.png",
+      "thumbnail": "assets/kstars/thumbnails/special/orange_000001.png",
+      "sha256": "b77bb812d8f23d9209aa69525b45dcb23d8f4a2ba2c8a36b83b749abb295d3e2"
+    },
+    {
+      "id": "kstar:special:orange:000002",
+      "color": "orange",
+      "kind": "special",
+      "asset": "assets/paperstars/orange/orange_star_2.png",
+      "thumbnail": "assets/kstars/thumbnails/special/orange_000002.png",
+      "sha256": "902bb795babdb812befe0ba857717ac50861adcb0627aa7d29b6536a62145824"
+    },
+    {
+      "id": "kstar:special:orange:000003",
+      "color": "orange",
+      "kind": "special",
+      "asset": "assets/paperstars/orange/orange_star_3.png",
+      "thumbnail": "assets/kstars/thumbnails/special/orange_000003.png",
+      "sha256": "119f9b69c823bab1f7f96e8b917eed8755b1d42b74e1116bd9c31fad3cf0effe"
+    },
+    {
+      "id": "kstar:special:orange:000004",
+      "color": "orange",
+      "kind": "special",
+      "asset": "assets/paperstars/orange/orange_star_4.png",
+      "thumbnail": "assets/kstars/thumbnails/special/orange_000004.png",
+      "sha256": "4739590e2fe04facba939584cdc3e554bc5d6482eda95ec6835093068ef83ce6"
+    },
+    {
+      "id": "kstar:special:orange:000005",
+      "color": "orange",
+      "kind": "special",
+      "asset": "assets/paperstars/orange/orange_star_5.png",
+      "thumbnail": "assets/kstars/thumbnails/special/orange_000005.png",
+      "sha256": "b2413ae26c461f8bd78634c594509d8c157e231948b850eebfad72a84947f8b6"
+    },
+    {
+      "id": "kstar:special:orange:000006",
+      "color": "orange",
+      "kind": "special",
+      "asset": "assets/paperstars/orange/orange_star_6.png",
+      "thumbnail": "assets/kstars/thumbnails/special/orange_000006.png",
+      "sha256": "1ce3c6f02f2fb93c2104eb7c8c287657e66e97a1a76617746c59645d789cc043"
+    },
+    {
+      "id": "kstar:special:orange:000007",
+      "color": "orange",
+      "kind": "special",
+      "asset": "assets/paperstars/orange/orange_star_7.png",
+      "thumbnail": "assets/kstars/thumbnails/special/orange_000007.png",
+      "sha256": "b04c7f7c085a2aa8c56b4b5a6d5d38d954b9f67a381fec5eab00da0123fecf0e"
+    },
+    {
+      "id": "kstar:special:orange:000008",
+      "color": "orange",
+      "kind": "special",
+      "asset": "assets/paperstars/orange/orange_star_8.png",
+      "thumbnail": "assets/kstars/thumbnails/special/orange_000008.png",
+      "sha256": "80db38367ff33d69ecf6b47f2e86fc4e06eb6732c734d57f1e09ab7417564d32"
+    },
+    {
+      "id": "kstar:special:orange:000009",
+      "color": "orange",
+      "kind": "special",
+      "asset": "assets/paperstars/orange/orange_star_9.png",
+      "thumbnail": "assets/kstars/thumbnails/special/orange_000009.png",
+      "sha256": "355c6b3c6643dcdc7769112c26acb78f39950b5896831b172743c2f30ab24bae"
+    },
+    {
+      "id": "kstar:special:orange:000010",
+      "color": "orange",
+      "kind": "special",
+      "asset": "assets/paperstars/orange/orange_star_10.png",
+      "thumbnail": "assets/kstars/thumbnails/special/orange_000010.png",
+      "sha256": "6d94c39af585f5fc44716adc42934e5633f13eefbe7e0cf6e0eea05b87de7b8f"
+    },
+    {
+      "id": "kstar:special:orange:000011",
+      "color": "orange",
+      "kind": "special",
+      "asset": "assets/paperstars/orange/orange_star_11.png",
+      "thumbnail": "assets/kstars/thumbnails/special/orange_000011.png",
+      "sha256": "ca4fa8511e1accac7320de2e3f614f8a6a5321bc0407e6974d62fd806992a746"
+    },
+    {
+      "id": "kstar:special:orange:000012",
+      "color": "orange",
+      "kind": "special",
+      "asset": "assets/paperstars/orange/orange_star_12.png",
+      "thumbnail": "assets/kstars/thumbnails/special/orange_000012.png",
+      "sha256": "c16fa8c0d5ad1f8c504b32affbee4eebf4e7d0fadc845fd6b2e553d3960eee09"
+    },
+    {
+      "id": "kstar:special:orange:000013",
+      "color": "orange",
+      "kind": "special",
+      "asset": "assets/paperstars/orange/orange_star_13.png",
+      "thumbnail": "assets/kstars/thumbnails/special/orange_000013.png",
+      "sha256": "49168139161ad2f27dcf90150a79bad0c00d8d1296becbdc6e2d8fffdf1195cc"
+    },
+    {
+      "id": "kstar:plain:yellow",
+      "color": "yellow",
+      "kind": "plain",
+      "asset": "qrc:/qt/qml/KIDE/qml/components/ac/assets/plain_yellow.png",
+      "thumbnail": "assets/kstars/thumbnails/plain/yellow.png",
+      "sha256": "fba7ff50321739747ed42c317be275cb4599a738cd6147b2afed9b7b75a65480"
+    },
+    {
+      "id": "kstar:special:yellow:000001",
+      "color": "yellow",
+      "kind": "special",
+      "asset": "assets/paperstars/yellow/yellow_star_1.png",
+      "thumbnail": "assets/kstars/thumbnails/special/yellow_000001.png",
+      "sha256": "c005e473beb8c1964138f77381ca98ee57d91afe1426893be99dfc6c8aebbbea"
+    },
+    {
+      "id": "kstar:special:yellow:000002",
+      "color": "yellow",
+      "kind": "special",
+      "asset": "assets/paperstars/yellow/yellow_star_2.png",
+      "thumbnail": "assets/kstars/thumbnails/special/yellow_000002.png",
+      "sha256": "fcbf7069beb80fbd6d87a950a8b19462c556f8b2a4d5b42a0552c8752a37fa6c"
+    },
+    {
+      "id": "kstar:special:yellow:000003",
+      "color": "yellow",
+      "kind": "special",
+      "asset": "assets/paperstars/yellow/yellow_star_3.png",
+      "thumbnail": "assets/kstars/thumbnails/special/yellow_000003.png",
+      "sha256": "e6a7031a6119205d947bc73fdfbe6b54af585eaac505fd517c470816dded24a4"
+    },
+    {
+      "id": "kstar:special:yellow:000004",
+      "color": "yellow",
+      "kind": "special",
+      "asset": "assets/paperstars/yellow/yellow_star_4.png",
+      "thumbnail": "assets/kstars/thumbnails/special/yellow_000004.png",
+      "sha256": "ee8753492c396d5b83ae15d9f16c34170cfb6567fe677d41798dfc7e377602a2"
+    },
+    {
+      "id": "kstar:special:yellow:000005",
+      "color": "yellow",
+      "kind": "special",
+      "asset": "assets/paperstars/yellow/yellow_star_5.png",
+      "thumbnail": "assets/kstars/thumbnails/special/yellow_000005.png",
+      "sha256": "422595f759be4fcecd3500c9b6909770dec3814c532732b70b881f83a2c2c409"
+    },
+    {
+      "id": "kstar:special:yellow:000006",
+      "color": "yellow",
+      "kind": "special",
+      "asset": "assets/paperstars/yellow/yellow_star_6.png",
+      "thumbnail": "assets/kstars/thumbnails/special/yellow_000006.png",
+      "sha256": "dc87a6995d39b012bf89eb67acd31c166069ca7240f9005159c959c1913417de"
+    },
+    {
+      "id": "kstar:special:yellow:000007",
+      "color": "yellow",
+      "kind": "special",
+      "asset": "assets/paperstars/yellow/yellow_star_7.png",
+      "thumbnail": "assets/kstars/thumbnails/special/yellow_000007.png",
+      "sha256": "d9468c24d87688f60632407f62d8a48328a1ecac69a90ba4e6bceb0263bd98b2"
+    },
+    {
+      "id": "kstar:special:yellow:000008",
+      "color": "yellow",
+      "kind": "special",
+      "asset": "assets/paperstars/yellow/yellow_star_8.png",
+      "thumbnail": "assets/kstars/thumbnails/special/yellow_000008.png",
+      "sha256": "c0cbff7bf732e6fb989b87e4e8276b45a63daaecfec57377af01bc9d96348052"
+    },
+    {
+      "id": "kstar:special:yellow:000009",
+      "color": "yellow",
+      "kind": "special",
+      "asset": "assets/paperstars/yellow/yellow_star_9.png",
+      "thumbnail": "assets/kstars/thumbnails/special/yellow_000009.png",
+      "sha256": "9cd8031045410d153490767274684f5ff88ba3ba944742b18d1ba28782fdcd1b"
+    },
+    {
+      "id": "kstar:special:yellow:000010",
+      "color": "yellow",
+      "kind": "special",
+      "asset": "assets/paperstars/yellow/yellow_star_10.png",
+      "thumbnail": "assets/kstars/thumbnails/special/yellow_000010.png",
+      "sha256": "6699de508e584ad918e95424f4a04e43f5ac540fb6801fa031629d0824714cfc"
+    },
+    {
+      "id": "kstar:special:yellow:000011",
+      "color": "yellow",
+      "kind": "special",
+      "asset": "assets/paperstars/yellow/yellow_star_11.png",
+      "thumbnail": "assets/kstars/thumbnails/special/yellow_000011.png",
+      "sha256": "91c6d66cc531af5dff40a11b58085bb87dc65a94bbb08454ddb2c113ff8db49a"
+    },
+    {
+      "id": "kstar:special:yellow:000012",
+      "color": "yellow",
+      "kind": "special",
+      "asset": "assets/paperstars/yellow/yellow_star_12.png",
+      "thumbnail": "assets/kstars/thumbnails/special/yellow_000012.png",
+      "sha256": "a0ab861e6db9267e627b59417df9a94e786ab20396d76ca67f18d72122399086"
+    },
+    {
+      "id": "kstar:plain:green",
+      "color": "green",
+      "kind": "plain",
+      "asset": "qrc:/qt/qml/KIDE/qml/components/ac/assets/plain_green.png",
+      "thumbnail": "assets/kstars/thumbnails/plain/green.png",
+      "sha256": "29752763043b0d27763d0fbe438168ad73a9b639a044b0014c752afc1069acb8"
+    },
+    {
+      "id": "kstar:special:green:000001",
+      "color": "green",
+      "kind": "special",
+      "asset": "assets/paperstars/green/green_star_1.png",
+      "thumbnail": "assets/kstars/thumbnails/special/green_000001.png",
+      "sha256": "aedfcb36cffaaf9518690208f91a771068e0f12fda0c44f07086631590965bcc"
+    },
+    {
+      "id": "kstar:special:green:000002",
+      "color": "green",
+      "kind": "special",
+      "asset": "assets/paperstars/green/green_star_2.png",
+      "thumbnail": "assets/kstars/thumbnails/special/green_000002.png",
+      "sha256": "191670b8dea810a5a2c01cf2271408aff53f21c69898579e7cbbc1d30bde9408"
+    },
+    {
+      "id": "kstar:special:green:000003",
+      "color": "green",
+      "kind": "special",
+      "asset": "assets/paperstars/green/green_star_3.png",
+      "thumbnail": "assets/kstars/thumbnails/special/green_000003.png",
+      "sha256": "cb9f4f56748155719f34336cdb2fc713e96b150f92aa8f7c0fcd5ef51b60ffa9"
+    },
+    {
+      "id": "kstar:special:green:000004",
+      "color": "green",
+      "kind": "special",
+      "asset": "assets/paperstars/green/green_star_4.png",
+      "thumbnail": "assets/kstars/thumbnails/special/green_000004.png",
+      "sha256": "b22cc55b0fbd34f311c086eb3eac61df5dbb8b300d2991a74ec5fc366bc53248"
+    },
+    {
+      "id": "kstar:special:green:000005",
+      "color": "green",
+      "kind": "special",
+      "asset": "assets/paperstars/green/green_star_5.png",
+      "thumbnail": "assets/kstars/thumbnails/special/green_000005.png",
+      "sha256": "5c1363d01ff1417c35f558609995277df3288f736d29f9fa951ac6d67351d102"
+    },
+    {
+      "id": "kstar:special:green:000006",
+      "color": "green",
+      "kind": "special",
+      "asset": "assets/paperstars/green/green_star_6.png",
+      "thumbnail": "assets/kstars/thumbnails/special/green_000006.png",
+      "sha256": "181fc6978016f860a6e5e3dbd42db6fd817a53728a6b71291ddf69f02d7696fe"
+    },
+    {
+      "id": "kstar:special:green:000007",
+      "color": "green",
+      "kind": "special",
+      "asset": "assets/paperstars/green/green_star_7.png",
+      "thumbnail": "assets/kstars/thumbnails/special/green_000007.png",
+      "sha256": "1ee5771275bd34475011d689358e9961e777e94c71e2f55b735580c99d3b5a74"
+    },
+    {
+      "id": "kstar:special:green:000008",
+      "color": "green",
+      "kind": "special",
+      "asset": "assets/paperstars/green/green_star_8.png",
+      "thumbnail": "assets/kstars/thumbnails/special/green_000008.png",
+      "sha256": "ecbd85ee6c48423b2b5ab58db4d46d52d52e2945351c5dd9ed7c3febdf98749f"
+    },
+    {
+      "id": "kstar:special:green:000009",
+      "color": "green",
+      "kind": "special",
+      "asset": "assets/paperstars/green/green_star_9.png",
+      "thumbnail": "assets/kstars/thumbnails/special/green_000009.png",
+      "sha256": "29569cc438a87524e9ece3f1255baf2183f86bd0b62ee881a6cb8ee0bd410223"
+    },
+    {
+      "id": "kstar:special:green:000010",
+      "color": "green",
+      "kind": "special",
+      "asset": "assets/paperstars/green/green_star_10.png",
+      "thumbnail": "assets/kstars/thumbnails/special/green_000010.png",
+      "sha256": "35ed6dd72c498b55306b1209b062229618e804c849029c864f0fe14919701b92"
+    },
+    {
+      "id": "kstar:special:green:000011",
+      "color": "green",
+      "kind": "special",
+      "asset": "assets/paperstars/green/green_star_11.png",
+      "thumbnail": "assets/kstars/thumbnails/special/green_000011.png",
+      "sha256": "0aed1e31a897a49e31573a4dc38659c14c71fd7223b880d5bbec7be3edcb386f"
+    },
+    {
+      "id": "kstar:special:green:000012",
+      "color": "green",
+      "kind": "special",
+      "asset": "assets/paperstars/green/green_star_12.png",
+      "thumbnail": "assets/kstars/thumbnails/special/green_000012.png",
+      "sha256": "04cd9daca261cff66078fe37e40668fd84c15091cc67ad12e51fefdd8a201c5b"
+    },
+    {
+      "id": "kstar:special:green:000013",
+      "color": "green",
+      "kind": "special",
+      "asset": "assets/paperstars/green/green_star_13.png",
+      "thumbnail": "assets/kstars/thumbnails/special/green_000013.png",
+      "sha256": "034ab3dfac973ec87be10da947b1f0f04e2d59ca3804cfbb83c2affde23009e0"
+    },
+    {
+      "id": "kstar:plain:cyan",
+      "color": "cyan",
+      "kind": "plain",
+      "asset": "qrc:/qt/qml/KIDE/qml/components/ac/assets/plain_cyan.png",
+      "thumbnail": "assets/kstars/thumbnails/plain/cyan.png",
+      "sha256": "e67562df9b9e2699860424ee83513192326395d396c48663a5d07525dbdf12c1"
+    },
+    {
+      "id": "kstar:special:cyan:000001",
+      "color": "cyan",
+      "kind": "special",
+      "asset": "assets/paperstars/cyan/cyan_star_1.png",
+      "thumbnail": "assets/kstars/thumbnails/special/cyan_000001.png",
+      "sha256": "5ac5094604c54672c949d60d337eeeb494fd77d43889dfeb3d9935aaf3a269e5"
+    },
+    {
+      "id": "kstar:special:cyan:000002",
+      "color": "cyan",
+      "kind": "special",
+      "asset": "assets/paperstars/cyan/cyan_star_2.png",
+      "thumbnail": "assets/kstars/thumbnails/special/cyan_000002.png",
+      "sha256": "a884da0ac0c96805e7cb572d38e0c472e4115a2aa425250829b311118572bef1"
+    },
+    {
+      "id": "kstar:special:cyan:000003",
+      "color": "cyan",
+      "kind": "special",
+      "asset": "assets/paperstars/cyan/cyan_star_3.png",
+      "thumbnail": "assets/kstars/thumbnails/special/cyan_000003.png",
+      "sha256": "3380946b64d88ff15031f31848267991bac15d716f4b1e7a91759241ba7dc2a0"
+    },
+    {
+      "id": "kstar:special:cyan:000004",
+      "color": "cyan",
+      "kind": "special",
+      "asset": "assets/paperstars/cyan/cyan_star_4.png",
+      "thumbnail": "assets/kstars/thumbnails/special/cyan_000004.png",
+      "sha256": "af6b82ebd7cdbd05e7d080b64696a00218821b8ffff15f96b0313b665192eb44"
+    },
+    {
+      "id": "kstar:special:cyan:000005",
+      "color": "cyan",
+      "kind": "special",
+      "asset": "assets/paperstars/cyan/cyan_star_5.png",
+      "thumbnail": "assets/kstars/thumbnails/special/cyan_000005.png",
+      "sha256": "f060342d5395ccb62914a2870612e5201eb5c7665f24a2393b5087d73f736314"
+    },
+    {
+      "id": "kstar:special:cyan:000006",
+      "color": "cyan",
+      "kind": "special",
+      "asset": "assets/paperstars/cyan/cyan_star_6.png",
+      "thumbnail": "assets/kstars/thumbnails/special/cyan_000006.png",
+      "sha256": "30b3934f847fc2c1734bf885bceceb675a28abdac5c40a47c4a34d700865dd81"
+    },
+    {
+      "id": "kstar:special:cyan:000007",
+      "color": "cyan",
+      "kind": "special",
+      "asset": "assets/paperstars/cyan/cyan_star_7.png",
+      "thumbnail": "assets/kstars/thumbnails/special/cyan_000007.png",
+      "sha256": "21b99f3bb70ed2b6fe3b11cad8245f3d9f12bb61c032047fdcc02eb41f1929e5"
+    },
+    {
+      "id": "kstar:special:cyan:000008",
+      "color": "cyan",
+      "kind": "special",
+      "asset": "assets/paperstars/cyan/cyan_star_8.png",
+      "thumbnail": "assets/kstars/thumbnails/special/cyan_000008.png",
+      "sha256": "0dcbb0f888986f2321434ce880ae4b8e08d4a2d9b08eb95938b09397b8cbe5a0"
+    },
+    {
+      "id": "kstar:special:cyan:000009",
+      "color": "cyan",
+      "kind": "special",
+      "asset": "assets/paperstars/cyan/cyan_star_9.png",
+      "thumbnail": "assets/kstars/thumbnails/special/cyan_000009.png",
+      "sha256": "052298bad7a49250c9eba7b28c15f7d16bfc57c376af37823f0c7f4aa784dd6c"
+    },
+    {
+      "id": "kstar:special:cyan:000010",
+      "color": "cyan",
+      "kind": "special",
+      "asset": "assets/paperstars/cyan/cyan_star_10.png",
+      "thumbnail": "assets/kstars/thumbnails/special/cyan_000010.png",
+      "sha256": "a9f896824942ab7f83781ecb5259065f77bd9640f8a992d4a8f7b0d44bc6883e"
+    },
+    {
+      "id": "kstar:special:cyan:000011",
+      "color": "cyan",
+      "kind": "special",
+      "asset": "assets/paperstars/cyan/cyan_star_11.png",
+      "thumbnail": "assets/kstars/thumbnails/special/cyan_000011.png",
+      "sha256": "b3c9d31ae8edbf9620444144662a23576b8a868c6eca3337c8b20ccc75c9dee3"
+    },
+    {
+      "id": "kstar:special:cyan:000012",
+      "color": "cyan",
+      "kind": "special",
+      "asset": "assets/paperstars/cyan/cyan_star_12.png",
+      "thumbnail": "assets/kstars/thumbnails/special/cyan_000012.png",
+      "sha256": "e618ddbf8c423c8525f95fe2e38cb4a44a56d18a6b04c10860555f794c5b2bf1"
+    },
+    {
+      "id": "kstar:plain:blue",
+      "color": "blue",
+      "kind": "plain",
+      "asset": "qrc:/qt/qml/KIDE/qml/components/ac/assets/plain_blue.png",
+      "thumbnail": "assets/kstars/thumbnails/plain/blue.png",
+      "sha256": "17e594ef831f020438b44cdca708d990887f7f5dda4f3f230f5f3a7757827c5d"
+    },
+    {
+      "id": "kstar:special:blue:000001",
+      "color": "blue",
+      "kind": "special",
+      "asset": "assets/paperstars/blue/blue_star_1.png",
+      "thumbnail": "assets/kstars/thumbnails/special/blue_000001.png",
+      "sha256": "3cfd27e5cbef4ce6ab226753708ee6e5355f488d3de18e2366a4b6d4c00c59a7"
+    },
+    {
+      "id": "kstar:special:blue:000002",
+      "color": "blue",
+      "kind": "special",
+      "asset": "assets/paperstars/blue/blue_star_2.png",
+      "thumbnail": "assets/kstars/thumbnails/special/blue_000002.png",
+      "sha256": "d03d2ee9039532a20c3f02800f8589014fe2d6e0a954b878e2115521abab287c"
+    },
+    {
+      "id": "kstar:special:blue:000003",
+      "color": "blue",
+      "kind": "special",
+      "asset": "assets/paperstars/blue/blue_star_3.png",
+      "thumbnail": "assets/kstars/thumbnails/special/blue_000003.png",
+      "sha256": "91263ed894d834ce7cbf08b4e20b2ef94c9c232a23d3fb3d7ca2ad3aad38d8e7"
+    },
+    {
+      "id": "kstar:special:blue:000004",
+      "color": "blue",
+      "kind": "special",
+      "asset": "assets/paperstars/blue/blue_star_4.png",
+      "thumbnail": "assets/kstars/thumbnails/special/blue_000004.png",
+      "sha256": "4276a7b20d3819832156485eddcfdb43241c0dbf55fca49705441d9307b2c262"
+    },
+    {
+      "id": "kstar:special:blue:000005",
+      "color": "blue",
+      "kind": "special",
+      "asset": "assets/paperstars/blue/blue_star_5.png",
+      "thumbnail": "assets/kstars/thumbnails/special/blue_000005.png",
+      "sha256": "6674b3eb7e8a9a2fb3367ee13af1257a8fbc0aeacd2f799aaf4671d0f0d09f1d"
+    },
+    {
+      "id": "kstar:special:blue:000006",
+      "color": "blue",
+      "kind": "special",
+      "asset": "assets/paperstars/blue/blue_star_6.png",
+      "thumbnail": "assets/kstars/thumbnails/special/blue_000006.png",
+      "sha256": "bab6c8092eccebaafa8450980b6be977b8008d24f20438255b100746dd4b6214"
+    },
+    {
+      "id": "kstar:plain:purple",
+      "color": "purple",
+      "kind": "plain",
+      "asset": "qrc:/qt/qml/KIDE/qml/components/ac/assets/plain_purple.png",
+      "thumbnail": "assets/kstars/thumbnails/plain/purple.png",
+      "sha256": "faeef50f35d7b0491d557d0fdddb6f0cad5e54c67f23d226b84a1a0c406ecee0"
+    },
+    {
+      "id": "kstar:special:purple:000001",
+      "color": "purple",
+      "kind": "special",
+      "asset": "assets/paperstars/purple/purple_star_1.png",
+      "thumbnail": "assets/kstars/thumbnails/special/purple_000001.png",
+      "sha256": "99c45811721b4b863583df2bb01a3f93e70f8f83fe8a8f14cb627bcef349db89"
+    },
+    {
+      "id": "kstar:special:purple:000002",
+      "color": "purple",
+      "kind": "special",
+      "asset": "assets/paperstars/purple/purple_star_2.png",
+      "thumbnail": "assets/kstars/thumbnails/special/purple_000002.png",
+      "sha256": "8f821aa6ef74e372ad060741df3c9d2a4f551cc362b3d8ad09ba1cd11202dd2f"
+    },
+    {
+      "id": "kstar:special:purple:000003",
+      "color": "purple",
+      "kind": "special",
+      "asset": "assets/paperstars/purple/purple_star_3.png",
+      "thumbnail": "assets/kstars/thumbnails/special/purple_000003.png",
+      "sha256": "c9338341759a2638b01814aeb2885af0ac4dc5dff3da4d5f8eb14156b6b62598"
+    },
+    {
+      "id": "kstar:special:purple:000004",
+      "color": "purple",
+      "kind": "special",
+      "asset": "assets/paperstars/purple/purple_star_4.png",
+      "thumbnail": "assets/kstars/thumbnails/special/purple_000004.png",
+      "sha256": "1210d00900c717bdccc6abea4ced677beedba83cbafcc9ed7ef3b5afd2199327"
+    },
+    {
+      "id": "kstar:special:purple:000005",
+      "color": "purple",
+      "kind": "special",
+      "asset": "assets/paperstars/purple/purple_star_5.png",
+      "thumbnail": "assets/kstars/thumbnails/special/purple_000005.png",
+      "sha256": "d2490521568f9bcc5fdec1bbe04914e61271003902fda9e1a5d5398411d6bfed"
+    },
+    {
+      "id": "kstar:special:purple:000006",
+      "color": "purple",
+      "kind": "special",
+      "asset": "assets/paperstars/purple/purple_star_6.png",
+      "thumbnail": "assets/kstars/thumbnails/special/purple_000006.png",
+      "sha256": "184bda57c7cfae0131489baf775d8f817414ab6ffc7ff6ffb5fa881889f7df88"
+    },
+    {
+      "id": "kstar:plain:black",
+      "color": "black",
+      "kind": "plain",
+      "asset": "qrc:/qt/qml/KIDE/qml/components/ac/assets/plain_black.png",
+      "thumbnail": "assets/kstars/thumbnails/plain/black.png",
+      "sha256": "f33e99b64ee309ae8c10058b4d9f6578423b6ba948deef80d87e68580629cf74"
+    },
+    {
+      "id": "kstar:special:black:000001",
+      "color": "black",
+      "kind": "special",
+      "asset": "assets/paperstars/black/black_star_1.png",
+      "thumbnail": "assets/kstars/thumbnails/special/black_000001.png",
+      "sha256": "a9efae8728c5d56830f7bcd29349c41222d810c15d15fc1d78d75972805a01d7"
+    },
+    {
+      "id": "kstar:special:black:000002",
+      "color": "black",
+      "kind": "special",
+      "asset": "assets/paperstars/black/black_star_2.png",
+      "thumbnail": "assets/kstars/thumbnails/special/black_000002.png",
+      "sha256": "651f9769bcba3612722634d9200a8249452be14eec669d3d61d45b9bb26dcaba"
+    },
+    {
+      "id": "kstar:special:black:000003",
+      "color": "black",
+      "kind": "special",
+      "asset": "assets/paperstars/black/black_star_3.png",
+      "thumbnail": "assets/kstars/thumbnails/special/black_000003.png",
+      "sha256": "2d6341687456055eb870f66d536b7343e445ab8b5bed8d417129065ea85abb4e"
+    },
+    {
+      "id": "kstar:special:black:000004",
+      "color": "black",
+      "kind": "special",
+      "asset": "assets/paperstars/black/black_star_4.png",
+      "thumbnail": "assets/kstars/thumbnails/special/black_000004.png",
+      "sha256": "2a5ae9d35020cd4016a08acb9e2d5fe4ab1786816b609664a7af569d04b8357b"
+    },
+    {
+      "id": "kstar:special:black:000005",
+      "color": "black",
+      "kind": "special",
+      "asset": "assets/paperstars/black/black_star_5.png",
+      "thumbnail": "assets/kstars/thumbnails/special/black_000005.png",
+      "sha256": "287955d5dec497db93e6c91c02172af1ce022ff94171bc5d5965ff60f7f2b798"
+    }
+  ]
+}

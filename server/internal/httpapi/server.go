@@ -75,6 +75,9 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /v1/oj/bindings/{oj}/{uid}", s.requireAuth(s.checkOJBinding))
 	mux.HandleFunc("POST /v1/oj/bindings", s.requireAuth(s.claimOJBinding))
 	mux.HandleFunc("POST /v1/oj/solved-batches", s.requireAuth(s.uploadOJSolvedBatch))
+	mux.HandleFunc("POST /v1/kstars/claim", s.requireAuth(s.claimKStarAward))
+	mux.HandleFunc("GET /v1/kstars/collection", s.requireAuth(s.listKStarCollection))
+	mux.HandleFunc("GET /v1/kstars/awards", s.requireAuth(s.listKStarAwards))
 	return s.common(mux)
 }
 
@@ -173,7 +176,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusUnauthorized, "invalid_credentials", "invalid username or password")
 		return
 	}
-	if !s.usernameLimiter.allow("username:"+normalized) {
+	if !s.usernameLimiter.allow("username:" + normalized) {
 		retryAfter(w)
 		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many authentication attempts for this account")
 		return

@@ -13,7 +13,7 @@
 #include "oj/SubmissionVerdictModel.h"
 #include "oj/OJManager.h"
 #include "web/WebView2Item.h"
-#include "kstars/KStarFieldItem.h"
+#include "kstars/KStarClient.h"
 #include "kstars/KStarSyncController.h"
 
 #include <QCommandLineOption>
@@ -182,6 +182,7 @@ int main(int argc, char *argv[])
     KideLoginPreferences loginPreferences(&remoteApi);
     KideLoginMusicController loginMusic;
     KStarSyncController kstarSync(&account, &remoteApi);
+    KStarClient kstarClient(&account, &remoteApi);
     AcStarAssetManager acStarAssets;
     AcSettlement acSettlement;
 
@@ -196,12 +197,12 @@ int main(int argc, char *argv[])
                                  &loginPreferences);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "KideLoginMusic", &loginMusic);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "KStarSync", &kstarSync);
+    qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "KStars", &kstarClient);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "AcStarAssets", &acStarAssets);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "AcSettlement", &acSettlement);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "KideRemoteApi", &remoteApi);
     qmlRegisterType<LineNumberGutter>("KIDE.Widgets", 1, 0, "LineNumberGutter");
     qmlRegisterType<WebView2Item>("KIDE.Web", 1, 0, "WebView2Item");
-    qmlRegisterType<KStarFieldItem>("KIDE.KStars", 1, 0, "KStarField");
     qmlRegisterType<ConfettiQuickItem>("KIDE.Effects", 1, 0, "ConfettiField");
 
     QQmlApplicationEngine engine;
