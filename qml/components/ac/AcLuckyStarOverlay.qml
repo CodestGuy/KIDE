@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import KIDE 1.0
+import KIDE.Backend 1.0
 
 // Temporary AC celebration layer.  It never touches editor/document state.
 Item {
@@ -9,6 +10,7 @@ Item {
     property int difficulty: -1
     property string state: "idle" // idle | flash | star | waiting | closing
     property real entranceAngle: 0
+    property string fallbackSource: ""
     readonly property bool active: state !== "idle"
     readonly property int starSize: Math.round(Math.max(280, Math.min(460,
                                        Math.min(width, height) * 0.42)))
@@ -32,11 +34,22 @@ Item {
         }
     }
 
+    function sourceFor(value) {
+        // The manager returns a file URL when the external library has a
+        // matching difficulty colour.  It returns empty for an absent/empty
+        // folder, in which case the old QRC texture remains the safe fallback.
+        const selected = AcStarAssets.nextStar(value)
+        return selected.length > 0 ? selected : spriteFor(value)
+    }
+
     function start(value) {
         if (state !== "idle")
             return
         difficulty = value
-        star.source = spriteFor(value)
+        fallbackSource = spriteFor(value)
+        // Randomness happens exactly once per reward, before the flash.  The
+        // same source is kept through rotation, growth, hold and dismissal.
+        star.source = sourceFor(value)
         star.opacity = 0
         star.scale = 0.12
         entranceAngle = -330
@@ -85,10 +98,22 @@ Item {
         y: (root.height - height) / 2
         transformOrigin: Item.Center
         smooth: true
+        asynchronous: true
         opacity: 0
         scale: 0.12
         rotation: root.entranceAngle
         source: "assets/star_gray.png"
+
+        onStatusChanged: {
+            // A corrupt/removed library file must not leave the reward blank.
+            // Only fall back while the white flash is still covering the scene;
+            // an already-visible star never changes texture mid-animation.
+            if (status === Image.Error && root.state === "flash"
+                    && root.fallbackSource.length > 0
+                    && source !== root.fallbackSource) {
+                source = root.fallbackSource
+            }
+        }
     }
 
     ParallelAnimation {

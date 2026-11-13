@@ -6,6 +6,7 @@
 #include "account/KideLoginMusicController.h"
 #include "account/KideLoginPreferences.h"
 #include "account/KideRemoteApiConfig.h"
+#include "ac/AcStarAssetManager.h"
 #include "luogu/LuoguCaptchaController.h"
 #include "oj/SubmissionVerdictModel.h"
 #include "oj/OJManager.h"
@@ -179,6 +180,7 @@ int main(int argc, char *argv[])
     KideLoginPreferences loginPreferences(&remoteApi);
     KideLoginMusicController loginMusic;
     KStarSyncController kstarSync(&account, &remoteApi);
+    AcStarAssetManager acStarAssets;
 
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "App", &controller);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "SmartEdit", &smartEdit);
@@ -191,6 +193,7 @@ int main(int argc, char *argv[])
                                  &loginPreferences);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "KideLoginMusic", &loginMusic);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "KStarSync", &kstarSync);
+    qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "AcStarAssets", &acStarAssets);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "KideRemoteApi", &remoteApi);
     qmlRegisterType<LineNumberGutter>("KIDE.Widgets", 1, 0, "LineNumberGutter");
     qmlRegisterType<WebView2Item>("KIDE.Web", 1, 0, "WebView2Item");
