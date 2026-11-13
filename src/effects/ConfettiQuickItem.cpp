@@ -89,6 +89,7 @@ void ConfettiQuickItem::startCelebration()
     m_system.setViewport(QSizeF(width(), height()));
     m_system.setSeed(QRandomGenerator::global()->generate());
     m_system.start();
+    m_rightBurstNotified = false;
     m_clock.restart();
     m_lastNs = 0;
     m_timer.start();
@@ -105,6 +106,7 @@ void ConfettiQuickItem::stop()
         m_system.stop();
     }
     m_timer.stop();
+    m_rightBurstNotified = false;
     update();
     if (wasRunning)
         emit runningChanged();
@@ -133,13 +135,20 @@ void ConfettiQuickItem::tick()
     // Keep the integrator stable after a short event-loop stall.  The
     // per-step integration is still driven by real elapsed time.
     const int steps = std::max(1, static_cast<int>(std::ceil(dt / 0.016)));
+    bool shouldNotifyRight = false;
     {
         QMutexLocker locker(&m_mutex);
         for (int i = 0; i < steps; ++i)
             m_system.advance(dt / steps);
         running = m_system.running();
+        if (!m_rightBurstNotified && m_system.rightEmissionFinished()) {
+            m_rightBurstNotified = true;
+            shouldNotifyRight = true;
+        }
     }
 
+    if (shouldNotifyRight)
+        emit rightBurstFinished();
     update();
     if (!running) {
         m_timer.stop();

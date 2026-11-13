@@ -60,6 +60,7 @@ void ConfettiSystem::start()
     m_elapsed = 0.0;
     m_leftLaunched = false;
     m_rightLaunched = false;
+    m_rightEmissionComplete = false;
     m_leftSpawned = 0;
     m_rightSpawned = 0;
     m_running = true;
@@ -73,6 +74,7 @@ void ConfettiSystem::stop()
     m_running = false;
     m_leftLaunched = false;
     m_rightLaunched = false;
+    m_rightEmissionComplete = false;
     m_leftSpawned = 0;
     m_rightSpawned = 0;
     m_elapsed = 0.0;
@@ -166,6 +168,18 @@ void ConfettiSystem::advance(double dt)
         if (!p.active)
             continue;
         updateParticle(p, step);
+    }
+
+    if (m_rightLaunched && !m_rightEmissionComplete) {
+        bool pending = false;
+        for (const ConfettiParticle &p : m_particles) {
+            if (p.side > 0 && !p.launched) {
+                pending = true;
+                break;
+            }
+        }
+        if (!pending)
+            m_rightEmissionComplete = true;
     }
 
     if (m_rightLaunched && activeCount() == 0)

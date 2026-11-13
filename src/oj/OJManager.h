@@ -119,6 +119,7 @@ signals:
     void platformChanged();
     void authChanged();
     void problemChanged();
+    void problemLoadFinished(bool success);
     void loadingChanged();
     void errorChanged();
     void statusChanged();

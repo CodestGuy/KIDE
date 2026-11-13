@@ -41,7 +41,8 @@ Dialog {
     // terminal AC must still produce the celebration even when the user is not
     // logged into a KIDE cloud account.
     signal acceptedReward(string oj, string problemId, string recordId,
-                          int difficulty)
+                          int difficulty, string timeText, string memoryText,
+                          string codeLengthText)
     signal sessionCookiesReady(string uid, string cookieHeader)
     signal sessionCookiesFailed(string reason)
     signal loginDetected(string uid)
@@ -82,6 +83,7 @@ Dialog {
     property string submissionKideUser: ""
     property bool cloudRecordEligible: false
     property bool acceptedRecorded: false
+    property bool terminalRecorded: false
     property bool autoSubmitTriggered: false
     property bool autoFillStarted: false
     property bool autoPendingLogin: false
@@ -89,6 +91,7 @@ Dialog {
     property bool manualRecordView: false
     property int autoConfirmTicks: 0
     property int judgePolls: 0
+    property int settlementDetailPolls: 0
     property int pageLoadRetries: 0
     property int captchaVerifyTicks: 0
     property int captchaProbeAttempts: 0
@@ -269,6 +272,7 @@ Dialog {
         fillTimeoutTimer.stop()
         fillVerifyTimer.stop()
         extractTimer.stop()
+        settlementDetailTimer.stop()
         autoTriggerTimer.stop()
         captchaProbeTimer.stop()
         captchaRefreshTimer.stop()
@@ -448,6 +452,8 @@ Dialog {
         submissionKideUser = KideAccount.currentUser
         cloudRecordEligible = preview !== true
         acceptedRecorded = false
+        terminalRecorded = false
+        settlementDetailPolls = 0
         recordId = ""
         judgeStatus = ""
         scoreText = ""
@@ -514,6 +520,8 @@ Dialog {
         submissionKideUser = ""
         cloudRecordEligible = false
         acceptedRecorded = false
+        terminalRecorded = false
+        settlementDetailPolls = 0
         autoPhase = "WaitingForJudge"
         autoMessage = "正在后台读取官方记录 R" + id + "…"
         recordId = ""
@@ -548,6 +556,8 @@ Dialog {
         submissionKideUser = ""
         cloudRecordEligible = false
         acceptedRecorded = false
+        terminalRecorded = false
+        settlementDetailPolls = 0
         autoPhase = "WaitingForJudge"
         autoMessage = "正在后台读取官方记录 R" + id + "…"
         recordId = ""
@@ -1180,6 +1190,21 @@ Dialog {
         })
     }
 
+    function recordTerminalIfEligible() {
+        if (terminalRecorded || !autoActive || autoPreview
+                || !cloudRecordEligible)
+            return
+        if (recordId.length === 0 || autoProblemId.length === 0
+                || judgeStatus.length === 0)
+            return
+        if (/^(Waiting|Judging|Pending|Compiling|Running|Queuing|Queueing|Testing)$/i.test(judgeStatus))
+            return
+        terminalRecorded = true
+        AcSettlement.noteTerminalSubmission(
+                    "luogu", autoProblemId, recordId, judgeStatus, true,
+                    KideAccount.currentUser, OJ.loggedInUid)
+    }
+
     function recordAcceptedIfEligible() {
         if (acceptedRecorded)
             return
@@ -1187,6 +1212,8 @@ Dialog {
             return
         if (recordId.length === 0 || autoProblemId.length === 0)
             return
+        if (!terminalRecorded)
+            recordTerminalIfEligible()
         acceptedRecorded = true
         // Cloud persistence remains gated exactly as before.  The visual
         // reward is not: a terminal AC in this submission context is enough.
@@ -1196,7 +1223,11 @@ Dialog {
             acceptedSubmission("luogu", autoProblemId, recordId,
                               autoProblemDifficulty, submissionKideUser)
         }
-        acceptedReward("luogu", autoProblemId, recordId, autoProblemDifficulty)
+        // The settlement store is begun by Main only after the AC has passed
+        // its existing current-problem/dedup checks.  This signal carries the
+        // already-read record fields; missing fields remain empty.
+        acceptedReward("luogu", autoProblemId, recordId, autoProblemDifficulty,
+                       timeText, memoryText, codeLengthText)
     }
 
     function updateRecordFromUrl() {
@@ -1276,7 +1307,7 @@ Dialog {
             "const ids = Array.from(new Set(Array.from(text.matchAll(/#([0-9]+)/g)).map(function(m){return m[1];})));" +
             "const acCount = (text.match(/\\bAC\\b/g) || []).length;" +
             "const points = ids.length > 0 ? (ids.length + ' 个' + (acCount >= ids.length ? ' · AC' : '')) : '';" +
-            "return JSON.stringify({id:id,status:status,score:score,time:time,memory:memory,memoryUnit:memoryUnit,language:lang,codeLength:codeLen,points:points});" +
+            "return JSON.stringify({id:id,status:status,score:score,time:time,memory:memory,memoryUnit:memoryUnit,language:lang,codeLength:codeLen,points:points,body:text});" +
             "})()",
             function(result) {
                 if (generation !== root.autoGeneration || !root.autoActive)
@@ -1288,6 +1319,19 @@ Dialog {
                 }
                 if (!data || typeof data !== "object")
                     data = {}
+                // The body fallback is label-anchored and tested in C++; it
+                // only fills metrics the DOM regexes did not expose.
+                if (data.body && String(data.body).length > 0) {
+                    const fallback = AcSettlement.parseRecordMetrics(String(data.body))
+                    if (fallback.time)
+                        data.time = String(fallback.time).replace(/\s*(ms|s)$/i, "")
+                    if (fallback.memory) {
+                        data.memory = fallback.memory
+                        data.memoryUnit = ""
+                    }
+                    if (fallback.codeLength)
+                        data.codeLength = fallback.codeLength
+                }
                 root.recordId = data.id || root.recordId
                 root.judgeStatus = data.status || root.judgeStatus || ""
                 root.scoreText = data.score !== undefined && data.score !== ""
@@ -1299,6 +1343,10 @@ Dialog {
                 root.languageText = data.language || root.languageText || ""
                 root.codeLengthText = data.codeLength || root.codeLengthText || ""
                 root.pointsText = data.points || root.pointsText || ""
+                if (root.recordId.length > 0)
+                    AcSettlement.updateRecordDetails(root.recordId, root.timeText,
+                                                     root.memoryText,
+                                                     root.codeLengthText)
                 if (root.judgeStatus.length > 0) {
                     root.statusText = "已读取官方评测结果：" + root.judgeStatus
                     extractTimer.stop()
@@ -1310,7 +1358,18 @@ Dialog {
                             : "洛谷正在评测，记录 R" + root.recordId + "…"
                         if (finalStatus) {
                             judgePollTimer.stop()
+                            root.recordTerminalIfEligible()
                             root.recordAcceptedIfEligible()
+                            if (root.acceptedRecorded
+                                    && (root.timeText.length === 0
+                                        || root.memoryText.length === 0
+                                        || root.codeLengthText.length === 0)
+                                    && root.settlementDetailPolls < 6) {
+                                root.settlementDetailPolls++
+                                settlementDetailTimer.start()
+                            } else {
+                                settlementDetailTimer.stop()
+                            }
                         } else {
                             judgePollTimer.restart()
                         }
@@ -1693,6 +1752,24 @@ Dialog {
     }
 
     Timer {
+        id: settlementDetailTimer
+        interval: 700
+        repeat: false
+        onTriggered: {
+            if (!root.autoActive || !root.acceptedRecorded
+                    || root.recordId.length === 0)
+                return
+            if (root.timeText.length > 0 && root.memoryText.length > 0
+                    && root.codeLengthText.length > 0)
+                return
+            if (root.settlementDetailPolls >= 6)
+                return
+            root.extractAttempts = 0
+            root.extractRecord()
+        }
+    }
+
+    Timer {
         id: captchaCssTimer
         interval: 200
         repeat: true
@@ -2016,6 +2093,7 @@ Dialog {
         fillTimeoutTimer.stop()
         fillVerifyTimer.stop()
         extractTimer.stop()
+        settlementDetailTimer.stop()
         autoTriggerTimer.stop()
         autoConfirmTimer.stop()
         judgePollTimer.stop()

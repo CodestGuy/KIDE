@@ -31,6 +31,9 @@ public:
 
 signals:
     void runningChanged();
+    // Emitted once when the right cannon has launched every one of its
+    // particles.  This is an emission event, not "all confetti left screen".
+    void rightBurstFinished();
 
 protected:
     QSGNode *updatePaintNode(QSGNode *oldNode, UpdatePaintNodeData *data) override;
@@ -46,5 +49,6 @@ private:
     QTimer m_timer;
     QElapsedTimer m_clock;
     qint64 m_lastNs = 0;
+    bool m_rightBurstNotified = false;
     QPointer<QQuickWindow> m_window;
 };

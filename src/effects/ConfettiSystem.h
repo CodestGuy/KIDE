@@ -65,6 +65,7 @@ public:
     bool running() const { return m_running; }
     bool leftLaunched() const { return m_leftLaunched; }
     bool rightLaunched() const { return m_rightLaunched; }
+    bool rightEmissionFinished() const { return m_rightEmissionComplete; }
     double elapsed() const { return m_elapsed; }
     int activeCount() const;
     int totalCount() const { return static_cast<int>(m_particles.size()); }
@@ -89,6 +90,7 @@ private:
     bool m_running = false;
     bool m_leftLaunched = false;
     bool m_rightLaunched = false;
+    bool m_rightEmissionComplete = false;
     int m_leftSpawned = 0;
     int m_rightSpawned = 0;
 };

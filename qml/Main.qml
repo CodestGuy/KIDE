@@ -223,7 +223,8 @@ ApplicationWindow {
                                                OJ.loggedInUid)
         }
 
-        function onAcceptedReward(oj, problemId, recordId, difficulty) {
+        function onAcceptedReward(oj, problemId, recordId, difficulty,
+                                  timeText, memoryText, codeLengthText) {
             // This signal is independent of KIDE cloud-record eligibility.
             // Only a terminal AC for the problem still visible may cover the
             // workspace; a late AC for an old problem must not interrupt it.
@@ -236,6 +237,10 @@ ApplicationWindow {
             acRewardLastKey = key
             if (acLuckyStar.active)
                 return
+            // Start the data context only for the reward that is actually
+            // shown, so a stale/background AC cannot poison the next one.
+            AcSettlement.beginReward(oj, problemId, recordId,
+                                     timeText, memoryText, codeLengthText)
             acLuckyStar.start(difficulty)
         }
 
@@ -397,6 +402,10 @@ ApplicationWindow {
             // and therefore never auto-open the star field.
             if (window.kstarsFixtureCount > 0)
                 Qt.callLater(window.openKStars)
+        }
+        function onSessionChanged() {
+            AcSettlement.noteAccountIdentity(KideAccount.currentUser,
+                                              OJ.loggedInUid)
         }
     }
 
@@ -566,6 +575,8 @@ ApplicationWindow {
         target: OJ
 
         function onAuthChanged() {
+            AcSettlement.noteAccountIdentity(KideAccount.currentUser,
+                                              OJ.loggedInUid)
             if (!OJ.loggedIn)
                 SubmissionVerdict.reset()
             if (KStarSync.state === "waitingForLogout") {
@@ -594,6 +605,14 @@ ApplicationWindow {
 
         function onProblemChanged() {
             SubmissionVerdict.reset()
+        }
+
+        function onProblemLoadFinished(success) {
+            if (success) {
+                AcSettlement.beginPractice(OJ.platformId, OJ.problemId,
+                                           KideAccount.currentUser,
+                                           OJ.loggedInUid)
+            }
         }
 
         function onPlatformChanged() {
@@ -777,7 +796,10 @@ ApplicationWindow {
         id: acRewardDemoTimer
         interval: 3000
         repeat: false
-        onTriggered: acLuckyStar.start(acRewardDemoDifficulty)
+        onTriggered: {
+            AcSettlement.beginDemo()
+            acLuckyStar.start(acRewardDemoDifficulty)
+        }
     }
 
     AcLuckyStarOverlay {

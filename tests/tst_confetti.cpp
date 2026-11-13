@@ -53,6 +53,26 @@ private slots:
         QVERIFY(system.totalCount() >= 200);
     }
 
+    void rightEmissionCompletesWhileParticlesStillFlying()
+    {
+        ConfettiSystem system;
+        system.setViewport(QSizeF(1280, 800));
+        system.setSeed(31);
+        system.start();
+        QVERIFY(!system.rightEmissionFinished());
+        bool finished = false;
+        for (int i = 0; i < 60; ++i) {
+            system.advance(1.0 / 60.0);
+            if (system.rightEmissionFinished()) {
+                finished = true;
+                break;
+            }
+        }
+        QVERIFY(finished);
+        QVERIFY(system.running());
+        QVERIFY(system.activeCount() > 0);
+    }
+
     void allParticlesEventuallyLeave()
     {
         ConfettiSystem system;

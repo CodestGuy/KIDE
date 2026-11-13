@@ -675,10 +675,12 @@ void OJManager::handleProblemLoaded(const ProblemData &problem)
     setLoading(false);
     setStatus(QStringLiteral("已加载 %1 · %2").arg(problem.problemId, problem.title));
     emit problemChanged();
+    emit problemLoadFinished(true);
 }
 
 void OJManager::handleLoadFailed(const QString &message)
 {
     setLoading(false);
     setError(message);
+    emit problemLoadFinished(false);
 }

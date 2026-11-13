@@ -15,6 +15,23 @@ Item {
     readonly property bool active: state !== "idle"
     readonly property int starSize: Math.round(Math.max(280, Math.min(460,
                                        Math.min(width, height) * 0.42)))
+    // Star and stats are positioned in fractions so a resize after the reward
+    // starts preserves the composition.  Only the fraction is animated; the
+    // Image's scale and rotation remain the original animation's values.
+    property real starCenterFraction: 0.50
+    property bool settlementStarted: false
+    property bool settlementStatsVisible: false
+
+    readonly property real dividerFinalHeight: Math.max(210,
+                                                        Math.min(280, height * 0.34))
+    readonly property real dividerX: {
+        const preferred = Math.max(width * 0.56,
+                                   width * starCenterFraction + starSize * 0.5 + 48)
+        return Math.max(0, Math.min(width - 250, preferred))
+    }
+    readonly property real statsX: dividerX + 38
+    readonly property real statsWidth: Math.max(180, width - statsX - 36)
+    readonly property real statsY: height * 0.5 - 99
     signal dismissed()
 
     visible: active
@@ -34,11 +51,35 @@ Item {
         return selected.length > 0 ? selected : spriteFor(value)
     }
 
+    function resetSettlement() {
+        settlementDelayTimer.stop()
+        dividerStartTimer.stop()
+        statsDelayTimer.stop()
+        starMoveAnim.stop()
+        dividerGrowAnim.stop()
+        statsRevealAnim.stop()
+        settlementStarted = false
+        settlementStatsVisible = false
+        starCenterFraction = 0.50
+        dividerUpper.height = 0
+        dividerLower.height = 0
+        statsColumn.opacity = 0
+    }
+
+    function startSettlement() {
+        if (settlementStarted || state !== "waiting" || !active)
+            return
+        settlementStarted = true
+        starMoveAnim.restart()
+        dividerStartTimer.start()
+    }
+
     function start(value) {
         if (state !== "idle")
             return
         difficulty = value
         fallbackSource = spriteFor(value)
+        resetSettlement()
         confetti.stop()
         // Randomness happens exactly once per reward, before the flash.  The
         // same source is kept through rotation, growth, hold and dismissal.
@@ -59,9 +100,11 @@ Item {
         if (state !== "waiting")
             return
         state = "closing"
+        resetSettlement()
         flashAnim.stop()
         starAnim.stop()
         confetti.stop()
+        AcSettlement.clearReward()
         state = "idle"
         dismissed()
     }
@@ -78,6 +121,7 @@ Item {
     ConfettiField {
         id: confetti
         anchors.fill: parent
+        onRightBurstFinished: settlementDelayTimer.start()
     }
 
     Image {
@@ -97,7 +141,7 @@ Item {
         id: star
         width: root.starSize
         height: root.starSize
-        x: (root.width - width) / 2
+        x: root.width * root.starCenterFraction - width / 2
         y: (root.height - height) / 2
         transformOrigin: Item.Center
         smooth: true
@@ -116,6 +160,159 @@ Item {
                     && source !== root.fallbackSource) {
                 source = root.fallbackSource
             }
+        }
+    }
+
+    // Two joined halves, not a single full-height line.  They grow away from
+    // the same centre point; the gradients fade toward the outer endpoints.
+    Item {
+        id: dividerLayer
+        visible: root.settlementStarted
+        x: root.dividerX
+        y: root.height * 0.5 - root.dividerFinalHeight / 2
+        width: 2
+        height: root.dividerFinalHeight
+
+        Rectangle {
+            id: dividerUpper
+            width: parent.width
+            height: 0
+            y: parent.height / 2 - height
+            antialiasing: true
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "#0064748B" }
+                GradientStop { position: 1.0; color: "#5964748B" }
+            }
+        }
+
+        Rectangle {
+            id: dividerLower
+            width: parent.width
+            height: 0
+            y: parent.height / 2
+            antialiasing: true
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "#5964748B" }
+                GradientStop { position: 1.0; color: "#0064748B" }
+            }
+        }
+    }
+
+    Column {
+        id: statsColumn
+        visible: root.settlementStarted
+        x: root.statsX
+        y: root.statsY
+        width: root.statsWidth
+        spacing: 10
+        opacity: 0
+
+        AcStatRow {
+            width: parent.width
+            labelText: "时间："
+            unitText: "ms"
+            targetValue: AcSettlement.timeAvailable ? AcSettlement.timeMs : 0
+            available: AcSettlement.timeAvailable
+            play: root.settlementStatsVisible
+            startDelay: 0
+        }
+        AcStatRow {
+            width: parent.width
+            labelText: "空间："
+            unitText: "KB"
+            targetValue: AcSettlement.memoryAvailable ? AcSettlement.memoryKb : 0
+            available: AcSettlement.memoryAvailable
+            play: root.settlementStatsVisible
+            startDelay: 50
+        }
+        AcStatRow {
+            width: parent.width
+            labelText: "码长："
+            unitText: "B"
+            targetValue: AcSettlement.codeAvailable ? AcSettlement.codeBytes : 0
+            available: AcSettlement.codeAvailable
+            play: root.settlementStatsVisible
+            startDelay: 100
+        }
+        AcStatRow {
+            width: parent.width
+            labelText: "重试："
+            unitText: "次"
+            targetValue: AcSettlement.retryCount
+            available: true
+            play: root.settlementStatsVisible
+            startDelay: 150
+        }
+    }
+
+    NumberAnimation {
+        id: starMoveAnim
+        target: root
+        property: "starCenterFraction"
+        from: 0.50
+        to: 0.30
+        duration: 560
+        easing.type: Easing.InOutCubic
+    }
+
+    ParallelAnimation {
+        id: dividerGrowAnim
+        NumberAnimation {
+            target: dividerUpper
+            property: "height"
+            from: 0
+            to: root.dividerFinalHeight / 2
+            duration: 320
+            easing.type: Easing.OutCubic
+        }
+        NumberAnimation {
+            target: dividerLower
+            property: "height"
+            from: 0
+            to: root.dividerFinalHeight / 2
+            duration: 320
+            easing.type: Easing.OutCubic
+        }
+    }
+
+    NumberAnimation {
+        id: statsRevealAnim
+        target: statsColumn
+        property: "opacity"
+        from: 0
+        to: 1
+        duration: 180
+        easing.type: Easing.OutCubic
+    }
+
+    Timer {
+        id: settlementDelayTimer
+        interval: 180
+        repeat: false
+        onTriggered: root.startSettlement()
+    }
+
+    Timer {
+        id: dividerStartTimer
+        interval: 120
+        repeat: false
+        onTriggered: {
+            if (!root.settlementStarted)
+                return
+            dividerGrowAnim.restart()
+            statsDelayTimer.start()
+        }
+    }
+
+    Timer {
+        id: statsDelayTimer
+        interval: 100
+        repeat: false
+        onTriggered: {
+            if (!root.settlementStarted)
+                return
+            root.settlementStatsVisible = true
+            statsRevealAnim.restart()
         }
     }
 
@@ -221,6 +418,8 @@ Item {
 
     onStateChanged: {
         if (state === "idle") {
+            resetSettlement()
+            AcSettlement.clearReward()
             confetti.stop()
             glow.opacity = 0
             whiteFill.opacity = 0

@@ -46,6 +46,8 @@ qt_add_library(kide_core STATIC
     src/account/KideRemoteApiConfig.cpp
     src/ac/AcStarAssetManager.h
     src/ac/AcStarAssetManager.cpp
+    src/ac/AcSettlement.h
+    src/ac/AcSettlement.cpp
     src/effects/ConfettiSystem.h
     src/effects/ConfettiSystem.cpp
     src/effects/ConfettiQuickItem.h
@@ -186,6 +188,7 @@ qt_add_qml_module(KIDE
         qml/components/TopBar.qml
         qml/components/KStarSyncIndicator.qml
         qml/components/ac/AcLuckyStarOverlay.qml
+        qml/components/ac/AcStatRow.qml
         qml/components/account/KideAccountStatus.qml
         qml/components/kstars/KStarsOverlay.qml
         qml/components/login/KideLoginSuccessWatercolor.qml
