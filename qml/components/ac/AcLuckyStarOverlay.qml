@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import KIDE 1.0
 import KIDE.Backend 1.0
+import KIDE.Effects 1.0
 
 // Temporary AC celebration layer.  It never touches editor/document state.
 Item {
@@ -47,6 +48,7 @@ Item {
             return
         difficulty = value
         fallbackSource = spriteFor(value)
+        confetti.stop()
         // Randomness happens exactly once per reward, before the flash.  The
         // same source is kept through rotation, growth, hold and dismissal.
         star.source = sourceFor(value)
@@ -66,6 +68,7 @@ Item {
         state = "closing"
         flashAnim.stop()
         starAnim.stop()
+        confetti.stop()
         state = "idle"
         dismissed()
     }
@@ -75,6 +78,13 @@ Item {
         anchors.fill: parent
         color: "#FFFFFF"
         opacity: 0
+    }
+
+    // The confetti is a single batched Scene Graph item.  It sits above the
+    // white reward surface but below the glow/star, and has no input handlers.
+    ConfettiField {
+        id: confetti
+        anchors.fill: parent
     }
 
     Image {
@@ -188,6 +198,8 @@ Item {
             star.scale = 1.0
             star.opacity = 1.0
             state = "waiting"
+            // Natural completion only.  stop()/dismiss() never reaches this.
+            confetti.startCelebration()
         }
     }
 
@@ -216,6 +228,7 @@ Item {
 
     onStateChanged: {
         if (state === "idle") {
+            confetti.stop()
             glow.opacity = 0
             whiteFill.opacity = 0
             star.opacity = 0

@@ -46,6 +46,10 @@ qt_add_library(kide_core STATIC
     src/account/KideRemoteApiConfig.cpp
     src/ac/AcStarAssetManager.h
     src/ac/AcStarAssetManager.cpp
+    src/effects/ConfettiSystem.h
+    src/effects/ConfettiSystem.cpp
+    src/effects/ConfettiQuickItem.h
+    src/effects/ConfettiQuickItem.cpp
     src/solved/SolvedProblemsRepository.h
     src/solved/SolvedProblemsRepository.cpp
     src/kstars/KStarFieldItem.h
