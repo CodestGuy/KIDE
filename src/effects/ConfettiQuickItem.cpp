@@ -97,6 +97,15 @@ void ConfettiQuickItem::startCelebration()
     emit runningChanged();
 }
 
+void ConfettiQuickItem::stopEmission()
+{
+    {
+        QMutexLocker locker(&m_mutex);
+        m_system.stopEmission();
+    }
+    update();
+}
+
 void ConfettiQuickItem::stop()
 {
     bool wasRunning = false;

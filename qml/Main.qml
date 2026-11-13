@@ -60,6 +60,33 @@ ApplicationWindow {
         }
         return -1
     }
+    readonly property bool acRewardDemoRepeat: {
+        const args = Qt.application.arguments || []
+        return args.indexOf("--ac-reward-demo-repeat") >= 0
+    }
+    readonly property real acRewardDemoExitProgress: {
+        const args = Qt.application.arguments || []
+        for (let i = 0; i < args.length; ++i) {
+            if (args[i] === "--ac-reward-demo-exit-progress" && i + 1 < args.length) {
+                const value = parseFloat(args[i + 1])
+                return isNaN(value) ? -1 : Math.max(0, Math.min(1, value))
+            }
+            if (String(args[i]).indexOf("--ac-reward-demo-exit-progress=") === 0) {
+                const value = parseFloat(String(args[i]).substring(
+                    "--ac-reward-demo-exit-progress=".length))
+                return isNaN(value) ? -1 : Math.max(0, Math.min(1, value))
+            }
+        }
+        return -1
+    }
+    readonly property int acRewardDemoDismissDelay: {
+        const args = Qt.application.arguments || []
+        for (let i = 0; i < args.length; ++i) {
+            if (args[i] === "--ac-reward-demo-dismiss-delay" && i + 1 < args.length)
+                return Math.max(0, parseInt(args[i + 1]) || 0)
+        }
+        return 0
+    }
 
     function makeFixtureProblems(count) {
         let list = []
@@ -245,12 +272,17 @@ ApplicationWindow {
             // but only a real cloud-eligible auto submission may claim a
             // permanent K-star.  The server is idempotent, but the client must
             // not turn a preview into an award in the first place.
-            if (luoguBrowserDialog.cloudRecordEligible
-                    && KideAccount.loggedIn
-                    && OJ.loggedInUid.length > 0) {
-                acLuckyStar.startPending(difficulty)
-                KStars.claim(oj, problemId, recordId, difficulty, OJ.loggedInUid)
+            if (luoguBrowserDialog.cloudRecordEligible) {
+                if (KideAccount.loggedIn && OJ.loggedInUid.length > 0) {
+                    acLuckyStar.startPending(difficulty)
+                    KStars.claim(oj, problemId, recordId, difficulty, OJ.loggedInUid)
+                } else {
+                    // No authenticated KIDE/OJ identity: this is a real OJ AC,
+                    // but no server claim is possible.  Do not fabricate a star.
+                    acLuckyStar.startAccepted(difficulty, "unconfirmed")
+                }
             } else {
+                // Preview/manual visual test only.
                 acLuckyStar.start(difficulty)
             }
         }
@@ -729,7 +761,16 @@ ApplicationWindow {
                 return
             if (String(recordId) !== String(AcSettlement.recordId))
                 return
-            acLuckyStar.applyAwardSkin(ok ? asset : "")
+            if (ok) {
+                if (newlyAwarded)
+                    acLuckyStar.applyAwardSkin(asset, "star", "new")
+                else
+                    acLuckyStar.applyAwardSkin("", "accepted", "repeat")
+            } else {
+                // Unconfirmed is not "already owned".  Show the OJ-success
+                // fallback and let the persisted retry/collection path finish.
+                acLuckyStar.applyAwardSkin("", "accepted", "unconfirmed")
+            }
         }
     }
 
@@ -819,8 +860,24 @@ ApplicationWindow {
         repeat: false
         onTriggered: {
             AcSettlement.beginDemo()
-            acLuckyStar.start(acRewardDemoDifficulty)
+            if (acRewardDemoExitProgress >= 0)
+                acLuckyStar.previewExitProgress(acRewardDemoExitProgress)
+            else if (acRewardDemoRepeat)
+                acLuckyStar.startAccepted(acRewardDemoDifficulty, "repeat")
+            else
+                acLuckyStar.start(acRewardDemoDifficulty)
+            if (acRewardDemoDismissDelay > 0) {
+                acRewardDemoDismissTimer.interval = acRewardDemoDismissDelay
+                acRewardDemoDismissTimer.start()
+            }
         }
+    }
+
+    Timer {
+        id: acRewardDemoDismissTimer
+        interval: 0
+        repeat: false
+        onTriggered: acLuckyStar.dismiss()
     }
 
     AcLuckyStarOverlay {

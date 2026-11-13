@@ -143,6 +143,17 @@ int main(int argc, char *argv[])
         QStringLiteral("ac-reward-demo"),
         QStringLiteral("Show the AC lucky-star overlay with <difficulty> 0..8 (test only)."),
         QStringLiteral("difficulty"));
+    const QCommandLineOption acRewardDemoRepeatOption(
+        QStringLiteral("ac-reward-demo-repeat"),
+        QStringLiteral("Use the ACCEPTED wordmark in the AC demo (test only)."));
+    const QCommandLineOption acRewardDemoExitProgressOption(
+        QStringLiteral("ac-reward-demo-exit-progress"),
+        QStringLiteral("Freeze the corner-dismiss mask at a test progress 0..1."),
+        QStringLiteral("progress"));
+    const QCommandLineOption acRewardDemoDismissOption(
+        QStringLiteral("ac-reward-demo-dismiss-delay"),
+        QStringLiteral("Auto-dismiss the AC demo after <milliseconds> (test only)."),
+        QStringLiteral("milliseconds"));
     parser.addOption(problemOption);
     parser.addOption(ojAccessOption);
     parser.addOption(webViewProbeOption);
@@ -158,6 +169,9 @@ int main(int argc, char *argv[])
     parser.addOption(musicFadeTestOption);
     parser.addOption(musicRestartTestOption);
     parser.addOption(acRewardDemoOption);
+    parser.addOption(acRewardDemoRepeatOption);
+    parser.addOption(acRewardDemoExitProgressOption);
+    parser.addOption(acRewardDemoDismissOption);
     parser.addPositionalArgument(
         QStringLiteral("file"),
         QStringLiteral("C++ source file to open at startup (used by Explorer/Open With)."),

@@ -61,11 +61,24 @@ void ConfettiSystem::start()
     m_leftLaunched = false;
     m_rightLaunched = false;
     m_rightEmissionComplete = false;
+    m_emissionStopped = false;
     m_leftSpawned = 0;
     m_rightSpawned = 0;
     m_running = true;
     launch(-1);
     m_leftLaunched = true;
+}
+
+void ConfettiSystem::stopEmission()
+{
+    if (!m_running)
+        return;
+    m_emissionStopped = true;
+    // Suppress the delayed right cannon and pending releases.  Active pieces
+    // keep their physics until they leave the viewport or are explicitly
+    // cleared by stop() at the end of the overlay exit.
+    m_rightLaunched = true;
+    m_rightEmissionComplete = true;
 }
 
 void ConfettiSystem::stop()
@@ -75,6 +88,7 @@ void ConfettiSystem::stop()
     m_leftLaunched = false;
     m_rightLaunched = false;
     m_rightEmissionComplete = false;
+    m_emissionStopped = false;
     m_leftSpawned = 0;
     m_rightSpawned = 0;
     m_elapsed = 0.0;
@@ -158,6 +172,10 @@ void ConfettiSystem::advance(double dt)
 
     for (ConfettiParticle &p : m_particles) {
         if (!p.launched) {
+            if (m_emissionStopped) {
+                p.active = false;
+                continue;
+            }
             if (m_elapsed + 1e-9 >= p.releaseAt) {
                 p.launched = true;
                 p.active = true;

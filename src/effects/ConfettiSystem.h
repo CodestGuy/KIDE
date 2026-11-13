@@ -60,6 +60,9 @@ public:
     void setSeed(quint32 seed);
     void start();
     void stop();
+    // Stop launching new paper (including the delayed right cannon and pending
+    // particles) while keeping already-flying paper alive for a soft fade.
+    void stopEmission();
     void advance(double dt);
 
     bool running() const { return m_running; }
@@ -91,6 +94,7 @@ private:
     bool m_leftLaunched = false;
     bool m_rightLaunched = false;
     bool m_rightEmissionComplete = false;
+    bool m_emissionStopped = false;
     int m_leftSpawned = 0;
     int m_rightSpawned = 0;
 };

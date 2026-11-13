@@ -1,0 +1,175 @@
+# AC 重复通过字标与四角消退
+
+## 1. 结果分流
+
+真实提交上下文由 [Main.qml](<D:\KIDE\qml\Main.qml>) 判断：
+
+```text
+cloudRecordEligible == false          → 预览，不领取，保留本地演示星
+cloudRecordEligible && 未登录 KIDE/UID → OJ 成功，显示 ACCEPTED(unconfirmed)
+云 AC + KIDE 登录 + UID              → 白光后等待服务器
+```
+
+服务器领取结果：
+
+```text
+ok && newlyAwarded == true  → 服务器 skinId 对应的幸运星，awardOutcome=new
+ok && newlyAwarded == false → ACCEPTED，awardOutcome=repeat
+失败/超时                    → ACCEPTED，awardOutcome=unconfirmed
+```
+
+`unconfirmed` 不会增加客户端收藏，也不会被当作 `repeat`。服务器最终确认由
+[KStarClient.cpp](<D:\KIDE\src\kstars\KStarClient.cpp>) 的幂等重试和收藏刷新完成。
+
+## 2. 统一主体
+
+[AcLuckyStarOverlay.qml](<D:\KIDE\qml\components\ac\AcLuckyStarOverlay.qml>)
+只有一个 `subjectLayer`：
+
+```text
+subjectLayer
+  ├── StarImage           subjectMode == star
+  └── AcceptedWordmark    subjectMode == accepted
+```
+
+`pending` 时两者均不可见，只保留白光，直到服务器返回或 2.6s 有界超时。
+
+首次和重复 AC 共用：
+
+- 白光；
+- 礼炮；
+- 主体左移 `starCenterFraction 0.50 → 0.30`；
+- 分割线；
+- 时间/空间/码长/重试；
+- 数字增长；
+- 点击退出；
+- `AcSettlement` 本次提交数据快照。
+
+## 3. ACCEPTED 美术
+
+- 文案严格 `ACCEPTED`；
+- 颜色 `#52C41A`；
+- `Segoe UI`，Bold；
+- 字距 2.2；
+- 字号 `clamp(58, width * 0.045, 92)`；
+- 单层矢量 `Text`，没有截图或位图缩放；
+- 无旋转、无勾号、无副标题、无绿色面板或光晕。
+
+出现：
+
+```text
+scale 0.15 → 1.055   470ms OutCubic
+opacity 0 → 1        220ms OutCubic
+scale 1.055 → 1.0    150ms InOutQuad
+```
+
+完成后进入原有礼炮和结算流程。
+
+## 4. 四角消退
+
+技术：
+
+- [corner_dismiss.frag](<D:\KIDE\assets\kstars\corner_dismiss.frag>)
+- [corner_dismiss.frag.qsb](<D:\KIDE\assets\kstars\corner_dismiss.frag.qsb>)
+- `ShaderEffect` 是唯一的全屏白色层；
+- QSB 资源：`qrc:/kstars/corner_dismiss.frag.qsb`；
+- QSB 使用 Qt 6.8.3 `qsb --qt6` 生成；包含 GLSL 100/120/150、HLSL 50、MSL 12；
+- 透明像素真实露出 QML 客户区，不是把白色改成黑色；
+- Windows 原生标题栏不在 Overlay 内。
+
+Shader 数学：
+
+```text
+d = 到最近角的距离
+radius = progress² × (0.5 × diagonal + feather) - feather
+alpha = smoothstep(radius, radius + feather, d)
+```
+
+参数：
+
+```text
+duration = 400ms
+feather  = 24 logical px
+easing   = InOutCubic
+```
+
+输出为预乘 Alpha 白色：
+
+```glsl
+fragColor = vec4(alpha, alpha, alpha, alpha);
+```
+
+因此边缘与底层内容混合时没有黑边。
+
+## 5. 退出生命周期
+
+点击或 Esc：
+
+```text
+WaitingForDismiss
+  → Closing
+  → 前景 210ms 淡出
+  → 白色 progress 0→1 / 400ms
+  → 停止礼炮发射
+  → 彩纸随前景 opacity 淡出
+  → state=idle
+  → 停止粒子系统 / 清理 AcSettlement
+  → dismissed() → IDE 焦点恢复
+```
+
+- `Closing` 期间 `MouseArea` 继续覆盖全屏，透明角也不能点穿。
+- 重复点击被 `state !== waiting` 忽略。
+- 进入 Closing 会停止结算 Timer、左移、分割线、数字，以及尚未触发的后续阶段。
+- `stopEmission()` 抑制右炮和尚未释放的纸片；已飞纸片保留到整体退出结束。
+- 未更改原本“只在 Waiting 阶段接受关闭”的规则。
+
+## 6. 验证截图
+
+以下均为 `--ac-reward-demo` / `--ac-reward-demo-repeat` 受控 GUI 演示，不是真实洛谷 AC。
+
+### ACCEPTED 生长
+
+![ACCEPTED 小尺寸](<D:\KIDE\docs\screenshots\ac_accepted_growth_1.png>)
+
+![ACCEPTED 中间尺寸](<D:\KIDE\docs\screenshots\ac_accepted_growth_2.png>)
+
+### ACCEPTED 完整结算
+
+![ACCEPTED 结算](<D:\KIDE\docs\screenshots\ac_accepted_final.png>)
+
+### 首次 K 星回归
+
+![幸运星回归](<D:\KIDE\docs\screenshots\ac_star_regression.png>)
+
+### 四角消退连续阶段
+
+![退出 100ms](<D:\KIDE\docs\screenshots\ac_exit_100.png>)
+
+![退出 250ms 四角露出](<D:\KIDE\docs\screenshots\ac_exit_250.png>)
+
+![退出 350ms 中央剩余](<D:\KIDE\docs\screenshots\ac_exit_350.png>)
+
+![退出 500ms IDE 恢复](<D:\KIDE\docs\screenshots\ac_exit_500.png>)
+
+截图底部是测试模式登录页，不是已登录 IDE；真实 WebView2 恢复未验证。
+
+## 7. 测试
+
+- `tst_confetti` 新增 `stopEmissionKeepsCurrentParticlesAndSuppressesTheRightCannon`；
+- Debug CTest：22/22；
+- Release CTest：22/22；
+- `ui_smoke` 通过；
+- 受控 GUI 演示：
+  - 首次星形；
+  - ACCEPTED 生长/结算；
+  - 实际 auto-dismiss 四角退出帧；
+  - 退出后无残留白点/彩纸。
+
+## 8. 未验证
+
+- 真实洛谷 AC 的服务器 `newlyAwarded=false` 端到端；
+- 真实登录 KIDE + 洛谷后的 WebView2 四角显露；
+- 真实 IDE 编辑器/题面在四角中的最终视觉；
+- 实际鼠标双击/提前点击压力测试（代码有状态保护，但未自动化）；
+- i3-10100 + UHD 630 的 FPS/CPU；
+- 125%/150% DPI 和窄窗口。

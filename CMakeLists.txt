@@ -160,6 +160,7 @@ qt_add_resources(KIDE "kstars_catalog"
     BASE "assets/kstars"
     FILES
         assets/kstars/catalog.json
+        assets/kstars/corner_dismiss.frag.qsb
 )
 
 qt_add_qml_module(KIDE

@@ -27,6 +27,7 @@ public:
     int particleCount() const { return m_system.activeCount(); }
 
     Q_INVOKABLE void startCelebration();
+    Q_INVOKABLE void stopEmission();
     Q_INVOKABLE void stop();
 
 signals:

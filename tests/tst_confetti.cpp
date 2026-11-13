@@ -73,6 +73,28 @@ private slots:
         QVERIFY(system.activeCount() > 0);
     }
 
+    void stopEmissionKeepsCurrentParticlesAndSuppressesTheRightCannon()
+    {
+        ConfettiSystem system;
+        system.setViewport(QSizeF(1280, 800));
+        system.setSeed(41);
+        system.start();
+        for (int i = 0; i < 5; ++i)
+            system.advance(1.0 / 60.0);
+        const int active = system.activeCount();
+        QVERIFY(active > 0);
+        QVERIFY(!system.rightLaunched());
+        system.stopEmission();
+        QVERIFY(system.running());
+        QVERIFY(system.rightEmissionFinished());
+        QCOMPARE(system.spawnedRight(), 0);
+        for (int i = 0; i < 12; ++i)
+            system.advance(1.0 / 60.0);
+        QCOMPARE(system.spawnedRight(), 0);
+        QVERIFY(system.activeCount() > 0);
+        QVERIFY(system.activeCount() <= active);
+    }
+
     void allParticlesEventuallyLeave()
     {
         ConfettiSystem system;
