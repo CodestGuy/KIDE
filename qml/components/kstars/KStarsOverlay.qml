@@ -21,15 +21,15 @@ Item {
 
     function colorTitle(color) {
         switch (color) {
-        case "gray": return "灰色 K 星"
-        case "red": return "红色 K 星"
-        case "orange": return "橙色 K 星"
-        case "yellow": return "黄色 K 星"
-        case "green": return "绿色 K 星"
-        case "cyan": return "青色 K 星"
-        case "blue": return "蓝色 K 星"
-        case "purple": return "紫色 K 星"
-        case "black": return "黑色 K 星"
+        case "gray": return "暂无评定"
+        case "red": return "入门"
+        case "orange": return "普及−"
+        case "yellow": return "普及"
+        case "green": return "普及+/提高−"
+        case "cyan": return "提高"
+        case "blue": return "提高+/省选−"
+        case "purple": return "省选/NOI−"
+        case "black": return "NOI/NOI+/CTS"
         default: return "K 星"
         }
     }
