@@ -91,6 +91,7 @@ Dialog {
     property bool manualRecordView: false
     property int autoConfirmTicks: 0
     property int judgePolls: 0
+    property int judgeDetailPolls: 0
     property int settlementDetailPolls: 0
     property int pageLoadRetries: 0
     property int captchaVerifyTicks: 0
@@ -447,6 +448,7 @@ Dialog {
         fillVerifyRetries = 0
         fillRequestId++
         judgePolls = 0
+        judgeDetailPolls = 0
         pageLoadRetries = 0
         autoProblemId = id
         autoProblemTitle = title || ""
@@ -458,6 +460,7 @@ Dialog {
         acceptedRecorded = false
         terminalRecorded = false
         settlementDetailPolls = 0
+        judgeDetailPolls = 0
         recordId = ""
         judgeStatus = ""
         scoreText = ""
@@ -1281,11 +1284,49 @@ Dialog {
             "const text = document.body ? document.body.innerText : '';" +
             "const id = (location.pathname.match(/\\/record\\/([0-9]+)/) || [])[1] || '';" +
             "const pick = function(re){ const m = text.match(re); return m ? m[1] : ''; };" +
+            // The visible record page shows only the aggregate status
+            // "Unaccepted" for several failures.  Read the same-origin record
+            // JSON as a stronger source; testCases carry the real per-point
+            // status (WA/TLE/MLE/RE/...).  If the read fails, keep using the
+            // visible text fallback below.
+            "let apiStatus = ''; let apiScore = '';" +
+            "try {" +
+            " if (id.length > 0) {" +
+            "  const xhr = new XMLHttpRequest();" +
+            "  xhr.open('GET', '/record/' + id + '?_contentOnly=1', false);" +
+            "  xhr.withCredentials = true;" +
+            "  xhr.send(null);" +
+            "  if (xhr.status === 200) {" +
+            "   const payload = JSON.parse(xhr.responseText);" +
+            "   const record = (payload && payload.currentData && payload.currentData.record) || {};" +
+            "   const names = {0:'Waiting',1:'Judging',2:'Compile Error',3:'Output Limit Exceeded',4:'Memory Limit Exceeded',5:'Time Limit Exceeded',6:'Wrong Answer',7:'Runtime Error',11:'Unknown Error',12:'Accepted',14:'Unaccepted',21:'Hack Success',22:'Hack Failure',23:'Hack Skipped'};" +
+            "   let code = Number(record.status);" +
+            "   if (code === 14) {" +
+            "    const detail = record.detail || {};" +
+            "    const judge = detail.judgeResult || {};" +
+            "    const subtasks = judge.subtasks || [];" +
+            "    let specific = 0;" +
+            "    for (let si = 0; si < subtasks.length && !specific; ++si) {" +
+            "     const cases = (subtasks[si] && subtasks[si].testCases) || [];" +
+            "     for (let ci = 0; ci < cases.length; ++ci) {" +
+            "      const pointStatus = Number(cases[ci].status);" +
+            "      if (pointStatus !== 12 && pointStatus !== 0 && pointStatus !== 1) {" +
+            "       specific = pointStatus; break;" +
+            "      }" +
+            "     }" +
+            "    }" +
+            "    if (specific) code = specific;" +
+            "   }" +
+            "   apiStatus = names[code] || '';" +
+            "   if (record.score !== undefined && record.score !== null) apiScore = String(record.score);" +
+            "  }" +
+            " }" +
+            "} catch (e) {}" +
             // Prefer a specific failure over Luogu's generic "Unaccepted"
             // summary.  Otherwise a Wrong Answer record was projected as UKE.
             "const specificStatus = pick(/\\b(Wrong Answer|Time Limit Exceeded|Memory Limit Exceeded|Runtime Error|Compile Error|Output Limit Exceeded|System Error|Skipped)\\b/i);" +
             "const summaryStatus = pick(/\\b(Accepted|Unaccepted|Partially Accepted|Judging|Waiting|Pending|Compiling|Running|Queuing|Testing|Unknown)\\b/i);" +
-            "let status = specificStatus || summaryStatus;" +
+            "let status = (apiStatus && apiStatus !== 'Unaccepted') ? apiStatus : (specificStatus || summaryStatus || apiStatus);" +
             "if (!specificStatus) {" +
             " const cnSpecific = pick(/(答案错误|编译错误|运行错误|内存超限|输出超限|系统错误|超时)/);" +
             " if (cnSpecific) {" +
@@ -1302,7 +1343,7 @@ Dialog {
             " }" +
             "}" +
             "status = String(status || '').trim();" +
-            "const score = pick(/(?:评测分数|得分)\\s*\\n?\\s*([0-9]{1,3})/i) || pick(/([0-9]{1,3})\\s*(?:分|pts?)/i);" +
+            "const score = apiScore || pick(/(?:评测分数|得分)\\s*\\n?\\s*([0-9]{1,3})/i) || pick(/([0-9]{1,3})\\s*(?:分|pts?)/i);" +
             "const time = pick(/([0-9]+)\\s*ms/i);" +
             "const memory = pick(/([0-9.]+)\\s*(KB|MB|GB)/i);" +
             "const memoryUnit = pick(/[0-9.]+\\s*(KB|MB|GB)/i);" +
@@ -1355,6 +1396,20 @@ Dialog {
                     root.statusText = "已读取官方评测结果：" + root.judgeStatus
                     extractTimer.stop()
                     if (root.autoActive) {
+                        if (/^unaccepted$/i.test(root.judgeStatus)
+                                && root.judgeDetailPolls < 6) {
+                            // Luogu's aggregate "Unaccepted" is not a verdict:
+                            // its testCases carry WA/TLE/MLE/RE/CE detail.  Do
+                            // not project the generic summary while details are
+                            // still loading.
+                            root.judgeDetailPolls++
+                            root.autoPhase = "WaitingForJudge"
+                            root.autoMessage = "洛谷已返回总结果，正在读取具体失败项…"
+                            root.extractAttempts = 0
+                            judgePollTimer.restart()
+                            return
+                        }
+                        root.judgeDetailPolls = 0
                         const finalStatus = !/^(Waiting|Judging|Pending|Compiling|Running|Queuing|Queueing|Testing)$/i.test(root.judgeStatus)
                         root.autoPhase = finalStatus ? "Finished" : "Judging"
                         root.autoMessage = finalStatus
