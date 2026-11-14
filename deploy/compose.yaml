@@ -52,6 +52,7 @@ services:
       KIDE_DATABASE_URL: ${KIDE_DATABASE_URL}
       KIDE_SESSION_TTL: ${KIDE_SESSION_TTL:-720h}
       KIDE_MAX_BODY_BYTES: 1048576
+      KIDE_ADMIN_USER_IDS: ${KIDE_ADMIN_USER_IDS:-}
     depends_on:
       db:
         condition: service_healthy

@@ -314,14 +314,15 @@ api.kide-dev.com.cn -> 39.109.110.152 (DogYun HK)
 
 ### 生产管理员配置
 
-生产 `.env` 目前未设置：
+生产 `.env` 已配置主账号 `Coding_Guy` 的管理员 UUID，并通过 `compose.yaml`
+传入 API：
 
 ```text
-KIDE_ADMIN_USER_IDS=<uuid>
+KIDE_ADMIN_USER_IDS=<Coding_Guy UUID>
 ```
 
-因此 `PUT /v1/admin/topic-sheets/csp-j` 返回 403。读取接口不受影响。
-配置后必须重启 API 容器才能生效。管理员 UUID 由产品所有者指定。
+管理接口 `PUT /v1/admin/topic-sheets/csp-j` 已启用并使用现有 KIDE Bearer 会话
+校验管理员身份。管理员 UUID 不写入仓库。
 
 服务端新增 `internal/topics/model_test.go`，覆盖校验和确定性内容哈希。
 
@@ -383,8 +384,7 @@ WebView2 渲染器显示。
 
 ## 已知限制
 
-1. 生产 API 和迁移 006 已部署并验证；生产 `.env` 尚未配置管理员 UUID，
-   管理接口当前按安全默认返回 403。读取接口、manifest、tree 和 solved 进度正常。
+1. 生产 API 和迁移 006 已部署并验证；管理员已配置为主账号 `Coding_Guy`。
 2. 真实账号验证使用了两个临时生产测试账号，验证后已删除；生产现有 4 个用户。
    用户自己的日常账号没有在本次会话中登录验证。
 3. 生产 PostgreSQL 迁移、API、客户端真实登录/同步/缓存和两个账号的进度隔离
@@ -393,3 +393,12 @@ WebView2 渲染器显示。
    solved 记录通过生产 `user_solved_problems` 注入并验证，随后随账号删除。
 5. 已通过 Win32 将窗口恢复到 1280×720、1600×900、1920×1080 并截图；
    150% DPI 也完成实际渲染验证。所有截图均无文字裁剪或节点重叠。
+
+## 交付状态
+
+```text
+main:    5139e91 + 本次交付文档提交
+Release: E736E10E0CBB891508B29DF3A749BEC743482D6553DD4322A96847E56BD1F110
+API:     https://api.kide-dev.com.cn (healthy)
+Schema:  1..6
+```
