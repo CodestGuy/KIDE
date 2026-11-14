@@ -47,12 +47,15 @@ src/topics/TopicGraphModel.cpp
 
 - 没有导入题单时：`visible=false` 且宽度 0，不显示任何空栏、占位或切换按钮。
 - 成功导入后：默认展开，宽度约 `min(270, max(230, window.width * 0.18))`。
+- 顶部显示当前题单名称、`已完成/总数` 和进度条；完成时进度条转为绿色。
 - 每行只显示题目编号和原题目标题。
 - 当前活动题目高亮，使用左侧蓝色细条和低对比选中底色。
 - 悬停有轻微背景反馈；长标题省略并在悬停时显示完整 ToolTip。
 - 独立 `ListView` 滚动，不影响编辑器。
-- 右侧边缘有 `‹` / `›` 收起/展开控件；收起后保留 24px 轨道，数据和 ListView 滚动位置保留。
+- 右侧边缘有 `‹` / `›` 收起/展开控件，实际尺寸为 24×54px（原 16×36px 放大 50%）；收起后保留 32px 轨道，数据和 ListView 滚动位置保留。
 - 再次从巅峰之路导入会直接替换数组，不合并旧题单，并自动展开。
+
+进度计数使用当前 KIDE 账号的 `KideAccount.solvedProblems`，不是导入时冻结的 `completed` 标记；账号 solved 仓库变化时，分子和进度条会实时刷新。
 
 ## 题目切换
 
@@ -87,11 +90,11 @@ Main 中的 `selectTopicProblem()` 维护一个待处理目标：
 
 截图：
 
-![导入 15 道题，未自动打开题目](screenshots/problem_sidebar_import.png)
+![导入 15 道题，顶部显示标题与 15/15 进度](screenshots/problem_sidebar_import.png)
 
 ![点击题目后 Problem Sheet 与高亮](screenshots/problem_sidebar_switch.png)
 
-![收起后的 24px 轨道](screenshots/problem_sidebar_collapsed.png)
+![收起后的 32px 轨道](screenshots/problem_sidebar_collapsed.png)
 
 ## 验证
 

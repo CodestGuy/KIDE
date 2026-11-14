@@ -494,6 +494,7 @@ ApplicationWindow {
                     expanded: window.topicSidebarExpanded
                     expandedWidth: Math.min(270, Math.max(230, window.width * 0.18))
                     problems: window.activeTopicProblems
+                    title: window.activeTopicName
                     activeOj: OJ.platformId
                     activeProblemId: OJ.problemId
 
