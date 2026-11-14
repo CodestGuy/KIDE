@@ -247,7 +247,24 @@ C++ 新增 `tst_topicgraph`，覆盖：
 - 部分完成/全部完成；
 - 可见节点和边；
 - 多层展开与整体收起；
-- 面板题目门禁。
+- 面板题目门禁；
+- solved 列表被另一账号空列表替换时不残留旧完成状态。
+
+缓存层实际验证：
+
+- 向 `QStandardPaths::AppLocalDataLocation/topic-sheets/system-csp-j.json`
+  写入标记为 `CSP-J CACHE` 的有效题单，页面实际加载该缓存并显示标记；
+- 写入损坏 JSON 后重新启动，页面回退内置草稿且无崩溃；
+- 删除缓存后重新启动，页面使用内置 CSP-J 草稿。
+
+本机实际的 `AppLocalDataLocation` 为：
+
+```text
+C:\Users\ZK\AppData\LocalLow\KIDE\KIDE
+```
+
+这验证了缓存读取、缓存损坏回退和本地草稿回退。下载后写缓存的服务器
+路径仍需要部署 API 后才能做端到端验证。
 
 服务端新增 `internal/topics/model_test.go`，覆盖校验和确定性内容哈希。
 

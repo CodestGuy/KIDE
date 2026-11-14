@@ -203,6 +203,32 @@ private slots:
         QVERIFY(!model.isNodeVisible(QStringLiteral("knapsack")));
     }
 
+    void solvedProgressReplacementDoesNotLeakAccounts()
+    {
+        TopicTree tree;
+        QVERIFY(tree.load(baseTree()));
+        TopicGraphModel model;
+        model.applyTree(tree);
+
+        model.setSolvedProblems(solved({QStringLiteral("P1002")}));
+        QCOMPARE(model.data(model.index(1), TopicGraphModel::NodeStateRole).toString(),
+                 QStringLiteral("completed"));
+
+        // Simulates a different account's empty solved repository replacing
+        // the former account's list.  No old completion may remain visible.
+        model.setSolvedProblems({});
+        QCOMPARE(model.data(model.index(1), TopicGraphModel::NodeStateRole).toString(),
+                 QStringLiteral("available"));
+        QCOMPARE(model.data(model.index(0), TopicGraphModel::NodeStateRole).toString(),
+                 QStringLiteral("locked"));
+
+        model.setSolvedProblems(solved({QStringLiteral("P1003")}));
+        QCOMPARE(model.data(model.index(1), TopicGraphModel::NodeStateRole).toString(),
+                 QStringLiteral("available"));
+        QCOMPARE(model.data(model.index(2), TopicGraphModel::NodeStateRole).toString(),
+                 QStringLiteral("completed"));
+    }
+
     void rejectsInvalidTrees()
     {
         QJsonObject root;
