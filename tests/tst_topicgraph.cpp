@@ -70,6 +70,36 @@ QByteArray multiLevelTree()
     })JSON";
 }
 
+QByteArray branchTree()
+{
+    return R"JSON({
+      "schemaVersion": 1,
+      "treeVersion": 5,
+      "contentHash": "branches",
+      "tree": {
+        "id": "csp-j",
+        "name": "CSP-J",
+        "root": {
+          "id": "csp-j",
+          "name": "CSP-J",
+          "problems": [],
+          "children": [
+            {"id":"left","name":"Left","sortOrder":0,"problems":[],
+             "children":[
+               {"id":"left-child","name":"Left Child","sortOrder":0,
+                "problems":[],"children":[]}
+             ]},
+            {"id":"right","name":"Right","sortOrder":1,"problems":[],
+             "children":[
+               {"id":"right-child","name":"Right Child","sortOrder":0,
+                "problems":[],"children":[]}
+             ]}
+          ]
+        }
+      }
+    })JSON";
+}
+
 QVariantList solved(const QStringList &ids)
 {
     QVariantList result;
@@ -207,6 +237,34 @@ private slots:
         model.collapseExpandedExceptRoot();
         QVERIFY(model.isNodeVisible(QStringLiteral("dp")));
         QVERIFY(!model.isNodeVisible(QStringLiteral("knapsack")));
+    }
+
+    void branchSwitchCollapsesUnrelatedExpansion()
+    {
+        TopicTree tree;
+        QVERIFY(tree.load(branchTree()));
+        TopicGraphModel model;
+        model.setViewport(1280, 800);
+        model.applyTree(tree);
+        model.expandNode(QStringLiteral("left"));
+        model.expandNode(QStringLiteral("left-child"));
+        QVERIFY(model.isNodeVisible(QStringLiteral("left-child")));
+
+        // Moving to the other subtree must remove the left branch that was
+        // revealed by the previous hover.
+        model.collapseToPath(QStringLiteral("right"));
+        QVERIFY(!model.isNodeVisible(QStringLiteral("left-child")));
+        QVERIFY(model.isNodeVisible(QStringLiteral("right")));
+        model.expandNode(QStringLiteral("right"));
+        QVERIFY(model.isNodeVisible(QStringLiteral("right-child")));
+
+        // Moving into a descendant keeps the ancestor path.
+        model.collapseToPath(QStringLiteral("left"));
+        model.expandNode(QStringLiteral("left"));
+        model.expandNode(QStringLiteral("left-child"));
+        model.collapseToPath(QStringLiteral("left-child"));
+        QVERIFY(model.isNodeVisible(QStringLiteral("left-child")));
+        QVERIFY(!model.isNodeVisible(QStringLiteral("right-child")));
     }
 
     void solvedProgressReplacementDoesNotLeakAccounts()

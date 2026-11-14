@@ -151,6 +151,15 @@ Item {
 
     function nodeEntered(nodeId) {
         collapseTimer.stop()
+        const previous = hoveredNodeId
+        // Moving from a node into one of its descendants preserves that
+        // branch.  Any other node-to-node move first removes sibling/unrelated
+        // branches that the previous hover had revealed.
+        const keepPreviousBranch = previous.length > 0
+            && (previous === nodeId
+                || TopicSheets.graph.isDescendant(previous, nodeId))
+        if (!keepPreviousBranch && pinnedNodeId.length === 0)
+            TopicSheets.graph.collapseToPath(nodeId)
         hoveredNodeId = nodeId
         TopicSheets.graph.expandNode(nodeId)
         TopicSheets.graph.setFocusNode(nodeId)
@@ -170,6 +179,7 @@ Item {
         pinnedNodeId = nodeId
         hoveredNodeId = nodeId
         collapseTimer.stop()
+        TopicSheets.graph.collapseToPath(nodeId)
         TopicSheets.graph.expandNode(nodeId)
         TopicSheets.graph.setFocusNode(nodeId)
         showPanel(nodeId)
@@ -205,9 +215,11 @@ Item {
             return
         }
         if (hoveredNodeId.length > 0
+                && hoveredNodeId !== collapseCandidate
                 && TopicSheets.graph.isDescendant(collapseCandidate, hoveredNodeId))
             return
         if (panelNodeId.length > 0
+                && panelNodeId !== collapseCandidate
                 && TopicSheets.graph.isDescendant(collapseCandidate, panelNodeId))
             return
         if (hoveredNodeId.length === 0) {

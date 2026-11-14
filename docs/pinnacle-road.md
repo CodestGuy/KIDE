@@ -105,6 +105,7 @@ topic_problems = 714
 - 子节点围绕父节点局部展开，不会跑到画布另一端。
 - 当前分支之外的节点降为 0.22 透明度，连线降到极低对比度，便于阅读当前分支。
 - 离开节点后 500ms 收起；进入子节点、详情面板或同一分支时取消收起。
+- 从一个节点移动到它的子节点时保留该分支；移动到兄弟节点、其他子树或空白时，旧分支展开的子节点立即从布局中移除，只保留新目标节点的祖先路径。
 - 点击节点会固定分支和详情；点击空白清空固定状态并回到根层。
 - 子节点有编号，详情面板中的“下级知识点”也显示相同编号，便于在密集分支中对应。
 
@@ -155,6 +156,8 @@ topic_problems = 714
 ![C++ 分支展开](screenshots/pinnacle_full_branch.png)
 
 ![点击固定后的分支](screenshots/pinnacle_full_pin.png)
+
+![从 C++ 直接移到数学分支后，旧分支已移除](screenshots/pinnacle_full_switch.png)
 
 ![缩放与详情面板](screenshots/pinnacle_full_detail.png)
 

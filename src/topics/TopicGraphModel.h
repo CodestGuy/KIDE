@@ -72,6 +72,7 @@ public:
     Q_INVOKABLE void expandNode(const QString &id);
     Q_INVOKABLE void collapseNode(const QString &id);
     Q_INVOKABLE void collapseExpandedExceptRoot();
+    Q_INVOKABLE void collapseToPath(const QString &id);
     Q_INVOKABLE void setFocusNode(const QString &id);
     Q_INVOKABLE bool isDescendant(const QString &ancestor, const QString &node) const;
     Q_INVOKABLE bool isNodeVisible(const QString &id) const;

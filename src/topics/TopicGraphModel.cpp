@@ -450,6 +450,32 @@ int TopicGraphModel::indexForNode(const QString &id) const
     return indexForId(id);
 }
 
+void TopicGraphModel::collapseToPath(const QString &id)
+{
+    const QString root = m_tree.rootId();
+    if (root.isEmpty() || id.isEmpty() || !m_tree.nodes().contains(id))
+        return;
+    QStringList remove;
+    for (const QString &candidate : m_expanded) {
+        if (candidate == root)
+            continue;
+        // Keep only expanded nodes that are ancestors of the target.  The
+        // target itself is kept so moving into its already-expanded children
+        // remains possible.
+        if (!m_tree.isDescendant(candidate, id))
+            remove.append(candidate);
+    }
+    if (remove.isEmpty())
+        return;
+    for (const QString &candidate : remove)
+        m_expanded.remove(candidate);
+    recomputeVisibility();
+    recomputePositions();
+    emit dataChanged(index(0), index(m_rows.size() - 1),
+                     {VisibleRole, ExpandedRole, XRole, YRole});
+    emit graphChanged();
+}
+
 void TopicGraphModel::setFocusNode(const QString &id)
 {
     if (m_focusId == id)
