@@ -154,6 +154,8 @@ topic_problems = 714
 
 ![C++ 分支展开](screenshots/pinnacle_full_branch.png)
 
+![点击固定后的分支](screenshots/pinnacle_full_pin.png)
+
 ![缩放与详情面板](screenshots/pinnacle_full_detail.png)
 
 ![生产账号下的完整图谱](screenshots/pinnacle_full_production.png)
