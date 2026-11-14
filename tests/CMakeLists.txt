@@ -38,6 +38,14 @@ kide_add_unit_test(tst_kstarcollection tst_kstarcollection.cpp)
 kide_add_unit_test(tst_acsettlement tst_acsettlement.cpp)
 kide_add_unit_test(tst_confetti tst_confetti.cpp)
 kide_add_unit_test(tst_topicgraph tst_topicgraph.cpp)
+kide_add_unit_test(tst_topicservice tst_topicservice.cpp)
+qt_add_resources(tst_topicservice "topic_test_data"
+    PREFIX "/topics"
+    BASE "${CMAKE_SOURCE_DIR}/assets/topics"
+    FILES
+        "${CMAKE_SOURCE_DIR}/assets/topics/csp-j.json"
+        "${CMAKE_SOURCE_DIR}/assets/topics/csp-j-debug.json"
+)
 
 # The real application is also launched once in offscreen mode.  It loads the
 # complete QML module, creates the window and writes a screenshot, which catches

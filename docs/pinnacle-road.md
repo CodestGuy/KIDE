@@ -233,11 +233,15 @@ Fixture：
 ## 构建与测试
 
 ```text
-Debug   CTest 23/23 passed
-Release CTest 23/23 passed
+Debug   CTest 24/24 passed
+Release CTest 24/24 passed
 Go      go test ./... passed
 Go      go vet ./... passed
 ```
+
+`tst_topicservice` 是可选的真实网络集成测试；未提供
+`KIDE_TOPIC_TEST_BASE/CA/USER/PASSWORD` 时在 CTest 中 QSKIP。提供本地
+PGlite API 和 HTTPS CA 后，登录、同步、版本一致缓存和写缓存实际通过。
 
 C++ 新增 `tst_topicgraph`，覆盖：
 
@@ -264,7 +268,29 @@ C:\Users\ZK\AppData\LocalLow\KIDE\KIDE
 ```
 
 这验证了缓存读取、缓存损坏回退和本地草稿回退。下载后写缓存的服务器
-路径仍需要部署 API 后才能做端到端验证。
+路径已通过本地 PGlite 测试 API 的 `tst_topicservice` 验证。
+
+## 本地服务端集成验证（PGlite）
+
+Windows PostgreSQL 二进制因缺少 `SeCreateGlobalPrivilege` 报 1314，无法启动；
+改用 PGlite 0.5.16（PostgreSQL 18.6 WASM）加 `@electric-sql/pglite-socket`
+在本机 `127.0.0.1:55433` 提供真实 PostgreSQL wire protocol。
+
+实际验证：
+
+- `kide-api` 启动时成功执行全部迁移，包括 `006_add_topic_sheets.sql`；
+- manifest 返回 seed 版本 `treeVersion=1`、`contentHash=bootstrap-csp-j-v1`；
+- tree 返回 7 个节点、6 个子节点和 P1001–P1007；
+- 管理员 `PUT` 成功，版本变为 2，contentHash 变化，manifest 同步更新；
+- 普通账号调用管理员接口返回 `403 admin_required`；
+- 写入真实 `user_solved_problems` 后，tree 的 `solved` 返回 `luogu:P1002`；
+- manifest 的 `If-None-Match` 返回 `304`（header 文件方式验证）；
+- 通过本地 HTTPS 反向代理（自签名 CA）运行
+  `tst_topicservice`：真实登录、manifest/tree 同步、版本一致时使用缓存，
+  缓存文件落盘成功。
+
+该验证使用临时 PGlite 数据目录和测试账号，不接触生产数据库。生产部署仍需
+服务器权限。
 
 服务端新增 `internal/topics/model_test.go`，覆盖校验和确定性内容哈希。
 
@@ -314,15 +340,13 @@ WebView2 渲染器显示。
 
 ## 已知限制
 
-1. 服务端代码和迁移已经实现并通过 Go 单元测试/编译，但尚未部署到生产 API，
-   也没有在本机 PostgreSQL 上执行迁移。因此本轮 GUI 实际使用内置 Draft
-   Provider；正式部署后可走同一 Server Provider 路径。
-2. 没有真实 KIDE 账号登录后的题单 GUI 截图；账号菜单入口和真实进度依赖现有
-   账号服务。Fixture 明确不写入真实进度。
-3. 本机未安装 PostgreSQL；服务端数据库集成测试（真实迁移、并发管理、API
-   端到端）未执行。
+1. 服务端代码、迁移和 API 已在本地 PGlite PostgreSQL 18.6 完成集成验证，
+   但尚未部署到生产 API；生产服务器部署和迁移仍需权限。
+2. 没有真实 KIDE 账号登录后的题单 GUI 截图；本地测试账号只用于
+   `tst_topicservice` 网络集成测试，不写入生产。
+3. 生产 PostgreSQL 集成（真实迁移、并发管理、生产 API）未执行；本地
+   PGlite 验证覆盖了相同 SQL 路由和真实 PostgreSQL wire protocol。
 4. 未在真实洛谷账号的完整 AC 后重新进入页面验证真实进度颜色；完成度数据模型
    和 solved 仓库绑定已接入。
-5. 未在真实 1600×900/1920×1080 原生桌面分辨率上分别启动；已通过 Win32 将
-   窗口恢复到 1600×900、1920×1080 并截图。1280×720 也在 125% DPI 下实际
-   验证。所有截图均无文字裁剪或节点重叠。
+5. 已通过 Win32 将窗口恢复到 1280×720、1600×900、1920×1080 并截图；
+   150% DPI 也完成实际渲染验证。所有截图均无文字裁剪或节点重叠。

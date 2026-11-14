@@ -89,6 +89,7 @@ private:
     bool m_ready = false;
     bool m_loadedOnce = false;
     bool m_syncInFlight = false;
+    bool m_ensureActive = false;
     bool m_fixtureMode = false;
     QString m_source;
     QString m_error;

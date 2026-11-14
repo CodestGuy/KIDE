@@ -12,6 +12,9 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QSaveFile>
+#include <QSslCertificate>
+#include <QSslConfiguration>
+#include <QSslSocket>
 #include <QStandardPaths>
 #include <QUrl>
 #include <QUrlQuery>
@@ -47,9 +50,11 @@ TopicSheetService::TopicSheetService(KideAccountController *account,
 
 void TopicSheetService::ensureLoaded()
 {
-    if (m_loadedOnce || m_fixtureMode)
+    if (m_loadedOnce || m_fixtureMode || m_ensureActive)
         return;
+    m_ensureActive = true;
     loadCachedOrDraft(QString());
+    m_ensureActive = false;
     if (m_account && m_account->loggedIn()
             && !m_account->authTokenForSync().isEmpty()) {
         sync();
@@ -123,8 +128,15 @@ void TopicSheetService::sync()
 {
     if (m_fixtureMode)
         return;
-    if (!m_loadedOnce)
+    if (!m_loadedOnce && !m_ensureActive)
         ensureLoaded();
+    if (!m_ready) {
+        setLoading(false);
+        m_syncInFlight = false;
+        if (m_error.isEmpty())
+            setError(QStringLiteral("题单拉取失败，请检查网络环境"));
+        return;
+    }
     if (!m_account || !m_account->loggedIn()
             || m_account->authTokenForSync().isEmpty()
             || !m_config || !m_config->valid()) {
@@ -304,6 +316,15 @@ QNetworkRequest TopicSheetService::makeRequest(const QString &path) const
     QNetworkRequest request(QUrl(base + path));
     request.setRawHeader("Accept", "application/json");
     request.setTransferTimeout(kTransferTimeoutMs);
+    if (m_config && !m_config->caFile().isEmpty()) {
+        const QList<QSslCertificate> certificates = QSslCertificate::fromPath(
+            m_config->caFile(), QSsl::Pem);
+        if (!certificates.isEmpty()) {
+            QSslConfiguration ssl = QSslConfiguration::defaultConfiguration();
+            ssl.addCaCertificates(certificates);
+            request.setSslConfiguration(ssl);
+        }
+    }
     if (m_account)
         request.setRawHeader("Authorization",
                              QByteArray("Bearer ") + m_account->authTokenForSync());
