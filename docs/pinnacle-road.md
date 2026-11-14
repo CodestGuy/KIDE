@@ -292,8 +292,14 @@ C:\Users\ZK\AppData\LocalLow\KIDE\KIDE
 
 ![1280×720 窗口（125% DPI 物理截图）](<D:\KIDE\docs\screenshots\pinnacle_1280.png>)
 
+150% DPI：
+
+![150% DPI](<D:\KIDE\docs\screenshots\pinnacle_150.png>)
+
 `pinnacle_1280.png` 是在 125% DPI 下将窗口恢复到 1280×720 逻辑尺寸后的实际
 渲染结果；节点、标签和根节点均保持完整，没有裁剪或重叠。
+`pinnacle_150.png` 是 150% DPI 下的实际渲染结果，文字、六边形节点和底部
+标签均完整。
 
 实际 P1002 题面通过现有 Problem Sheet 和洛谷题面加载流程打开，并使用现有
 WebView2 渲染器显示。
