@@ -404,6 +404,7 @@ Dialog {
             const retryable = autoPhase === "Finished"
                 || autoPhase === "Cancelled"
                 || autoPhase === "NeedLogin"
+                || autoPhase === "ManualRequired"
                 || (autoPhase === "OpeningOfficialPage" && !autoSubmitTriggered)
                 || (autoPhase === "Failed" && !autoSubmitTriggered)
             const accountChanged = submissionKideUser.length > 0
