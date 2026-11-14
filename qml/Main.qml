@@ -25,6 +25,10 @@ ApplicationWindow {
     property bool kstarsActive: false
     property bool pinnacleActive: false
     property bool pinnacleLoaded: false
+    property var activeTopicProblems: []
+    property string activeTopicName: ""
+    property bool topicSidebarExpanded: true
+    property var pendingTopicProblem: null
     readonly property bool pinnacleFixture: {
         const args = Qt.application.arguments || []
         return args.indexOf("--pinnacle-fixture") >= 0
@@ -199,6 +203,37 @@ ApplicationWindow {
                 toast.show("无法打开题目 " + oj + ":" + problemId, true)
             else
                 Qt.callLater(window.restoreEditorFocus)
+        })
+    }
+
+    function importTopicProblems(problems, name) {
+        if (!problems || problems.length === 0)
+            return
+        activeTopicProblems = problems
+        activeTopicName = name || ""
+        topicSidebarExpanded = true
+        pendingTopicProblem = null
+        pinnacleActive = false
+        Qt.callLater(window.restoreEditorFocus)
+    }
+
+    function selectTopicProblem(oj, problemId) {
+        if (!oj || !problemId)
+            return
+        pendingTopicProblem = { oj: oj, problemId: problemId }
+        if (problemSheet.openProblem(oj, problemId)
+                || !OJ.loading)
+            pendingTopicProblem = null
+    }
+
+    function retryPendingTopicProblem() {
+        if (!pendingTopicProblem || OJ.loading)
+            return
+        const pending = pendingTopicProblem
+        pendingTopicProblem = null
+        Qt.callLater(function() {
+            if (!window.pendingTopicProblem)
+                window.selectTopicProblem(pending.oj, pending.problemId)
         })
     }
 
@@ -445,37 +480,64 @@ ApplicationWindow {
             Layout.fillWidth: true
             Layout.fillHeight: true
 
-            SplitView {
-                id: splitView
+            RowLayout {
+                id: workspaceRow
                 anchors.fill: parent
-                orientation: Qt.Vertical
+                spacing: 0
 
-                handle: Rectangle {
-                    implicitHeight: 5
-                    color: Theme.background
+                ProblemSidebar {
+                    id: topicSidebar
+                    Layout.fillHeight: true
+                    Layout.preferredWidth: window.activeTopicProblems.length > 0
+                        ? topicSidebar.animatedWidth : 0
+                    visible: window.activeTopicProblems.length > 0
+                    expanded: window.topicSidebarExpanded
+                    expandedWidth: Math.min(270, Math.max(230, window.width * 0.18))
+                    problems: window.activeTopicProblems
+                    activeOj: OJ.platformId
+                    activeProblemId: OJ.problemId
 
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: parent.width
-                        height: 1
-                        color: SplitHandle.hovered ? Theme.accent : Theme.border
-
-                        Behavior on color {
-                            ColorAnimation { duration: Theme.durationFast }
-                        }
+                    onProblemSelected: function(oj, problemId) {
+                        window.selectTopicProblem(oj, problemId)
+                    }
+                    onToggleRequested: {
+                        window.topicSidebarExpanded = !window.topicSidebarExpanded
                     }
                 }
 
-                EditorPane {
-                    id: editorPane
-                    SplitView.fillHeight: true
-                    SplitView.minimumHeight: 240
-                }
+                SplitView {
+                    id: splitView
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    orientation: Qt.Vertical
 
-                ConsolePanel {
-                    id: consolePanel
-                    SplitView.preferredHeight: 230
-                    SplitView.minimumHeight: 150
+                    handle: Rectangle {
+                        implicitHeight: 5
+                        color: Theme.background
+
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: parent.width
+                            height: 1
+                            color: SplitHandle.hovered ? Theme.accent : Theme.border
+
+                            Behavior on color {
+                                ColorAnimation { duration: Theme.durationFast }
+                            }
+                        }
+                    }
+
+                    EditorPane {
+                        id: editorPane
+                        SplitView.fillHeight: true
+                        SplitView.minimumHeight: 240
+                    }
+
+                    ConsolePanel {
+                        id: consolePanel
+                        SplitView.preferredHeight: 230
+                        SplitView.minimumHeight: 150
+                    }
                 }
             }
 
@@ -517,6 +579,9 @@ ApplicationWindow {
                     }
                     onProblemActivated: function(oj, problemId) {
                         window.openPinnacleProblem(oj, problemId)
+                    }
+                    onProblemsImported: function(problems, name) {
+                        window.importTopicProblems(problems, name)
                     }
                 }
             }
@@ -781,6 +846,11 @@ ApplicationWindow {
 
         function onProblemChanged() {
             SubmissionVerdict.reset()
+        }
+
+        function onLoadingChanged() {
+            if (!OJ.loading)
+                window.retryPendingTopicProblem()
         }
 
         function onProblemLoadFinished(success) {

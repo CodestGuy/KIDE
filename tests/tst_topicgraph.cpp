@@ -239,6 +239,40 @@ private slots:
         QVERIFY(!model.isNodeVisible(QStringLiteral("knapsack")));
     }
 
+    void importEligibilityAndSubtreeProblems()
+    {
+        TopicTree tree;
+        QVERIFY(tree.load(baseTree()));
+        TopicGraphModel model;
+        model.setViewport(1280, 800);
+        model.applyTree(tree);
+
+        // Root has unfinished children; its own question is irrelevant to the
+        // import gate.  A leaf with questions is importable without requiring
+        // its own completion first.
+        QVERIFY(!model.canImportNode(QStringLiteral("csp-j")));
+        QVERIFY(model.canImportNode(QStringLiteral("graph")));
+        QCOMPARE(model.problemsForSubtree(QStringLiteral("csp-j")).size(), 7);
+        QCOMPARE(model.problemsForSubtree(QStringLiteral("graph")).first()
+                     .toMap().value(QStringLiteral("problemId")).toString(),
+                 QStringLiteral("P1002"));
+
+        QVariantList childSolved;
+        for (const QString &problem : sixLeafIds())
+            childSolved.append(solved({problem}).first());
+        model.setSolvedProblems(childSolved);
+        QCOMPARE(model.data(model.index(0), TopicGraphModel::NodeStateRole).toString(),
+                 QStringLiteral("in_progress"));
+        QVERIFY(model.canImportNode(QStringLiteral("csp-j")));
+        QCOMPARE(model.problemsForSubtree(QStringLiteral("csp-j")).size(), 7);
+
+        TopicTree emptyTree;
+        QVERIFY(emptyTree.load(multiLevelTree()));
+        TopicGraphModel emptyModel;
+        emptyModel.applyTree(emptyTree);
+        QVERIFY(!emptyModel.canImportNode(QStringLiteral("01")));
+    }
+
     void branchSwitchCollapsesUnrelatedExpansion()
     {
         TopicTree tree;

@@ -68,6 +68,8 @@ QVariant TopicGraphModel::data(const QModelIndex &index, int role) const
     case ChildCountRole: return row.childIndexes.size();
     case SiblingIndexRole: return row.siblingIndex;
     case SiblingCountRole: return row.siblingCount;
+    case CanImportRole: return canImportNode(row.node.id);
+    case SubtreeProblemCountRole: return subtreeProblemList(row.node.id).size();
     case PathTextRole: return pathText(row.node.id);
     case ProblemCountRole: return row.node.problems.size();
     case NodeIndexRole: return index.row();
@@ -105,6 +107,8 @@ QHash<int, QByteArray> TopicGraphModel::roleNames() const
         {ChildCountRole, "childCount"},
         {SiblingIndexRole, "siblingIndex"},
         {SiblingCountRole, "siblingCount"},
+        {CanImportRole, "canImport"},
+        {SubtreeProblemCountRole, "subtreeProblemCount"},
         {PathTextRole, "pathText"},
         {ProblemCountRole, "problemCount"},
         {NodeIndexRole, "nodeIndex"},
@@ -555,6 +559,59 @@ QVariantMap TopicGraphModel::nodeInfo(const QString &id) const
     result.insert(QStringLiteral("lockedText"), QString());
     result.insert(QStringLiteral("children"), childrenForNode(row.node.id));
     result.insert(QStringLiteral("problems"), problemList(row.node, true));
+    result.insert(QStringLiteral("canImport"), canImportNode(row.node.id));
+    result.insert(QStringLiteral("importProblems"), problemsForSubtree(row.node.id));
+    result.insert(QStringLiteral("subtreeProblemCount"),
+                  problemsForSubtree(row.node.id).size());
+    return result;
+}
+
+QVariantList TopicGraphModel::problemsForSubtree(const QString &id) const
+{
+    return subtreeProblemList(id);
+}
+
+bool TopicGraphModel::canImportNode(const QString &id) const
+{
+    const int index = indexForId(id);
+    if (index < 0)
+        return false;
+    const QVariantList problems = subtreeProblemList(id);
+    if (problems.isEmpty())
+        return false;
+    const Row &row = m_rows.at(index);
+    if (row.childIndexes.isEmpty())
+        return true;
+    for (int childIndex : row.childIndexes) {
+        if (m_rows.at(childIndex).displayState != QStringLiteral("completed"))
+            return false;
+    }
+    return true;
+}
+
+QVariantList TopicGraphModel::subtreeProblemList(const QString &id) const
+{
+    QVariantList result;
+    QSet<QString> seen;
+    std::function<void(const QString &)> walk = [&](const QString &nodeId) {
+        const int index = indexForId(nodeId);
+        if (index < 0)
+            return;
+        const TopicNode node = m_rows.at(index).node;
+        for (const QVariant &value : problemList(node, true)) {
+            const QVariantMap problem = value.toMap();
+            const QString key = TopicTree::problemKey(
+                problem.value(QStringLiteral("oj")).toString(),
+                problem.value(QStringLiteral("problemId")).toString());
+            if (seen.contains(key))
+                continue;
+            seen.insert(key);
+            result.append(problem);
+        }
+        for (int childIndex : m_rows.at(index).childIndexes)
+            walk(m_rows.at(childIndex).node.id);
+    };
+    walk(id);
     return result;
 }
 

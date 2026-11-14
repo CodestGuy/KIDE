@@ -197,6 +197,7 @@ qt_add_qml_module(KIDE
         qml/components/OJLogoutConfirmDialog.qml
         qml/components/OJSelector.qml
         qml/components/ProblemSheet.qml
+        qml/components/ProblemSidebar.qml
         qml/components/StatusBar.qml
         qml/components/ThinScrollBar.qml
         qml/components/Toast.qml

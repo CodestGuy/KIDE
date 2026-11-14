@@ -43,6 +43,8 @@ public:
         ChildCountRole,
         SiblingIndexRole,
         SiblingCountRole,
+        CanImportRole,
+        SubtreeProblemCountRole,
         PathTextRole,
         ProblemCountRole,
         NodeIndexRole,
@@ -79,6 +81,8 @@ public:
     Q_INVOKABLE int indexForNode(const QString &id) const;
     Q_INVOKABLE QVariantMap nodeInfo(const QString &id) const;
     Q_INVOKABLE QVariantList problemsForNode(const QString &id) const;
+    Q_INVOKABLE QVariantList problemsForSubtree(const QString &id) const;
+    Q_INVOKABLE bool canImportNode(const QString &id) const;
     Q_INVOKABLE QVariantList childrenForNode(const QString &id) const;
     Q_INVOKABLE QVariantList pathForNode(const QString &id) const;
     Q_INVOKABLE QVariantList visibleBounds() const;
@@ -115,6 +119,7 @@ private:
     QString statusLabel(const QString &state) const;
     int indexForId(const QString &id) const;
     QVariantList problemList(const TopicNode &node, bool unlocked = true) const;
+    QVariantList subtreeProblemList(const QString &id) const;
     QVariantMap childInfo(const Row &row) const;
     QString pathText(const QString &id) const;
     bool rowInFocus(const Row &row) const;

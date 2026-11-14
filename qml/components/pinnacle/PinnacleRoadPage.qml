@@ -29,6 +29,8 @@ Item {
     property real panY: 0
     property bool initialFitDone: false
     property bool viewUserAdjusted: false
+    property string lastClickedNodeId: ""
+    property real lastClickedAt: 0
     readonly property real minZoom: 0.55
     readonly property real maxZoom: 2.0
 
@@ -46,6 +48,7 @@ Item {
 
     signal closed()
     signal problemActivated(string oj, string problemId)
+    signal problemsImported(var problems, string name)
 
     function initialize() {
         if (fixtureMode) {
@@ -184,6 +187,24 @@ Item {
         TopicSheets.graph.expandNode(nodeId)
         TopicSheets.graph.setFocusNode(nodeId)
         showPanel(nodeId)
+    }
+
+    function clickedNode(nodeId) {
+        const now = Date.now()
+        // A double-click emits clicked twice.  Keep the normal single-click
+        // selection immediate, but do not re-run it for the second click.
+        if (lastClickedNodeId === nodeId && now - lastClickedAt < 450)
+            return
+        lastClickedNodeId = nodeId
+        lastClickedAt = now
+        selectNode(nodeId)
+    }
+
+    function tryImportNode(nodeId) {
+        const info = TopicSheets.graph.nodeInfo(nodeId)
+        if (!info.canImport)
+            return
+        problemsImported(info.importProblems, info.name)
     }
 
     function showPanel(nodeId) {
@@ -668,7 +689,8 @@ Item {
                     cursorShape: Qt.PointingHandCursor
                     onEntered: page.nodeEntered(nodeItem.nodeId)
                     onExited: page.nodeExited(nodeItem.nodeId)
-                    onClicked: page.selectNode(nodeItem.nodeId)
+                    onClicked: page.clickedNode(nodeItem.nodeId)
+                    onDoubleClicked: page.tryImportNode(nodeItem.nodeId)
                 }
 
                 Component.onCompleted: page.nodeItems[nodeItem.nodeIndex] = nodeItem
