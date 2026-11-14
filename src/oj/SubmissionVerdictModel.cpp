@@ -121,7 +121,7 @@ void SubmissionVerdictModel::observe(const QString &phase,
                                      const QString &submissionProblem,
                                      const QString &currentProblem,
                                      const QString &currentPlatform,
-                                     bool autoActive)
+                                     bool autoActive, int score)
 {
     const QString current = currentProblem.trimmed();
     const QString platform = currentPlatform.trimmed();
@@ -173,7 +173,7 @@ void SubmissionVerdictModel::observe(const QString &phase,
         if (verdict.state == QStringLiteral("accepted"))
             showAccepted();
         else
-            showVerdict(verdict.label, verdict.background, verdict.foreground);
+            showScore(score);
         return;
     }
 
@@ -252,13 +252,13 @@ void SubmissionVerdictModel::showAccepted()
     m_resetTimer.start();
 }
 
-void SubmissionVerdictModel::showVerdict(const QString &label,
-                                         const QString &background,
-                                         const QString &foreground)
+void SubmissionVerdictModel::showScore(int score)
 {
     m_state = State::Verdict;
-    applyOutputs(label, background, foreground, QStringLiteral("verdict"), true, false);
-    // A non-AC verdict remains visible until a new submission, problem switch,
+    const QString label = score >= 0 ? QString::number(score) : QStringLiteral("--");
+    applyOutputs(label, QStringLiteral("#E74B3C"), QStringLiteral("#FFFFFF"),
+                 QStringLiteral("verdict"), true, false);
+    // A non-AC result remains visible until a new submission, problem switch,
     // account switch, or explicit reset replaces it.
     m_resetTimer.stop();
 }

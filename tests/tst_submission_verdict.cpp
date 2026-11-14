@@ -72,12 +72,13 @@ private slots:
         QVERIFY(model.begin(QStringLiteral("P1001"), QStringLiteral("luogu")));
         model.observe(QStringLiteral("Finished"), QStringLiteral("Wrong Answer"), QString(),
                       QStringLiteral("P1001"), QStringLiteral("P1001"),
-                      QStringLiteral("luogu"), true);
-        QCOMPARE(model.label(), QStringLiteral("wa"));
+                      QStringLiteral("luogu"), true, 42);
+        QCOMPARE(model.label(), QStringLiteral("42"));
         QCOMPARE(model.backgroundColor(), QStringLiteral("#E74B3C"));
+        QCOMPARE(model.foregroundColor(), QStringLiteral("#FFFFFF"));
         QVERIFY(model.clickEnabled());
         QTest::qWait(150);
-        QCOMPARE(model.label(), QStringLiteral("wa"));
+        QCOMPARE(model.label(), QStringLiteral("42"));
         QCOMPARE(model.state(), QStringLiteral("verdict"));
     }
 
@@ -88,13 +89,13 @@ private slots:
         QVERIFY(model.begin(QStringLiteral("P1001"), QStringLiteral("luogu")));
         model.observe(QStringLiteral("Finished"), QStringLiteral("Wrong Answer"), QString(),
                       QStringLiteral("P1001"), QStringLiteral("P1001"),
-                      QStringLiteral("luogu"), true);
-        QCOMPARE(model.label(), QStringLiteral("wa"));
+                      QStringLiteral("luogu"), true, 0);
+        QCOMPARE(model.label(), QStringLiteral("0"));
 
         QVERIFY(model.begin(QStringLiteral("P1001"), QStringLiteral("luogu")));
         model.observe(QStringLiteral("Finished"), QStringLiteral("Accepted"), QString(),
                       QStringLiteral("P1001"), QStringLiteral("P1001"),
-                      QStringLiteral("luogu"), true);
+                      QStringLiteral("luogu"), true, 100);
         QTest::qWait(150);
         QCOMPARE(model.label(), QStringLiteral("ac"));
     }
@@ -131,36 +132,37 @@ private slots:
         QCOMPARE(model.state(), QStringLiteral("idle"));
     }
 
-    void mapsAllRequiredVerdicts()
+    void mapsScoresForNonAcceptedVerdicts()
     {
         struct Case {
             QString status;
+            int score;
             QString label;
             QString background;
             QString foreground;
         };
         const QList<Case> cases = {
-            {QStringLiteral("Wrong Answer"), QStringLiteral("wa"), QStringLiteral("#E74B3C"), QStringLiteral("#FFFFFF")},
-            {QStringLiteral("Unaccepted"), QStringLiteral("ua"), QStringLiteral("#E74B3C"), QStringLiteral("#FFFFFF")},
-            {QStringLiteral("Partially Accepted"), QStringLiteral("pc"), QStringLiteral("#E67D22"), QStringLiteral("#FFFFFF")},
-            {QStringLiteral("Partially Correct"), QStringLiteral("pc"), QStringLiteral("#E67D22"), QStringLiteral("#FFFFFF")},
-            {QStringLiteral("Runtime Error"), QStringLiteral("re"), QStringLiteral("#8D43AD"), QStringLiteral("#FFFFFF")},
-            {QStringLiteral("Compile Error"), QStringLiteral("ce"), QStringLiteral("#F0C40F"), QStringLiteral("#15181E")},
-            {QStringLiteral("Time Limit Exceeded"), QStringLiteral("tle"), QStringLiteral("#2E468C"), QStringLiteral("#FFFFFF")},
-            {QStringLiteral("Memory Limit Exceeded"), QStringLiteral("mle"), QStringLiteral("#2E468C"), QStringLiteral("#FFFFFF")},
-            {QStringLiteral("Output Limit Exceeded"), QStringLiteral("ole"), QStringLiteral("#2E468C"), QStringLiteral("#FFFFFF")},
-            {QStringLiteral("System Error"), QStringLiteral("se"), QStringLiteral("#6B4C9A"), QStringLiteral("#FFFFFF")},
-            {QStringLiteral("Skipped"), QStringLiteral("skipped"), QStringLiteral("#5A6473"), QStringLiteral("#FFFFFF")},
-            {QStringLiteral("Unknown"), QStringLiteral("uke"), QStringLiteral("#34495D"), QStringLiteral("#FFFFFF")},
-            {QStringLiteral("Unknown Error"), QStringLiteral("uke"), QStringLiteral("#34495D"), QStringLiteral("#FFFFFF")},
-            {QString(), QStringLiteral("Judging"), QStringLiteral("#14558F"), QStringLiteral("#F2F6FF")}
+            {QStringLiteral("Wrong Answer"), 0, QStringLiteral("0"), QStringLiteral("#E74B3C"), QStringLiteral("#FFFFFF")},
+            {QStringLiteral("Unaccepted"), 20, QStringLiteral("20"), QStringLiteral("#E74B3C"), QStringLiteral("#FFFFFF")},
+            {QStringLiteral("Partially Accepted"), 60, QStringLiteral("60"), QStringLiteral("#E74B3C"), QStringLiteral("#FFFFFF")},
+            {QStringLiteral("Partially Correct"), 60, QStringLiteral("60"), QStringLiteral("#E74B3C"), QStringLiteral("#FFFFFF")},
+            {QStringLiteral("Runtime Error"), 0, QStringLiteral("0"), QStringLiteral("#E74B3C"), QStringLiteral("#FFFFFF")},
+            {QStringLiteral("Compile Error"), 0, QStringLiteral("0"), QStringLiteral("#E74B3C"), QStringLiteral("#FFFFFF")},
+            {QStringLiteral("Time Limit Exceeded"), 40, QStringLiteral("40"), QStringLiteral("#E74B3C"), QStringLiteral("#FFFFFF")},
+            {QStringLiteral("Memory Limit Exceeded"), 0, QStringLiteral("0"), QStringLiteral("#E74B3C"), QStringLiteral("#FFFFFF")},
+            {QStringLiteral("Output Limit Exceeded"), 0, QStringLiteral("0"), QStringLiteral("#E74B3C"), QStringLiteral("#FFFFFF")},
+            {QStringLiteral("System Error"), 0, QStringLiteral("0"), QStringLiteral("#E74B3C"), QStringLiteral("#FFFFFF")},
+            {QStringLiteral("Skipped"), 0, QStringLiteral("0"), QStringLiteral("#E74B3C"), QStringLiteral("#FFFFFF")},
+            {QStringLiteral("Unknown"), 0, QStringLiteral("0"), QStringLiteral("#E74B3C"), QStringLiteral("#FFFFFF")},
+            {QStringLiteral("Unknown Error"), -1, QStringLiteral("--"), QStringLiteral("#E74B3C"), QStringLiteral("#FFFFFF")},
+            {QString(), -1, QStringLiteral("Judging"), QStringLiteral("#14558F"), QStringLiteral("#F2F6FF")}
         };
         for (const auto &entry : cases) {
             SubmissionVerdictModel model;
             QVERIFY(model.begin(QStringLiteral("P1001"), QStringLiteral("luogu")));
             model.observe(QStringLiteral("Finished"), entry.status, QString(),
                           QStringLiteral("P1001"), QStringLiteral("P1001"),
-                          QStringLiteral("luogu"), true);
+                          QStringLiteral("luogu"), true, entry.score);
             QCOMPARE(model.label(), entry.label);
             QCOMPARE(model.backgroundColor(), entry.background);
             QCOMPARE(model.foregroundColor(), entry.foreground);

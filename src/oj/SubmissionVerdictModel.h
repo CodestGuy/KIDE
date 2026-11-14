@@ -34,7 +34,7 @@ public:
                              const QString &submissionProblem,
                              const QString &currentProblem,
                              const QString &currentPlatform,
-                             bool autoActive);
+                             bool autoActive, int score = -1);
     Q_INVOKABLE void reset();
 
     // Kept short in tests so the 2.5 s product behaviour can be checked
@@ -56,8 +56,7 @@ private:
 
     void setSubmitting();
     void setJudging();
-    void showVerdict(const QString &label, const QString &background,
-                     const QString &foreground);
+    void showScore(int score);
     void showError(const QString &phase);
     void showAccepted();
     void applyOutputs(const QString &label, const QString &background,

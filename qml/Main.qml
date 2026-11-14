@@ -276,6 +276,8 @@ ApplicationWindow {
     }
 
     function refreshSubmissionVerdict() {
+        const scoreText = String(luoguBrowserDialog.scoreText).trim()
+        const parsedScore = scoreText.length > 0 ? parseInt(scoreText, 10) : -1
         SubmissionVerdict.observe(
             luoguBrowserDialog.autoPhase,
             luoguBrowserDialog.judgeStatus,
@@ -283,7 +285,8 @@ ApplicationWindow {
             luoguBrowserDialog.autoProblemId,
             OJ.problemId,
             OJ.platformId,
-            luoguBrowserDialog.autoActive)
+            luoguBrowserDialog.autoActive,
+            isNaN(parsedScore) ? -1 : parsedScore)
     }
 
     function restoreEditorFocus() {
@@ -414,6 +417,9 @@ ApplicationWindow {
             Qt.callLater(window.refreshSubmissionVerdict)
         }
         function onJudgeStatusChanged() {
+            Qt.callLater(window.refreshSubmissionVerdict)
+        }
+        function onScoreTextChanged() {
             Qt.callLater(window.refreshSubmissionVerdict)
         }
         function onAutoProblemIdChanged() {
