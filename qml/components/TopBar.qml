@@ -10,6 +10,7 @@ Rectangle {
 
     signal kStarsRequested()
     signal kStarsSyncRequested()
+    signal pinnacleRoadRequested()
     signal submitRequested()
 
     implicitHeight: Theme.topBarHeight
@@ -77,6 +78,7 @@ Rectangle {
         KideAccountStatus {
             anchors.verticalCenter: parent.verticalCenter
             onKStarsRequested: bar.kStarsRequested()
+            onPinnacleRoadRequested: bar.pinnacleRoadRequested()
         }
 
         OJSelector {

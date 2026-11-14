@@ -37,6 +37,7 @@ kide_add_unit_test(tst_acstarassets tst_acstarassets.cpp)
 kide_add_unit_test(tst_kstarcollection tst_kstarcollection.cpp)
 kide_add_unit_test(tst_acsettlement tst_acsettlement.cpp)
 kide_add_unit_test(tst_confetti tst_confetti.cpp)
+kide_add_unit_test(tst_topicgraph tst_topicgraph.cpp)
 
 # The real application is also launched once in offscreen mode.  It loads the
 # complete QML module, creates the window and writes a screenshot, which catches

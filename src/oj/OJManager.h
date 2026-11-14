@@ -83,6 +83,9 @@ public:
     Q_INVOKABLE void requestAutoSubmit();
     Q_INVOKABLE void requestCaptchaDemo(const QString &dataUrl);
     Q_INVOKABLE bool loadProblem(const QString &input);
+    // Platform-neutral problem entry.  Topic sheets and future pages use this
+    // instead of hard-coding Luogu's normalize/fetch path.
+    Q_INVOKABLE bool openProblem(const QString &oj, const QString &problemId);
     Q_INVOKABLE void clearProblem();
 
     QString platformId() const { return m_provider.id(); }

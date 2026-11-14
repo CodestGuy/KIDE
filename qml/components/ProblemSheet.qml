@@ -135,6 +135,15 @@ Item {
         OJ.loadProblem(problemInput.text)
     }
 
+    // Used by Pinnacle Road and other non-Luogu-specific navigation surfaces.
+    function openProblem(oj, problemId) {
+        if (!OJ.openProblem(oj, problemId))
+            return false
+        problemInput.text = problemId
+        openSheet()
+        return true
+    }
+
     function scrollProblemToBottom() {
         if (problemWeb.available && problemWeb.html.length > 0)
             problemWeb.runJavaScript("window.scrollTo(0, document.body.scrollHeight)")

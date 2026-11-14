@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "treeVersion": 1,
+  "contentHash": "debug-csp-j-v1",
+  "updatedAt": "2026-11-14T00:00:00Z",
+  "scope": "system",
+  "ownerId": "",
+  "tree": {
+    "id": "csp-j",
+    "name": "CSP-J",
+    "scope": "system",
+    "root": {
+      "id": "csp-j",
+      "name": "CSP-J",
+      "sortOrder": 0,
+      "description": "Debug fixture — not server content",
+      "metadata": {},
+      "problems": [
+        { "oj": "luogu", "problemId": "P1001", "sortOrder": 0 }
+      ],
+      "children": [
+        {
+          "id": "csp-j-graph",
+          "name": "图论",
+          "sortOrder": 0,
+          "metadata": { "fixtureState": "completed", "fixtureDone": 1 },
+          "problems": [{ "oj": "luogu", "problemId": "P1002", "sortOrder": 0 }],
+          "children": []
+        },
+        {
+          "id": "csp-j-dp",
+          "name": "动态规划",
+          "sortOrder": 1,
+          "metadata": { "fixtureState": "in_progress" },
+          "problems": [{ "oj": "luogu", "problemId": "P1003", "sortOrder": 0 }],
+          "children": [
+            {
+              "id": "debug-knapsack",
+              "name": "背包 DP",
+              "sortOrder": 0,
+              "metadata": { "fixtureState": "available" },
+              "problems": [],
+              "children": [
+                {
+                  "id": "debug-01-knapsack",
+                  "name": "01 背包",
+                  "sortOrder": 0,
+                  "metadata": { "fixtureState": "available" },
+                  "problems": [],
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "csp-j-search",
+          "name": "搜索",
+          "sortOrder": 2,
+          "metadata": { "fixtureState": "available" },
+          "problems": [{ "oj": "luogu", "problemId": "P1004", "sortOrder": 0 }],
+          "children": []
+        },
+        {
+          "id": "csp-j-data-structures",
+          "name": "数据结构",
+          "sortOrder": 3,
+          "metadata": { "fixtureState": "available" },
+          "problems": [{ "oj": "luogu", "problemId": "P1005", "sortOrder": 0 }],
+          "children": []
+        },
+        {
+          "id": "csp-j-math",
+          "name": "数学",
+          "sortOrder": 4,
+          "metadata": { "fixtureState": "available" },
+          "problems": [{ "oj": "luogu", "problemId": "P1006", "sortOrder": 0 }],
+          "children": []
+        },
+        {
+          "id": "csp-j-basic-ideas",
+          "name": "基础算法思想",
+          "sortOrder": 5,
+          "metadata": { "fixtureState": "available" },
+          "problems": [{ "oj": "luogu", "problemId": "P1007", "sortOrder": 0 }],
+          "children": []
+        }
+      ]
+    }
+  }
+}

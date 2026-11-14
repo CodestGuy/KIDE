@@ -23,6 +23,39 @@ ApplicationWindow {
     property bool forceClose: false
     property bool nativeModalActive: false
     property bool kstarsActive: false
+    property bool pinnacleActive: false
+    readonly property bool pinnacleFixture: {
+        const args = Qt.application.arguments || []
+        return args.indexOf("--pinnacle-fixture") >= 0
+    }
+    readonly property bool pinnacleDraft: {
+        const args = Qt.application.arguments || []
+        return args.indexOf("--pinnacle-draft") >= 0
+    }
+    readonly property string pinnaclePreviewNode: {
+        const args = Qt.application.arguments || []
+        for (let i = 0; i < args.length; ++i) {
+            if (args[i] === "--pinnacle-hover" && i + 1 < args.length)
+                return args[i + 1]
+        }
+        return ""
+    }
+    readonly property string pinnacleOpenProblem: {
+        const args = Qt.application.arguments || []
+        for (let i = 0; i < args.length; ++i) {
+            if (args[i] === "--pinnacle-open-problem" && i + 1 < args.length)
+                return args[i + 1]
+        }
+        return ""
+    }
+    readonly property int pinnacleCloseAfter: {
+        const args = Qt.application.arguments || []
+        for (let i = 0; i < args.length; ++i) {
+            if (args[i] === "--pinnacle-close-after" && i + 1 < args.length)
+                return Math.max(0, parseInt(args[i + 1]) || 0)
+        }
+        return 0
+    }
     property bool kstarCookieRequestActive: false
     property bool kstarReloginCookiePending: false
     property bool kstarLoginExpected: false
@@ -129,12 +162,41 @@ ApplicationWindow {
     }
 
     function openKStars() {
+        if (pinnacleActive)
+            return
         if ((!KideAccount.loggedIn && kstarsFixtureCount === 0) || kstarsActive)
             return
         kstarsActive = true
         Qt.callLater(function() {
             if (kstarsLoader.item)
                 kstarsLoader.item.forceActiveFocus()
+        })
+    }
+
+    function openPinnacleRoad() {
+        if ((!KideAccount.loggedIn && !pinnacleFixture && !pinnacleDraft)
+                || pinnacleActive)
+            return
+        if ((pinnacleFixture || pinnacleDraft) && !OJ.loggedIn)
+            OJ.setGuestMode()
+        pinnacleActive = true
+        Qt.callLater(function() {
+            if (pinnacleLoader.item)
+                pinnacleLoader.item.forceActiveFocus()
+        })
+        if (pinnacleCloseAfter > 0) {
+            pinnacleCloseTimer.interval = pinnacleCloseAfter
+            pinnacleCloseTimer.start()
+        }
+    }
+
+    function openPinnacleProblem(oj, problemId) {
+        pinnacleActive = false
+        Qt.callLater(function() {
+            if (!problemSheet.openProblem(oj, problemId))
+                toast.show("无法打开题目 " + oj + ":" + problemId, true)
+            else
+                Qt.callLater(window.restoreEditorFocus)
         })
     }
 
@@ -372,6 +434,7 @@ ApplicationWindow {
             Layout.preferredHeight: Theme.topBarHeight
             onKStarsRequested: window.openKStars()
             onKStarsSyncRequested: window.startKStarsSync()
+            onPinnacleRoadRequested: window.openPinnacleRoad()
             onSubmitRequested: problemSheet.submitRequested()
         }
 
@@ -423,7 +486,7 @@ ApplicationWindow {
                 // native problem WebView2 child while it is open, so no native
                 // HWND can cover the menu or steal its first click.
                 nativeSuspended: topBar.authMenuOpen || window.kstarsActive
-                                 || acLuckyStar.active
+                                 || window.pinnacleActive || acLuckyStar.active
                 onSubmitRequested: {
                     if (!OJ.loggedIn) {
                         OJ.beginLogin()
@@ -434,11 +497,32 @@ ApplicationWindow {
                 }
             }
 
+            Loader {
+                id: pinnacleLoader
+                anchors.fill: parent
+                z: 100
+                active: window.pinnacleActive
+                sourceComponent: PinnacleRoadPage {
+                    fixtureMode: window.pinnacleFixture
+                    previewNodeId: window.pinnaclePreviewNode
+                    autoOpenProblem: window.pinnacleOpenProblem
+                    onClosed: {
+                        window.pinnacleActive = false
+                        Qt.callLater(window.restoreEditorFocus)
+                    }
+                    onProblemActivated: function(oj, problemId) {
+                        window.openPinnacleProblem(oj, problemId)
+                    }
+                }
+            }
+
         }
 
         StatusBar {
+            id: statusBar
             Layout.fillWidth: true
-            Layout.preferredHeight: Theme.statusBarHeight
+            Layout.preferredHeight: window.pinnacleActive ? 0 : Theme.statusBarHeight
+            visible: !window.pinnacleActive
             cursorLine: editorPane.cursorLine
             cursorColumn: editorPane.cursorColumn
         }
@@ -462,13 +546,27 @@ ApplicationWindow {
         }
     }
 
+    Timer {
+        id: pinnacleCloseTimer
+        repeat: false
+        onTriggered: {
+            if (window.pinnacleActive && pinnacleLoader.item)
+                pinnacleLoader.item.closePage()
+        }
+    }
+
     Connections {
         target: KideAccount
         function onLoginSucceeded() {
+            TopicSheets.sync()
             // Test-fixture launch only.  Production launches have no argument
             // and therefore never auto-open the star field.
             if (window.kstarsFixtureCount > 0)
                 Qt.callLater(window.openKStars)
+            if (window.pinnacleFixture)
+                Qt.callLater(window.openPinnacleRoad)
+            if (window.pinnacleDraft)
+                Qt.callLater(window.openPinnacleRoad)
         }
         function onSessionChanged() {
             AcSettlement.noteAccountIdentity(KideAccount.currentUser,
@@ -483,6 +581,7 @@ ApplicationWindow {
         anchors.fill: parent
         z: 9999
         active: window.startupAnimationStyle === "light-scan"
+                && !window.pinnacleFixture && !window.pinnacleDraft
         sourceComponent: KideStartupOverlay {
             anchors.fill: parent
             onLoginPresented: KideLoginMusic.startForLogin()
@@ -545,7 +644,8 @@ ApplicationWindow {
 
     LuoguBrowserDialog {
         id: luoguBrowserDialog
-        nativeSuspended: window.kstarsActive || acLuckyStar.active
+        nativeSuspended: window.kstarsActive || window.pinnacleActive
+                         || acLuckyStar.active
     }
 
     LuoguCaptchaDialog {
@@ -945,5 +1045,9 @@ ApplicationWindow {
             acRewardDemoTimer.start()
         if (kstarsFixtureCount > 0)
             Qt.callLater(openKStars)
+        if (pinnacleFixture)
+            Qt.callLater(openPinnacleRoad)
+        if (pinnacleDraft)
+            Qt.callLater(openPinnacleRoad)
     }
 }

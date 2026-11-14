@@ -61,6 +61,13 @@ qt_add_library(kide_core STATIC
     src/kstars/KStarSyncController.h
     src/kstars/KStarSyncController.cpp
 
+    src/topics/TopicTree.h
+    src/topics/TopicTree.cpp
+    src/topics/TopicGraphModel.h
+    src/topics/TopicGraphModel.cpp
+    src/topics/TopicSheetService.h
+    src/topics/TopicSheetService.cpp
+
     src/compiler/CompileSettings.h
     src/compiler/CompilerManager.h
     src/compiler/CompilerManager.cpp
@@ -163,6 +170,14 @@ qt_add_resources(KIDE "kstars_catalog"
         assets/kstars/corner_dismiss.frag.qsb
 )
 
+qt_add_resources(KIDE "topics_data"
+    PREFIX "/topics"
+    BASE "assets/topics"
+    FILES
+        assets/topics/csp-j.json
+        assets/topics/csp-j-debug.json
+)
+
 qt_add_qml_module(KIDE
     URI KIDE
     VERSION 1.0
@@ -191,6 +206,7 @@ qt_add_qml_module(KIDE
         qml/components/ac/AcStatRow.qml
         qml/components/account/KideAccountStatus.qml
         qml/components/kstars/KStarsOverlay.qml
+        qml/components/pinnacle/PinnacleRoadPage.qml
         qml/components/login/KideLoginSuccessWatercolor.qml
         qml/components/login/KideParticleNetwork.qml
         qml/components/login/WatercolorDroplet.qml
@@ -253,7 +269,10 @@ if(WIN32)
         COMMAND ${CMAKE_COMMAND} -E copy_directory
             "${CMAKE_CURRENT_SOURCE_DIR}/assets/kstars"
             "$<TARGET_FILE_DIR:KIDE>/assets/kstars"
-        COMMENT "Copying WebView2 runtime, problem renderer, login music, paper-star and K-star assets"
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets/topics"
+            "$<TARGET_FILE_DIR:KIDE>/assets/topics"
+        COMMENT "Copying WebView2 runtime, problem renderer, login music, paper-star, K-star and topic assets"
     )
 endif()
 

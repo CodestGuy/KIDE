@@ -15,6 +15,7 @@
 #include "web/WebView2Item.h"
 #include "kstars/KStarClient.h"
 #include "kstars/KStarSyncController.h"
+#include "topics/TopicSheetService.h"
 
 #include <QCommandLineOption>
 #include <QCommandLineParser>
@@ -133,6 +134,25 @@ int main(int argc, char *argv[])
         QStringLiteral("Open the K-star field with <count> local visual-test records "
                        "(never written to the cloud)."),
         QStringLiteral("count"));
+    const QCommandLineOption pinnacleFixtureOption(
+        QStringLiteral("pinnacle-fixture"),
+        QStringLiteral("Open Pinnacle Road with the local multi-level visual fixture "
+                       "(test only; never written to the server)."));
+    const QCommandLineOption pinnacleDraftOption(
+        QStringLiteral("pinnacle-draft"),
+        QStringLiteral("Open Pinnacle Road with the normal local draft tree (test only)."));
+    const QCommandLineOption pinnacleHoverOption(
+        QStringLiteral("pinnacle-hover"),
+        QStringLiteral("Preview a comma-separated Pinnacle Road node path (test only)."),
+        QStringLiteral("nodes"));
+    const QCommandLineOption pinnacleOpenProblemOption(
+        QStringLiteral("pinnacle-open-problem"),
+        QStringLiteral("Open a Pinnacle Road problem after the panel preview (test only)."),
+        QStringLiteral("problemId"));
+    const QCommandLineOption pinnacleCloseAfterOption(
+        QStringLiteral("pinnacle-close-after"),
+        QStringLiteral("Close Pinnacle Road after <ms> for a return-flow test (test only)."),
+        QStringLiteral("ms"));
     const QCommandLineOption musicFadeTestOption(
         QStringLiteral("music-fade-test"),
         QStringLiteral("Fade out the login music after startup (audio smoke test)."));
@@ -180,6 +200,11 @@ int main(int argc, char *argv[])
     parser.addOption(inspectRecordOption);
     parser.addOption(autoSubmitOption);
     parser.addOption(kstarsFixtureOption);
+    parser.addOption(pinnacleFixtureOption);
+    parser.addOption(pinnacleDraftOption);
+    parser.addOption(pinnacleHoverOption);
+    parser.addOption(pinnacleOpenProblemOption);
+    parser.addOption(pinnacleCloseAfterOption);
     parser.addOption(musicFadeTestOption);
     parser.addOption(musicRestartTestOption);
     parser.addOption(acRewardDemoOption);
@@ -215,6 +240,7 @@ int main(int argc, char *argv[])
     KideLoginMusicController loginMusic;
     KStarSyncController kstarSync(&account, &remoteApi);
     KStarClient kstarClient(&account, &remoteApi);
+    TopicSheetService topicSheets(&account, &remoteApi);
     AcStarAssetManager acStarAssets;
     AcSettlement acSettlement;
 
@@ -230,6 +256,7 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "KideLoginMusic", &loginMusic);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "KStarSync", &kstarSync);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "KStars", &kstarClient);
+    qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "TopicSheets", &topicSheets);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "AcStarAssets", &acStarAssets);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "AcSettlement", &acSettlement);
     qmlRegisterSingletonInstance("KIDE.Backend", 1, 0, "KideRemoteApi", &remoteApi);

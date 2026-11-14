@@ -11,6 +11,7 @@ AbstractButton {
     hoverEnabled: true
 
     signal kStarsRequested()
+    signal pinnacleRoadRequested()
     implicitWidth: Math.min(190, 26 + nameText.implicitWidth + 18)
     implicitHeight: 30
 
@@ -90,6 +91,31 @@ AbstractButton {
         contentItem: Column {
             spacing: 2
             width: accountMenu.width - 12
+
+            AbstractButton {
+                width: parent.width
+                height: 34
+                enabled: !KideAccount.busy
+                hoverEnabled: true
+                focusPolicy: Qt.StrongFocus
+                Accessible.role: Accessible.Button
+                Accessible.name: "巅峰之路"
+                background: Rectangle {
+                    radius: Theme.radiusSmall
+                    color: parent.hovered ? Theme.buttonHover : "transparent"
+                }
+                contentItem: Text {
+                    text: "巅峰之路"
+                    color: parent.enabled ? Theme.textPrimary : Theme.textMuted
+                    font.pixelSize: 12
+                    leftPadding: 8
+                    verticalAlignment: Text.AlignVCenter
+                }
+                onClicked: {
+                    accountMenu.close()
+                    root.pinnacleRoadRequested()
+                }
+            }
 
             AbstractButton {
                 width: parent.width

@@ -30,6 +30,7 @@ type Server struct {
 	trustedProxies  []*net.IPNet
 	hashSlots       chan struct{}
 	dummyHash       string
+	adminUserIDs    map[string]struct{}
 }
 
 type authState struct {
@@ -58,7 +59,19 @@ func New(st *store.Store, sessionTTL time.Duration, maxBody int64, logger *log.L
 		trustedProxies:  parseTrustedProxies(os.Getenv("KIDE_TRUSTED_PROXY_CIDRS")),
 		hashSlots:       make(chan struct{}, 2),
 		dummyHash:       dummy,
+		adminUserIDs:    parseAdminUserIDs(os.Getenv("KIDE_ADMIN_USER_IDS")),
 	}
+}
+
+func parseAdminUserIDs(raw string) map[string]struct{} {
+	result := make(map[string]struct{})
+	for _, item := range strings.Split(raw, ",") {
+		value := strings.TrimSpace(item)
+		if value != "" {
+			result[value] = struct{}{}
+		}
+	}
+	return result
 }
 
 func (s *Server) Handler() http.Handler {
@@ -78,6 +91,12 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /v1/kstars/claim", s.requireAuth(s.claimKStarAward))
 	mux.HandleFunc("GET /v1/kstars/collection", s.requireAuth(s.listKStarCollection))
 	mux.HandleFunc("GET /v1/kstars/awards", s.requireAuth(s.listKStarAwards))
+	mux.HandleFunc("GET /v1/topic-sheets/{sheetId}/manifest",
+		s.requireAuth(s.topicManifest))
+	mux.HandleFunc("GET /v1/topic-sheets/{sheetId}",
+		s.requireAuth(s.getTopicSheet))
+	mux.HandleFunc("PUT /v1/admin/topic-sheets/{sheetId}",
+		s.requireAuth(s.requireAdmin(s.replaceTopicSheet)))
 	return s.common(mux)
 }
 

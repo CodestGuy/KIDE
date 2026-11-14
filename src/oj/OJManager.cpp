@@ -622,6 +622,13 @@ bool OJManager::loadProblem(const QString &input)
     return true;
 }
 
+bool OJManager::openProblem(const QString &oj, const QString &problemId)
+{
+    if (oj.trimmed().compare(m_provider.id(), Qt::CaseInsensitive) != 0)
+        return false;
+    return loadProblem(problemId);
+}
+
 void OJManager::clearProblem()
 {
     m_problem = {};
