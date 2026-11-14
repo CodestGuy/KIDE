@@ -1102,8 +1102,10 @@ Dialog {
             "const vis=function(e){const r=e.getBoundingClientRect();return r.width>1&&r.height>1;};" +
             "const editor=Array.from(document.querySelectorAll('.cm-content')).find(vis);" +
             "if(!editor) return JSON.stringify({kind:'no-editor'});" +
+            "const view=editor.cmTile && editor.cmTile.view;" +
+            "const code=view && view.state && view.state.doc ? view.state.doc.toString() : editor.innerText;" +
             "const lang=document.querySelector('.combo-wrapper.lang-select .text');" +
-            "return JSON.stringify({kind:'ok',language:lang?lang.textContent.trim():'',code:editor.innerText});" +
+            "return JSON.stringify({kind:'ok',language:lang?lang.textContent.trim():'',code:code});" +
             "})()",
             function(result) {
                 if (requestId !== root.fillRequestId)
@@ -1123,7 +1125,7 @@ Dialog {
                     }
                     return
                 }
-                if (info.language !== "C++17") {
+                if (!/C\+\+17/.test(info.language)) {
                     if (root.languageRetries++ < 3) {
                         root.autoMessage = "C++17 选择尚未生效，正在重试…"
                         root.fillEditor()
@@ -1165,11 +1167,20 @@ Dialog {
             "if (option) option.click();" +
             "const editor=Array.from(document.querySelectorAll('.cm-content')).find(visible);" +
             "if (!editor) return 'no-editor';" +
+            // CodeMirror only renders the visible viewport into the DOM.
+            // selectAll/insertText therefore drops the lines outside that
+            // viewport (P1223 lost its first half).  Replace the document
+            // through the CodeMirror view when available, and keep the DOM
+            // fallback for older editors.
+            "const view=editor.cmTile && editor.cmTile.view;" +
+            "if (view && view.state && view.dispatch) {" +
+            " view.dispatch({changes:{from:0,to:view.state.doc.length,insert:code}});" +
+            " return 'inserted';" +
+            "}" +
             "editor.focus();" +
             "document.execCommand('selectAll');" +
             "document.execCommand('delete');" +
             "document.execCommand('insertText', false, code);" +
-            "const normalize=function(s){return String(s||'').replace(/\\r/g,'').split('\\n').map(function(x){return x.trim();}).filter(function(x){return x.length>0;}).join('\\n');};" +
             "return 'inserted';" +
             "})()"
         web.runJavaScript(script, function(result) {
