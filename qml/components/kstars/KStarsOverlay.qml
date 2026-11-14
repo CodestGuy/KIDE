@@ -132,7 +132,7 @@ Item {
                 anchors.top: parent.top
                 anchors.topMargin: -4
                 text: root.colorTitle(category.color)
-                color: "#D7DEEA"
+                color: category.color === "black" ? "#9AA6B8" : category.colorHex
                 font.pixelSize: 18
                 font.weight: Font.DemiBold
             }
