@@ -289,8 +289,39 @@ Windows PostgreSQL 二进制因缺少 `SeCreateGlobalPrivilege` 报 1314，无�
   `tst_topicservice`：真实登录、manifest/tree 同步、版本一致时使用缓存，
   缓存文件落盘成功。
 
-该验证使用临时 PGlite 数据目录和测试账号，不接触生产数据库。生产部署仍需
-服务器权限。
+该验证使用临时 PGlite 数据目录和测试账号，不接触生产数据库。
+
+## 生产部署
+
+2026-11-14 已完成生产 API 部署：
+
+```text
+api.kide-dev.com.cn -> 39.109.110.152 (DogYun HK)
+```
+
+实际结果：
+
+- `kide-api-1` 使用新镜像并 healthy；
+- `kide-caddy-1`、`kide-db-1` 保持 running；
+- `schema_migrations` 为 `1..6`，006 已应用；
+- `topic_sheets` 存在 CSP-J seed，`tree_version=1`；
+- `https://api.kide-dev.com.cn/healthz` 返回 200；
+- 未认证 topic manifest 返回 401；
+- 使用临时生产测试账号登录后，manifest/tree 返回 CSP-J 七节点；
+- 使用测试账号实际打开账号菜单 → 巅峰之路，图论显示绿色 `1/1`；
+- 第二个临时账号显示所有节点灰色，验证账号进度隔离；
+- 两个临时账号已从生产删除，生产用户数恢复为 4。
+
+### 生产管理员配置
+
+生产 `.env` 目前未设置：
+
+```text
+KIDE_ADMIN_USER_IDS=<uuid>
+```
+
+因此 `PUT /v1/admin/topic-sheets/csp-j` 返回 403。读取接口不受影响。
+配置后必须重启 API 容器才能生效。管理员 UUID 由产品所有者指定。
 
 服务端新增 `internal/topics/model_test.go`，覆盖校验和确定性内容哈希。
 
@@ -338,15 +369,27 @@ Windows PostgreSQL 二进制因缺少 `SeCreateGlobalPrivilege` 报 1314，无�
 实际 P1002 题面通过现有 Problem Sheet 和洛谷题面加载流程打开，并使用现有
 WebView2 渲染器显示。
 
+生产真实账号菜单：
+
+![账号菜单](<D:\KIDE\docs\screenshots\pinnacle_account_menu.png>)
+
+生产测试账号 A（P1002 完成）：
+
+![生产账号 A](<D:\KIDE\docs\screenshots\pinnacle_production.png>)
+
+生产测试账号 B（无完成记录）：
+
+![生产账号 B](<D:\KIDE\docs\screenshots\pinnacle_production_other.png>)
+
 ## 已知限制
 
-1. 服务端代码、迁移和 API 已在本地 PGlite PostgreSQL 18.6 完成集成验证，
-   但尚未部署到生产 API；生产服务器部署和迁移仍需权限。
-2. 没有真实 KIDE 账号登录后的题单 GUI 截图；本地测试账号只用于
-   `tst_topicservice` 网络集成测试，不写入生产。
-3. 生产 PostgreSQL 集成（真实迁移、并发管理、生产 API）未执行；本地
-   PGlite 验证覆盖了相同 SQL 路由和真实 PostgreSQL wire protocol。
-4. 未在真实洛谷账号的完整 AC 后重新进入页面验证真实进度颜色；完成度数据模型
-   和 solved 仓库绑定已接入。
+1. 生产 API 和迁移 006 已部署并验证；生产 `.env` 尚未配置管理员 UUID，
+   管理接口当前按安全默认返回 403。读取接口、manifest、tree 和 solved 进度正常。
+2. 真实账号验证使用了两个临时生产测试账号，验证后已删除；生产现有 4 个用户。
+   用户自己的日常账号没有在本次会话中登录验证。
+3. 生产 PostgreSQL 迁移、API、客户端真实登录/同步/缓存和两个账号的进度隔离
+   均已实际验证。
+4. 未在真实洛谷账号的完整 AC 后由本会话重新提交一道题验证进度变化；临时账号的
+   solved 记录通过生产 `user_solved_problems` 注入并验证，随后随账号删除。
 5. 已通过 Win32 将窗口恢复到 1280×720、1600×900、1920×1080 并截图；
    150% DPI 也完成实际渲染验证。所有截图均无文字裁剪或节点重叠。

@@ -1,5 +1,6 @@
 #include "account/KideAccountController.h"
 #include "account/KideRemoteApiConfig.h"
+#include "solved/SolvedProblemsRepository.h"
 #include "topics/TopicGraphModel.h"
 #include "topics/TopicSheetService.h"
 
@@ -29,12 +30,15 @@ private slots:
         const QString ca = qEnvironmentVariable("KIDE_TOPIC_TEST_CA").trimmed();
         const QString user = qEnvironmentVariable("KIDE_TOPIC_TEST_USER").trimmed();
         const QString password = qEnvironmentVariable("KIDE_TOPIC_TEST_PASSWORD");
-        if (base.isEmpty() || ca.isEmpty() || user.isEmpty() || password.isEmpty())
+        if (base.isEmpty() || user.isEmpty() || password.isEmpty())
             QSKIP("No test KIDE API/account configured");
 
         qputenv("KIDE_ACCOUNT_API_ALLOW_OVERRIDE", "1");
         qputenv("KIDE_ACCOUNT_API_BASE_URL", base.toUtf8());
-        qputenv("KIDE_ACCOUNT_API_CA_FILE", ca.toUtf8());
+        if (!ca.isEmpty())
+            qputenv("KIDE_ACCOUNT_API_CA_FILE", ca.toUtf8());
+        else
+            qunsetenv("KIDE_ACCOUNT_API_CA_FILE");
 
         KideRemoteApiConfig config;
         QCOMPARE(config.baseUrl(), base);
@@ -60,6 +64,12 @@ private slots:
         QCOMPARE(service.graph()->rowCount(), 7);
         QCOMPARE(service.graph()->sheetName(), QStringLiteral("CSP-J"));
         QCOMPARE(service.error(), QString());
+
+        auto *solved = qobject_cast<SolvedProblemsRepository *>(
+            account.solvedProblems());
+        QVERIFY(solved != nullptr);
+        QTRY_VERIFY_WITH_TIMEOUT(solved->ready(), 15000);
+        QVERIFY(solved->isSolved(QStringLiteral("luogu"), QStringLiteral("P1002")));
 
         const QString cachePath =
             QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation)
