@@ -685,7 +685,7 @@ Item {
     Rectangle {
         id: panel
         visible: page.panelNodeId.length > 0
-        width: Math.min(460, Math.max(380, page.width * 0.34))
+        width: Math.min(540, Math.max(440, page.width * 0.38))
         height: Math.min(620, page.height - 104, panelColumn.height + 32)
         radius: 14
         color: Qt.rgba(9 / 255, 18 / 255, 32 / 255, 0.95)
@@ -708,7 +708,7 @@ Item {
         Flickable {
             id: panelFlick
             anchors.fill: parent
-            anchors.margins: 16
+            anchors.margins: 20
             contentWidth: width
             contentHeight: panelColumn.height
             clip: true
@@ -727,25 +727,25 @@ Item {
             Column {
                 id: panelColumn
                 width: parent.width
-                spacing: 8
+                spacing: 12
 
                 Row {
                     width: parent.width
-                    spacing: 8
+                    spacing: 10
                     Text {
                         width: parent.width - panelStatus.width - 24
                         text: page.panelInfo.name || ""
                         color: "#F2F7FF"
                         font.family: "Microsoft YaHei UI"
-                        font.pixelSize: 20
+                        font.pixelSize: 30
                         font.weight: Font.DemiBold
                         elide: Text.ElideRight
                     }
                     Rectangle {
                         id: panelStatus
-                        height: 22
-                        width: panelStatusText.implicitWidth + 14
-                        radius: 11
+                        height: 32
+                        width: panelStatusText.implicitWidth + 20
+                        radius: 16
                         color: Qt.rgba(page.panelAccent.r, page.panelAccent.g,
                                        page.panelAccent.b, 0.12)
                         border.width: 1
@@ -756,19 +756,19 @@ Item {
                             anchors.centerIn: parent
                             text: page.panelInfo.statusLabel || ""
                             color: page.panelAccent
-                            font.pixelSize: 10
+                            font.pixelSize: 15
                             font.family: "Microsoft YaHei UI"
                         }
                     }
                     AbstractButton {
-                        width: 18
-                        height: 20
+                        width: 28
+                        height: 30
                         hoverEnabled: true
                         background: null
                         contentItem: Text {
                             text: "×"
                             color: hovered ? "#E8F3FF" : "#768BA5"
-                            font.pixelSize: 18
+                            font.pixelSize: 27
                             horizontalAlignment: Text.AlignHCenter
                         }
                         onClicked: page.clearSelection()
@@ -779,7 +779,7 @@ Item {
                     width: parent.width
                     text: page.panelInfo.pathText || ""
                     color: "#7187A1"
-                    font.pixelSize: 11
+                    font.pixelSize: 17
                     font.family: "Microsoft YaHei UI"
                     wrapMode: Text.WordWrap
                     lineHeight: 1.1
@@ -799,14 +799,14 @@ Item {
                         Text {
                             text: "本知识点"
                             color: "#8EA4BE"
-                            font.pixelSize: 10
+                            font.pixelSize: 15
                             font.family: "Microsoft YaHei UI"
                         }
                         Text {
                             text: (page.panelInfo.ownDone || 0) + " / "
                                   + (page.panelInfo.ownTotal || 0)
                             color: page.panelAccent
-                            font.pixelSize: 15
+                            font.pixelSize: 23
                             font.family: "Segoe UI"
                             font.weight: Font.DemiBold
                         }
@@ -816,14 +816,14 @@ Item {
                         Text {
                             text: "全部关联"
                             color: "#8EA4BE"
-                            font.pixelSize: 10
+                            font.pixelSize: 15
                             font.family: "Microsoft YaHei UI"
                         }
                         Text {
                             text: (page.panelInfo.aggregateDone || 0) + " / "
                                   + (page.panelInfo.aggregateTotal || 0)
                             color: "#C4D3E6"
-                            font.pixelSize: 15
+                            font.pixelSize: 23
                             font.family: "Segoe UI"
                         }
                     }
@@ -832,13 +832,13 @@ Item {
                         Text {
                             text: "下级知识点"
                             color: "#8EA4BE"
-                            font.pixelSize: 10
+                            font.pixelSize: 15
                             font.family: "Microsoft YaHei UI"
                         }
                         Text {
                             text: page.panelInfo.childCount || 0
                             color: "#C4D3E6"
-                            font.pixelSize: 15
+                            font.pixelSize: 23
                             font.family: "Segoe UI"
                         }
                     }
@@ -853,7 +853,7 @@ Item {
                 Text {
                     text: "本知识点题目"
                     color: "#B8C9DE"
-                    font.pixelSize: 12
+                    font.pixelSize: 18
                     font.family: "Microsoft YaHei UI"
                     font.weight: Font.Medium
                 }
@@ -863,8 +863,8 @@ Item {
                     delegate: Rectangle {
                         required property var modelData
                         width: panelColumn.width
-                        height: 38
-                        radius: 7
+                        height: 56
+                        radius: 9
                         color: problemMouse.containsMouse
                                ? Qt.rgba(104 / 255, 168 / 255, 235 / 255, 0.11)
                                : "transparent"
@@ -879,30 +879,30 @@ Item {
                         }
 
                         Rectangle {
-                            width: 6
-                            height: 6
-                            radius: 3
+                            width: 9
+                            height: 9
+                            radius: 4.5
                             anchors.left: parent.left
-                            anchors.leftMargin: 7
+                            anchors.leftMargin: 10
                             anchors.verticalCenter: parent.verticalCenter
                             color: modelData.completed ? "#35D47D" : "#60758E"
                         }
                         Text {
-                            x: 21
+                            x: 28
                             anchors.verticalCenter: parent.verticalCenter
                             text: modelData.problemId
                             color: modelData.completed ? "#35D47D" : "#DCE9FA"
-                            font.pixelSize: 12
+                            font.pixelSize: 18
                             font.family: "Segoe UI"
                             font.weight: Font.Medium
                         }
                         Text {
-                            x: 78
-                            width: parent.width - 86
+                            x: 105
+                            width: parent.width - 114
                             anchors.verticalCenter: parent.verticalCenter
                             text: modelData.title || ""
                             color: modelData.completed ? "#9ECDB4" : "#9FB2C8"
-                            font.pixelSize: 11
+                            font.pixelSize: 17
                             font.family: "Microsoft YaHei UI"
                             elide: Text.ElideRight
                         }
@@ -913,7 +913,7 @@ Item {
                     visible: (page.panelInfo.problems || []).length === 0
                     text: "暂无直属题目"
                     color: "#6F849D"
-                    font.pixelSize: 11
+                    font.pixelSize: 17
                     font.family: "Microsoft YaHei UI"
                 }
 
@@ -928,7 +928,7 @@ Item {
                     visible: (page.panelInfo.children || []).length > 0
                     text: "下级知识点"
                     color: "#B8C9DE"
-                    font.pixelSize: 12
+                    font.pixelSize: 18
                     font.family: "Microsoft YaHei UI"
                     font.weight: Font.Medium
                 }
@@ -942,8 +942,8 @@ Item {
 
                         Rectangle {
                             width: parent.width
-                            height: 32
-                            radius: 6
+                            height: 48
+                            radius: 8
                             color: childMouse.containsMouse
                                    ? Qt.rgba(104 / 255, 168 / 255, 235 / 255, 0.10)
                                    : "transparent"
@@ -957,43 +957,43 @@ Item {
                             }
 
                             Rectangle {
-                                width: 6
-                                height: 6
-                                radius: 3
+                                width: 9
+                                height: 9
+                                radius: 4.5
                                 anchors.left: parent.left
-                                anchors.leftMargin: 7
+                                anchors.leftMargin: 10
                                 anchors.verticalCenter: parent.verticalCenter
                                 color: modelData.state === "completed" ? "#35D47D"
                                      : (modelData.state === "in_progress" ? "#FFD34D" : "#60758E")
                             }
                             Text {
-                                x: 21
-                                width: parent.width - 92
+                                x: 28
+                                width: parent.width - 130
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: (modelData.siblingIndex + 1) + "  " + modelData.name
                                 color: "#C9D8EA"
-                                font.pixelSize: 12
+                                font.pixelSize: 18
                                 font.family: "Microsoft YaHei UI"
                                 elide: Text.ElideRight
                             }
                             Text {
                                 anchors.right: parent.right
-                                anchors.rightMargin: 8
+                                anchors.rightMargin: 10
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: (modelData.ownTotal || 0) + " 题"
                                 color: "#7188A1"
-                                font.pixelSize: 10
+                                font.pixelSize: 15
                                 font.family: "Microsoft YaHei UI"
                             }
                         }
 
                         Text {
-                            x: 21
-                            width: parent.width - 28
+                            x: 28
+                            width: parent.width - 34
                             text: page.problemSummary(modelData.problems)
                             visible: text.length > 0
                             color: "#7188A1"
-                            font.pixelSize: 10
+                            font.pixelSize: 15
                             font.family: "Segoe UI"
                             elide: Text.ElideRight
                         }
