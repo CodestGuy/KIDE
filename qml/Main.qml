@@ -571,6 +571,10 @@ ApplicationWindow {
         function onSessionChanged() {
             AcSettlement.noteAccountIdentity(KideAccount.currentUser,
                                               OJ.loggedInUid)
+            // A submission verdict belongs to the KIDE account that started
+            // it.  Never leave the inline submit button disabled with the
+            // previous account's judging state after logout/account switch.
+            SubmissionVerdict.reset()
         }
     }
 

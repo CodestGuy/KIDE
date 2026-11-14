@@ -52,7 +52,7 @@ func (s *Store) recordSolvedProblem(ctx context.Context, userID, ojCode, problem
 	defer func() { _ = tx.Rollback() }()
 
 	if externalUID != "" {
-		if err := verifyOJAccountBinding(ctx, tx, userID, ojCode, externalUID); err != nil {
+		if err := ensureOJAccountBinding(ctx, tx, userID, ojCode, externalUID); err != nil {
 			return SolvedProblem{}, false, err
 		}
 	}
@@ -153,7 +153,7 @@ func (s *Store) UpsertOJSolvedBatch(ctx context.Context, userID, ojCode,
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	if err := verifyOJAccountBinding(ctx, tx, userID, ojCode, externalUID); err != nil {
+	if err := ensureOJAccountBinding(ctx, tx, userID, ojCode, externalUID); err != nil {
 		return OJSolvedBatchResult{}, err
 	}
 

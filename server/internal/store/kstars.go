@@ -41,29 +41,11 @@ func (s *Store) ClaimKStarAward(ctx context.Context, userID, ojCode, problemID,
 	defer func() { _ = tx.Rollback() }()
 
 	if externalUID != "" {
-		// A first KIDE AC is also the natural moment to establish the OJ
-		// ownership relation.  This keeps the existing one-OJ-account/one-KIDE
-		// rule while allowing a new user to receive the reward without having
-		// to run the historical sync first.  If another KIDE account already
-		// owns this OJ UID, the insert conflicts and the claim fails.
-		if _, err := tx.ExecContext(ctx, `
-			INSERT INTO oj_account_bindings
-				(id, oj_code, external_uid, kide_user_id)
-			VALUES ($1, $2, $3, $4)
-			ON CONFLICT (oj_code, external_uid) DO NOTHING`,
-			newUUID(), ojCode, externalUID, userID); err != nil {
-			return KStarAward{}, false, fmt.Errorf("bind OJ account: %w", err)
-		}
-		var owner string
-		if err := tx.QueryRowContext(ctx, `
-			SELECT kide_user_id
-			FROM oj_account_bindings
-			WHERE oj_code = $1 AND external_uid = $2`,
-			ojCode, externalUID).Scan(&owner); err != nil {
-			return KStarAward{}, false, fmt.Errorf("read OJ binding: %w", err)
-		}
-		if owner != userID {
-			return KStarAward{}, false, ErrBindingConflict
+		// The same OJ account may be used by several KIDE accounts.  Record
+		// this KIDE user's association without taking ownership away from
+		// anyone else; the award itself is still unique per KIDE user/problem.
+		if err := ensureOJAccountBinding(ctx, tx, userID, ojCode, externalUID); err != nil {
+			return KStarAward{}, false, err
 		}
 	}
 

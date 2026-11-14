@@ -79,7 +79,8 @@ func (s *Server) checkOJBinding(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid_external_uid", "invalid external UID")
 		return
 	}
-	binding, err := s.store.FindOJAccountBinding(r.Context(), oj, uid)
+	binding, err := s.store.FindOJAccountBindingForUser(
+		r.Context(), state.User.ID, oj, uid)
 	if errors.Is(err, store.ErrNotFound) {
 		writeJSON(w, http.StatusOK, bindingResponse{Bound: false, ExternalUID: uid})
 		return
@@ -91,7 +92,7 @@ func (s *Server) checkOJBinding(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, bindingResponse{
 		Bound:          true,
-		OwnedByCurrent: binding.UserID == state.User.ID,
+		OwnedByCurrent: true,
 		ExternalUID:    binding.ExternalUID,
 	})
 }

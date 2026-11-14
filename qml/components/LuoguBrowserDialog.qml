@@ -401,10 +401,14 @@ Dialog {
             // already-created remote submission; the user is explicitly
             // starting a new submission context.
             const retryable = autoPhase === "Finished"
+                || autoPhase === "Cancelled"
+                || autoPhase === "NeedLogin"
                 || (autoPhase === "OpeningOfficialPage" && !autoSubmitTriggered)
                 || (autoPhase === "Failed" && !autoSubmitTriggered)
+            const accountChanged = submissionKideUser.length > 0
+                && KideAccount.currentUser !== submissionKideUser
             const differentProblem = String(id) !== autoProblemId
-            if (!retryable && !differentProblem)
+            if (!retryable && !differentProblem && !accountChanged)
                 return
             autoActive = false
             autoSubmitTriggered = false
@@ -2112,5 +2116,23 @@ Dialog {
                 && OJ.authStateName !== "loggedOut"
                 && OJ.authStateName !== "logoutFailed")
             OJ.markLoginUnconfirmed("登录未完成")
+    }
+
+    Connections {
+        target: KideAccount
+        function onSessionChanged() {
+            if (!root.autoActive)
+                return
+            if (root.submissionKideUser.length > 0
+                    && KideAccount.currentUser !== root.submissionKideUser) {
+                // A late result from the previous KIDE account must not keep
+                // the next account's submit control locked as "judging".
+                root.autoActive = false
+                root.autoPhase = "Cancelled"
+                root.autoSubmitTriggered = false
+                root.autoMessage = "KIDE 账号已切换，上一提交上下文已取消。"
+                root.autoHidden = true
+            }
+        }
     }
 }
