@@ -77,6 +77,7 @@ private slots:
     void backspaceDeletesEmptyQuotePairs();
     void backspaceDeletesTabIndentGroup();
     void backspaceDeletesEnterIndentGroup();
+    void backspaceDeletesTemplateIndentGroup();
     void wrapsSelection_data();
     void wrapsSelection();
     void wrapsMultiLineSelection();
@@ -496,6 +497,26 @@ void SmartEditTest::backspaceDeletesEnterIndentGroup()
         QVERIFY(fixture.backspace(newCursor - 4).value(QStringLiteral("handled")).toBool());
         QCOMPARE(fixture.text(), QStringLiteral("    if (x) {\n\n    }"));
     }
+}
+
+void SmartEditTest::backspaceDeletesTemplateIndentGroup()
+{
+    const QString source = QStringLiteral("int main() {\n    \n    return 0;\n}\n");
+    Fixture fixture(source);
+    const int bodyStart = source.indexOf(QLatin1Char('\n')) + 1;
+    fixture.controller.trackIndent(bodyStart, QStringLiteral("    "));
+
+    const QVariantMap deleted = fixture.backspace(bodyStart + 4);
+    QVERIFY(deleted.value(QStringLiteral("handled")).toBool());
+    QCOMPARE(fixture.text(),
+             QStringLiteral("int main() {\n\n    return 0;\n}\n"));
+    QCOMPARE(deleted.value(QStringLiteral("cursorPosition")).toInt(), bodyStart);
+
+    fixture.document.undo();
+    QCOMPARE(fixture.text(), source);
+    fixture.document.redo();
+    QCOMPARE(fixture.text(),
+             QStringLiteral("int main() {\n\n    return 0;\n}\n"));
 }
 
 void SmartEditTest::wrapsSelection_data()

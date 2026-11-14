@@ -42,6 +42,12 @@ public:
                                         int selectionStart,
                                         int selectionEnd);
 
+    // Register a pre-existing indentation run (for example the four spaces in
+    // the new-file template) with the same four-space Backspace groups used by
+    // Tab and Enter.  This keeps the template's indentation deletable as one
+    // unit without changing ordinary typed spaces.
+    Q_INVOKABLE void trackIndent(int startPosition, const QString &indent);
+
     // Direct QTextDocument attachment is used by the unit tests and keeps the
     // editing logic independent of Qt Quick.
     void attachDocument(QTextDocument *document);

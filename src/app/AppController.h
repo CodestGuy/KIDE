@@ -114,12 +114,13 @@ public:
     QString compileStateKey() const;
     bool buildFresh() const { return m_buildFresh; }
 
-    bool isRunning() const { return m_runner.isRunning(); }
+    bool isRunning() const { return m_consoleProcess
+        && m_consoleProcess->state() != QProcess::NotRunning; }
     QString runStatusText() const;
     QString runStateKey() const;
-    QString runDetail() const { return m_runner.detail(); }
+    QString runDetail() const;
     QString runWorkingDirectory() const { return m_runWorkingDirectory; }
-    int runExitCode() const { return m_runner.exitCode(); }
+    int runExitCode() const;
 
     QUrl saveDialogFolder() const;
     QUrl saveDialogFile() const;
@@ -165,6 +166,7 @@ private:
                                const QString &summary, int elapsedMs);
     void launchProgram();
     void handleRunFinished(int exitCode, QProcess::ExitStatus exitStatus, const QString &detail);
+    void terminateNativeConsole();
 
     void continuePendingAction();
     bool saveCurrentDocumentOrPrompt();
@@ -197,6 +199,7 @@ private:
     ToolchainLocator m_toolchain;
     CompilerManager m_compiler;
     ProcessRunner m_runner;
+    QProcess *m_consoleProcess = nullptr;
 
     QPointer<QQuickTextDocument> m_editorDocument;
     QPointer<QQuickTextDocument> m_consoleDocument;

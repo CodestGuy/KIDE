@@ -19,11 +19,11 @@ DocumentManager::DocumentManager(QObject *parent)
 QString DocumentManager::defaultTemplate()
 {
     return QStringLiteral(
-        "#include <iostream>\n"
+        "#include <bits/stdc++.h>\n"
         "using namespace std;\n"
         "\n"
         "int main() {\n"
-        "\n"
+        "    \n"
         "    return 0;\n"
         "}\n");
 }

@@ -799,8 +799,26 @@ void SmartEditController::recordTabGroup(int startPosition)
     m_tabs.append({startCursor});
 }
 
-void SmartEditController::recordIndentGroups(int startPosition, const QString &indent)
+void SmartEditController::trackIndent(int startPosition, const QString &indent)
 {
+    if (!m_document || indent.isEmpty())
+        return;
+
+    int start = std::clamp(startPosition, 0, documentLength());
+    int available = qMin(static_cast<int>(indent.size()), documentLength() - start);
+    for (int offset = 0; offset < available; ++offset) {
+        if (charAt(start + offset) != indent.at(offset)) {
+            available = offset;
+            break;
+        }
+    }
+    if (available <= 0)
+        return;
+
+    recordIndentGroups(start, indent.left(available));
+}
+
+void SmartEditController::recordIndentGroups(int startPosition, const QString &indent){
     // Record every full four-space run as its own group.  Tabs and a short
     // trailing run remain ordinary characters and are deleted one at a time.
     int runStart = -1;

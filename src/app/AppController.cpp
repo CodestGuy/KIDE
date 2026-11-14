@@ -3,6 +3,14 @@
 #include "compiler/CompileSettings.h"
 #include "editor/CppHighlighter.h"
 #include "utility/Palette.h"
+#include "utility/ProcessPlatform.h"
+
+#ifdef Q_OS_WIN
+#  ifndef NOMINMAX
+#    define NOMINMAX
+#  endif
+#  include <windows.h>
+#endif
 
 #include <QCoreApplication>
 #include <QDateTime>
@@ -130,6 +138,38 @@ AppController::AppController(QObject *parent)
 {
     m_editorFontSize = loadEditorFontSize();
     m_statusMessage = QStringLiteral("就绪");
+
+    m_consoleProcess = new QProcess(this);
+    m_consoleProcess->setProgram(QStringLiteral("cmd.exe"));
+    m_consoleProcess->setProcessChannelMode(QProcess::SeparateChannels);
+#ifdef Q_OS_WIN
+    m_consoleProcess->setCreateProcessArgumentsModifier(
+        [](QProcess::CreateProcessArguments *arguments) {
+            // cmd.exe must own a real console, not a QProcess pipe.  Clearing
+            // STARTF_USESTDHANDLES lets CreateProcess attach the child's
+            // stdio to the new console so cin/cout/getline work normally.
+            arguments->flags |= CREATE_NEW_CONSOLE;
+            arguments->startupInfo->dwFlags &= ~STARTF_USESTDHANDLES;
+        });
+#endif
+    connect(m_consoleProcess, &QProcess::started, this, [this] {
+        setStatusMessage(QStringLiteral("程序已在独立控制台运行。"));
+        emit runStateChanged();
+    });
+    connect(m_consoleProcess, &QProcess::finished, this,
+            [this](int exitCode, QProcess::ExitStatus exitStatus) {
+                Q_UNUSED(exitCode)
+                Q_UNUSED(exitStatus)
+                setStatusMessage(QStringLiteral("独立控制台已关闭。"));
+                emit runStateChanged();
+            });
+    connect(m_consoleProcess, &QProcess::errorOccurred, this,
+            [this](QProcess::ProcessError error) {
+                if (error == QProcess::FailedToStart) {
+                    reportError(QStringLiteral("无法打开独立控制台：%1")
+                                    .arg(m_consoleProcess->errorString()));
+                }
+            });
 
     connect(&m_document, &DocumentManager::contentReplaced, this, [this](const QString &text) {
         emit contentReplaced(text);
@@ -337,20 +377,14 @@ QString AppController::compileStateKey() const
 
 QString AppController::runStatusText() const
 {
-    switch (m_runner.state()) {
-    case ProcessRunner::Starting:
+    if (!m_consoleProcess)
+        return QStringLiteral("未运行");
+    switch (m_consoleProcess->state()) {
+    case QProcess::Starting:
         return QStringLiteral("启动中");
-    case ProcessRunner::Running:
-        return QStringLiteral("运行中");
-    case ProcessRunner::Finished:
-        return m_runner.exitCode() == 0
-            ? QStringLiteral("已结束")
-            : QStringLiteral("已结束（退出码 %1）").arg(m_runner.exitCode());
-    case ProcessRunner::Failed:
-        return QStringLiteral("异常结束");
-    case ProcessRunner::Stopped:
-        return QStringLiteral("已停止");
-    case ProcessRunner::Idle:
+    case QProcess::Running:
+        return QStringLiteral("控制台运行中");
+    case QProcess::NotRunning:
     default:
         return QStringLiteral("未运行");
     }
@@ -358,21 +392,28 @@ QString AppController::runStatusText() const
 
 QString AppController::runStateKey() const
 {
-    switch (m_runner.state()) {
-    case ProcessRunner::Starting:
+    if (!m_consoleProcess)
+        return QStringLiteral("idle");
+    switch (m_consoleProcess->state()) {
+    case QProcess::Starting:
         return QStringLiteral("starting");
-    case ProcessRunner::Running:
+    case QProcess::Running:
         return QStringLiteral("running");
-    case ProcessRunner::Finished:
-        return QStringLiteral("finished");
-    case ProcessRunner::Failed:
-        return QStringLiteral("failed");
-    case ProcessRunner::Stopped:
-        return QStringLiteral("stopped");
-    case ProcessRunner::Idle:
+    case QProcess::NotRunning:
     default:
         return QStringLiteral("idle");
     }
+}
+
+QString AppController::runDetail() const
+{
+    return isRunning() ? QStringLiteral("独立控制台窗口")
+                       : QStringLiteral("未运行");
+}
+
+int AppController::runExitCode() const
+{
+    return m_consoleProcess ? m_consoleProcess->exitCode() : 0;
 }
 
 QString AppController::compilerStatusText() const
@@ -824,7 +865,7 @@ void AppController::handleCompileFinished(bool success, quint64 revision,
 
 void AppController::compile()
 {
-    if (m_runner.isRunning()) {
+    if (isRunning()) {
         setStatusMessage(QStringLiteral("程序正在运行，请先停止程序再编译。"));
         return;
     }
@@ -837,7 +878,7 @@ void AppController::compile()
 
 void AppController::run()
 {
-    if (m_runner.isRunning()) {
+    if (isRunning()) {
         stop();
         return;
     }
@@ -861,13 +902,36 @@ void AppController::stop()
         m_compiler.cancel();
         return;
     }
-    if (m_runner.isRunning()) {
-        setStatusMessage(QStringLiteral("正在停止程序…"));
-        appendConsole(QStringLiteral("[操作] 正在停止程序…\n"), ConsoleStyle::Warning);
-        m_runner.stop();
+    if (isRunning()) {
+        setStatusMessage(QStringLiteral("正在关闭独立控制台…"));
+        terminateNativeConsole();
+        emit runStateChanged();
         return;
     }
     setStatusMessage(QStringLiteral("当前没有正在运行的编译或程序。"));
+}
+
+void AppController::terminateNativeConsole()
+{
+    if (!m_consoleProcess
+        || m_consoleProcess->state() == QProcess::NotRunning)
+        return;
+
+#ifdef Q_OS_WIN
+    const qint64 pid = m_consoleProcess->processId();
+    if (pid > 0) {
+        QProcess killer;
+        ProcessPlatform::configureBackgroundProcess(&killer);
+        killer.start(QStringLiteral("taskkill.exe"),
+                     {QStringLiteral("/PID"), QString::number(pid),
+                      QStringLiteral("/T"), QStringLiteral("/F")});
+        killer.waitForFinished(1500);
+    }
+#endif
+    if (m_consoleProcess->state() != QProcess::NotRunning) {
+        m_consoleProcess->kill();
+        m_consoleProcess->waitForFinished(1000);
+    }
 }
 
 void AppController::launchProgram()
@@ -878,37 +942,59 @@ void AppController::launchProgram()
         reportError(QStringLiteral("可执行文件不存在，请重新编译。"));
         return;
     }
+    if (isRunning()) {
+        setStatusMessage(QStringLiteral("独立控制台尚未关闭，请先关闭当前窗口。"));
+        return;
+    }
+    if (!ensureSession()) {
+        reportError(QStringLiteral("无法准备程序运行目录。"));
+        return;
+    }
 
     QString workingDirectory;
     if (m_document.hasPath())
         workingDirectory = QFileInfo(m_document.filePath()).absolutePath();
-    if (workingDirectory.isEmpty() || !QDir(workingDirectory).exists()) {
-        if (!ensureSession()) {
-            reportError(QStringLiteral("无法准备程序运行目录。"));
-            return;
-        }
+    if (workingDirectory.isEmpty() || !QDir(workingDirectory).exists())
         workingDirectory = m_workDir;
-    }
 
     m_runWorkingDirectory = workingDirectory;
-    m_runner.setRuntimeBinDirectory(
+
+    // A tiny batch file keeps cmd quoting predictable even when the source
+    // directory contains spaces or non-ASCII characters.  The console stays
+    // open at the cmd prompt after the program exits, preserving its output.
+    const QString launcherPath =
+        QDir(m_sessionDir->path()).filePath(QStringLiteral("run-console.cmd"));
+    QString title = QStringLiteral("KIDE - %1.exe").arg(snapshotBaseName());
+    title.remove(QRegularExpression(QStringLiteral("[&|<>^]")));
+    QString executable = QDir::toNativeSeparators(m_executablePath);
+    executable.replace(QLatin1Char('%'), QStringLiteral("%%"));
+
+    QString script;
+    script += QStringLiteral("@echo off\r\n");
+    script += QStringLiteral("chcp 65001 >nul\r\n");
+    script += QStringLiteral("title %1\r\n").arg(title);
+    script += QStringLiteral("\"%1\"\r\n").arg(executable);
+
+    QSaveFile launcher(launcherPath);
+    if (!launcher.open(QIODevice::WriteOnly)
+        || launcher.write(script.toLocal8Bit()) < 0
+        || !launcher.commit()) {
+        reportError(QStringLiteral("无法创建独立控制台启动脚本。"));
+        return;
+    }
+
+    m_consoleProcess->setWorkingDirectory(workingDirectory);
+    ProcessPlatform::prependToProcessPath(
+        m_consoleProcess,
         m_toolchain.compilerPath().isEmpty()
             ? QString()
             : QFileInfo(m_toolchain.compilerPath()).absolutePath());
+    m_consoleProcess->setNativeArguments(
+        QStringLiteral("/k \"%1\"").arg(QDir::toNativeSeparators(launcherPath)));
 
-    appendConsole(QStringLiteral("\n=== 运行 %1 ===\n")
-                      .arg(QFileInfo(m_executablePath).fileName()),
-                  ConsoleStyle::Section);
-    appendConsole(QStringLiteral("工作目录：%1\n").arg(QDir::toNativeSeparators(workingDirectory)),
-                  ConsoleStyle::Info);
-
-    if (!m_runner.start(m_executablePath, {}, workingDirectory)) {
-        reportError(m_runner.detail().isEmpty()
-                        ? QStringLiteral("无法启动程序。")
-                        : m_runner.detail());
-        return;
-    }
+    setStatusMessage(QStringLiteral("正在打开独立控制台…"));
     emit runStateChanged();
+    m_consoleProcess->start();
 }
 
 void AppController::handleRunFinished(int exitCode, QProcess::ExitStatus exitStatus,
@@ -928,16 +1014,11 @@ void AppController::handleRunFinished(int exitCode, QProcess::ExitStatus exitSta
 
 void AppController::sendInput(const QString &text)
 {
-    if (!m_runner.isRunning()) {
+    Q_UNUSED(text)
+    if (isRunning())
+        setStatusMessage(QStringLiteral("请在独立的控制台窗口中输入数据。"));
+    else
         setStatusMessage(QStringLiteral("程序未运行，无法发送输入。"));
-        return;
-    }
-    if (!m_runner.sendInput(text))
-        return;
-
-    appendConsole(text.isEmpty() ? QStringLiteral("»\n")
-                                 : QStringLiteral("» %1\n").arg(text),
-                  ConsoleStyle::Input);
 }
 
 void AppController::continuePendingAction()
@@ -964,7 +1045,7 @@ void AppController::continuePendingAction()
 
 void AppController::newDocument()
 {
-    if (m_runner.isRunning()) {
+    if (isRunning()) {
         setStatusMessage(QStringLiteral("请先停止正在运行的程序，再新建文档。"));
         return;
     }
@@ -985,7 +1066,7 @@ void AppController::newDocument()
 
 void AppController::requestOpenDocument()
 {
-    if (m_runner.isRunning()) {
+    if (isRunning()) {
         setStatusMessage(QStringLiteral("请先停止正在运行的程序，再打开文件。"));
         return;
     }
@@ -1003,7 +1084,7 @@ void AppController::requestOpenDocument()
 
 void AppController::openDocument(const QUrl &url)
 {
-    if (m_runner.isRunning()) {
+    if (isRunning()) {
         setStatusMessage(QStringLiteral("请先停止正在运行的程序，再打开文件。"));
         return;
     }
@@ -1161,6 +1242,7 @@ void AppController::shutdown()
         return;
     m_shuttingDown = true;
     m_runAfterCompile = false;
+    terminateNativeConsole();
     m_runner.shutdown(2000);
     m_compiler.shutdown(2000);
     m_sessionDir.reset();

@@ -23,7 +23,10 @@ void DocumentTest::templateAndRevision()
 {
     DocumentManager document;
     QVERIFY(document.sourceText().contains(QStringLiteral("int main()")));
-    QVERIFY(document.sourceText().contains(QStringLiteral("#include <iostream>")));
+    QVERIFY(document.sourceText().contains(QStringLiteral("#include <bits/stdc++.h>")));
+    QVERIFY(document.sourceText().contains(QStringLiteral("    return 0;")));
+    QVERIFY(document.sourceText().contains(QStringLiteral("int main() {\n    \n")));
+    QVERIFY(!document.sourceText().contains(QLatin1Char('\t')));
     QVERIFY(!document.isModified());
     QVERIFY(!document.hasPath());
     QCOMPARE(document.fileName(), QStringLiteral("未命名.cpp"));

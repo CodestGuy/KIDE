@@ -24,51 +24,57 @@ Verdict knownVerdict(const QString &status)
 {
     const QString value = normalized(status);
     if (value == QStringLiteral("accepted") || value == QStringLiteral("通过"))
-        return {QStringLiteral("AC"), QStringLiteral("#52C41A"),
-                QStringLiteral("#0B1F09"), QStringLiteral("accepted")};
+        return {QStringLiteral("ac"), QStringLiteral("#5DB95D"),
+                QStringLiteral("#FFFFFF"), QStringLiteral("accepted")};
     if (value == QStringLiteral("wrong answer") || value == QStringLiteral("答案错误"))
-        return {QStringLiteral("WA"), QStringLiteral("#E74C3C"),
+        return {QStringLiteral("wa"), QStringLiteral("#E74B3C"),
                 QStringLiteral("#FFFFFF"), QStringLiteral("wrongAnswer")};
     if (value == QStringLiteral("unaccepted") || value == QStringLiteral("未通过"))
-        return {QStringLiteral("未通过"), QStringLiteral("#E74C3C"),
+        return {QStringLiteral("ua"), QStringLiteral("#E74B3C"),
                 QStringLiteral("#FFFFFF"), QStringLiteral("unaccepted")};
     if (value == QStringLiteral("partially accepted")
+        || value == QStringLiteral("partially correct")
         || value == QStringLiteral("部分通过")) {
-        return {QStringLiteral("部分"), QStringLiteral("#F39C12"),
-                QStringLiteral("#15181E"), QStringLiteral("partiallyAccepted")};
+        return {QStringLiteral("pc"), QStringLiteral("#E67D22"),
+                QStringLiteral("#FFFFFF"), QStringLiteral("partiallyAccepted")};
     }
     if (value == QStringLiteral("runtime error") || value == QStringLiteral("运行错误"))
-        return {QStringLiteral("RE"), QStringLiteral("#9D3DCF"),
+        return {QStringLiteral("re"), QStringLiteral("#8D43AD"),
                 QStringLiteral("#FFFFFF"), QStringLiteral("runtimeError")};
-    if (value == QStringLiteral("compile error") || value == QStringLiteral("编译错误"))
-        return {QStringLiteral("CE"), QStringLiteral("#FADB14"),
+    if (value == QStringLiteral("compile error")
+        || value == QStringLiteral("compilation error")
+        || value == QStringLiteral("编译错误")) {
+        return {QStringLiteral("ce"), QStringLiteral("#F0C40F"),
                 QStringLiteral("#15181E"), QStringLiteral("compileError")};
+    }
     if (value == QStringLiteral("time limit exceeded") || value == QStringLiteral("超时"))
-        return {QStringLiteral("TLE"), QStringLiteral("#052242"),
-                QStringLiteral("#F2F6FF"), QStringLiteral("timeLimitExceeded")};
+        return {QStringLiteral("tle"), QStringLiteral("#2E468C"),
+                QStringLiteral("#FFFFFF"), QStringLiteral("timeLimitExceeded")};
     if (value == QStringLiteral("memory limit exceeded")
         || value == QStringLiteral("内存超限")) {
-        return {QStringLiteral("MLE"), QStringLiteral("#052242"),
-                QStringLiteral("#F2F6FF"), QStringLiteral("memoryLimitExceeded")};
+        return {QStringLiteral("mle"), QStringLiteral("#2E468C"),
+                QStringLiteral("#FFFFFF"), QStringLiteral("memoryLimitExceeded")};
     }
     if (value == QStringLiteral("output limit exceeded")
         || value == QStringLiteral("输出超限")) {
-        return {QStringLiteral("OLE"), QStringLiteral("#052242"),
-                QStringLiteral("#F2F6FF"), QStringLiteral("outputLimitExceeded")};
+        return {QStringLiteral("ole"), QStringLiteral("#2E468C"),
+                QStringLiteral("#FFFFFF"), QStringLiteral("outputLimitExceeded")};
     }
     if (value == QStringLiteral("system error") || value == QStringLiteral("系统错误"))
-        return {QStringLiteral("SE"), QStringLiteral("#6B4C9A"),
+        return {QStringLiteral("se"), QStringLiteral("#6B4C9A"),
                 QStringLiteral("#FFFFFF"), QStringLiteral("systemError")};
     if (value == QStringLiteral("skipped") || value == QStringLiteral("跳过"))
-        return {QStringLiteral("跳过"), QStringLiteral("#5A6473"),
+        return {QStringLiteral("skipped"), QStringLiteral("#5A6473"),
                 QStringLiteral("#FFFFFF"), QStringLiteral("skipped")};
-    if (value == QStringLiteral("unknown") || value == QStringLiteral("未知"))
-        return {QStringLiteral("未知"), QStringLiteral("#5A6473"),
-                QStringLiteral("#FFFFFF"), QStringLiteral("unknown")};
+    if (value == QStringLiteral("unknown") || value == QStringLiteral("unknown error")
+        || value == QStringLiteral("未知") || value == QStringLiteral("未知错误")) {
+        return {QStringLiteral("uke"), QStringLiteral("#34495D"),
+                QStringLiteral("#FFFFFF"), QStringLiteral("unknownError")};
+    }
     if (!value.isEmpty())
         qWarning().noquote() << "submission verdict: unknown terminal status" << value;
-    return {QStringLiteral("UKE"), QStringLiteral("#0E1D69"),
-            QStringLiteral("#F2F6FF"), QStringLiteral("unknownError")};
+    return {QStringLiteral("uke"), QStringLiteral("#34495D"),
+            QStringLiteral("#FFFFFF"), QStringLiteral("unknownError")};
 }
 }
 
@@ -77,7 +83,7 @@ SubmissionVerdictModel::SubmissionVerdictModel(QObject *parent)
 {
     m_resetTimer.setSingleShot(true);
     connect(&m_resetTimer, &QTimer::timeout, this, [this] {
-        if (m_state == State::Verdict)
+        if (m_state == State::Verdict || m_state == State::Accepted)
             reset();
     });
     m_beginTimer.setSingleShot(true);
@@ -240,10 +246,10 @@ void SubmissionVerdictModel::setJudging()
 
 void SubmissionVerdictModel::showAccepted()
 {
-    m_resetTimer.stop();
     m_state = State::Accepted;
-    applyOutputs(QStringLiteral("AC"), QStringLiteral("#52C41A"),
-                 QStringLiteral("#0B1F09"), QStringLiteral("accepted"), true, false);
+    applyOutputs(QStringLiteral("ac"), QStringLiteral("#5DB95D"),
+                 QStringLiteral("#FFFFFF"), QStringLiteral("accepted"), true, false);
+    m_resetTimer.start();
 }
 
 void SubmissionVerdictModel::showVerdict(const QString &label,
@@ -252,7 +258,9 @@ void SubmissionVerdictModel::showVerdict(const QString &label,
 {
     m_state = State::Verdict;
     applyOutputs(label, background, foreground, QStringLiteral("verdict"), true, false);
-    m_resetTimer.start();
+    // A non-AC verdict remains visible until a new submission, problem switch,
+    // account switch, or explicit reset replaces it.
+    m_resetTimer.stop();
 }
 
 void SubmissionVerdictModel::showError(const QString &phase)

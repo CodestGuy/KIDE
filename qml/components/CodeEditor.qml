@@ -93,6 +93,8 @@ Item {
                        && (line.charAt(indent) === " " || line.charAt(indent) === "\t"))
                     ++indent
                 codeArea.cursorPosition = braceLineEnd + 1 + indent
+                if (indent > 0)
+                    SmartEdit.trackIndent(braceLineEnd + 1, line.substring(0, indent))
                 return
             }
         }

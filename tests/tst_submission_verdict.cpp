@@ -42,13 +42,14 @@ private slots:
         model.observe(QStringLiteral("Finished"), QStringLiteral("Accepted"), QString(),
                       QStringLiteral("P1001"), QStringLiteral("P1001"),
                       QStringLiteral("luogu"), true);
-        QCOMPARE(model.label(), QStringLiteral("AC"));
-        QCOMPARE(model.backgroundColor(), QStringLiteral("#52C41A"));
+        QCOMPARE(model.label(), QStringLiteral("ac"));
+        QCOMPARE(model.backgroundColor(), QStringLiteral("#5DB95D"));
+        QCOMPARE(model.foregroundColor(), QStringLiteral("#FFFFFF"));
         QVERIFY(model.clickEnabled());
         QVERIFY(!model.busy());
     }
 
-    void acceptedPersistsAndCanRestart()
+    void acceptedAutoResetsAndCanRestart()
     {
         SubmissionVerdictModel model;
         model.setResetDelayMs(60);
@@ -56,15 +57,15 @@ private slots:
         model.observe(QStringLiteral("Finished"), QStringLiteral("Accepted"), QString(),
                       QStringLiteral("P1001"), QStringLiteral("P1001"),
                       QStringLiteral("luogu"), true);
-        QTest::qWait(150);
-        QCOMPARE(model.label(), QStringLiteral("AC"));
+        QTRY_COMPARE_WITH_TIMEOUT(model.label(), QStringLiteral("递交"), 500);
+        QCOMPARE(model.state(), QStringLiteral("idle"));
 
         QVERIFY(model.begin(QStringLiteral("P1001"), QStringLiteral("luogu")));
         QCOMPARE(model.label(), QStringLiteral("提交中"));
         QCOMPARE(model.state(), QStringLiteral("submitting"));
     }
 
-    void nonAcceptedVerdictResets()
+    void nonAcceptedVerdictPersists()
     {
         SubmissionVerdictModel model;
         model.setResetDelayMs(60);
@@ -72,29 +73,30 @@ private slots:
         model.observe(QStringLiteral("Finished"), QStringLiteral("Wrong Answer"), QString(),
                       QStringLiteral("P1001"), QStringLiteral("P1001"),
                       QStringLiteral("luogu"), true);
-        QCOMPARE(model.label(), QStringLiteral("WA"));
-        QCOMPARE(model.backgroundColor(), QStringLiteral("#E74C3C"));
+        QCOMPARE(model.label(), QStringLiteral("wa"));
+        QCOMPARE(model.backgroundColor(), QStringLiteral("#E74B3C"));
         QVERIFY(model.clickEnabled());
-        QTRY_COMPARE_WITH_TIMEOUT(model.label(), QStringLiteral("递交"), 500);
-        QCOMPARE(model.state(), QStringLiteral("idle"));
+        QTest::qWait(150);
+        QCOMPARE(model.label(), QStringLiteral("wa"));
+        QCOMPARE(model.state(), QStringLiteral("verdict"));
     }
 
     void newSubmissionCancelsOldVerdictTimer()
     {
         SubmissionVerdictModel model;
-        model.setResetDelayMs(80);
+        model.setResetDelayMs(500);
         QVERIFY(model.begin(QStringLiteral("P1001"), QStringLiteral("luogu")));
         model.observe(QStringLiteral("Finished"), QStringLiteral("Wrong Answer"), QString(),
                       QStringLiteral("P1001"), QStringLiteral("P1001"),
                       QStringLiteral("luogu"), true);
-        QCOMPARE(model.label(), QStringLiteral("WA"));
+        QCOMPARE(model.label(), QStringLiteral("wa"));
 
         QVERIFY(model.begin(QStringLiteral("P1001"), QStringLiteral("luogu")));
         model.observe(QStringLiteral("Finished"), QStringLiteral("Accepted"), QString(),
                       QStringLiteral("P1001"), QStringLiteral("P1001"),
                       QStringLiteral("luogu"), true);
         QTest::qWait(150);
-        QCOMPARE(model.label(), QStringLiteral("AC"));
+        QCOMPARE(model.label(), QStringLiteral("ac"));
     }
 
     void problemSwitchResetsAndIgnoresLateResult()
@@ -135,19 +137,23 @@ private slots:
             QString status;
             QString label;
             QString background;
+            QString foreground;
         };
         const QList<Case> cases = {
-            {QStringLiteral("Wrong Answer"), QStringLiteral("WA"), QStringLiteral("#E74C3C")},
-            {QStringLiteral("Unaccepted"), QStringLiteral("未通过"), QStringLiteral("#E74C3C")},
-            {QStringLiteral("Partially Accepted"), QStringLiteral("部分"), QStringLiteral("#F39C12")},
-            {QStringLiteral("Runtime Error"), QStringLiteral("RE"), QStringLiteral("#9D3DCF")},
-            {QStringLiteral("Compile Error"), QStringLiteral("CE"), QStringLiteral("#FADB14")},
-            {QStringLiteral("Time Limit Exceeded"), QStringLiteral("TLE"), QStringLiteral("#052242")},
-            {QStringLiteral("Memory Limit Exceeded"), QStringLiteral("MLE"), QStringLiteral("#052242")},
-            {QStringLiteral("Output Limit Exceeded"), QStringLiteral("OLE"), QStringLiteral("#052242")},
-            {QStringLiteral("System Error"), QStringLiteral("SE"), QStringLiteral("#6B4C9A")},
-            {QStringLiteral("Unknown"), QStringLiteral("未知"), QStringLiteral("#5A6473")},
-            {QString(), QStringLiteral("Judging"), QStringLiteral("#14558F")}
+            {QStringLiteral("Wrong Answer"), QStringLiteral("wa"), QStringLiteral("#E74B3C"), QStringLiteral("#FFFFFF")},
+            {QStringLiteral("Unaccepted"), QStringLiteral("ua"), QStringLiteral("#E74B3C"), QStringLiteral("#FFFFFF")},
+            {QStringLiteral("Partially Accepted"), QStringLiteral("pc"), QStringLiteral("#E67D22"), QStringLiteral("#FFFFFF")},
+            {QStringLiteral("Partially Correct"), QStringLiteral("pc"), QStringLiteral("#E67D22"), QStringLiteral("#FFFFFF")},
+            {QStringLiteral("Runtime Error"), QStringLiteral("re"), QStringLiteral("#8D43AD"), QStringLiteral("#FFFFFF")},
+            {QStringLiteral("Compile Error"), QStringLiteral("ce"), QStringLiteral("#F0C40F"), QStringLiteral("#15181E")},
+            {QStringLiteral("Time Limit Exceeded"), QStringLiteral("tle"), QStringLiteral("#2E468C"), QStringLiteral("#FFFFFF")},
+            {QStringLiteral("Memory Limit Exceeded"), QStringLiteral("mle"), QStringLiteral("#2E468C"), QStringLiteral("#FFFFFF")},
+            {QStringLiteral("Output Limit Exceeded"), QStringLiteral("ole"), QStringLiteral("#2E468C"), QStringLiteral("#FFFFFF")},
+            {QStringLiteral("System Error"), QStringLiteral("se"), QStringLiteral("#6B4C9A"), QStringLiteral("#FFFFFF")},
+            {QStringLiteral("Skipped"), QStringLiteral("skipped"), QStringLiteral("#5A6473"), QStringLiteral("#FFFFFF")},
+            {QStringLiteral("Unknown"), QStringLiteral("uke"), QStringLiteral("#34495D"), QStringLiteral("#FFFFFF")},
+            {QStringLiteral("Unknown Error"), QStringLiteral("uke"), QStringLiteral("#34495D"), QStringLiteral("#FFFFFF")},
+            {QString(), QStringLiteral("Judging"), QStringLiteral("#14558F"), QStringLiteral("#F2F6FF")}
         };
         for (const auto &entry : cases) {
             SubmissionVerdictModel model;
@@ -157,6 +163,7 @@ private slots:
                           QStringLiteral("luogu"), true);
             QCOMPARE(model.label(), entry.label);
             QCOMPARE(model.backgroundColor(), entry.background);
+            QCOMPARE(model.foregroundColor(), entry.foreground);
         }
     }
 
