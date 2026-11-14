@@ -4,8 +4,10 @@
 #include "account/KideRemoteApiConfig.h"
 
 #include <QDir>
+#include <QCryptographicHash>
 #include <QFile>
 #include <QFileInfo>
+#include <QFileSystemWatcher>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QNetworkAccessManager>
@@ -38,6 +40,12 @@ TopicSheetService::TopicSheetService(KideAccountController *account,
     , m_config(config)
     , m_network(new QNetworkAccessManager(this))
 {
+    m_cacheWatcher = new QFileSystemWatcher(this);
+    connect(m_cacheWatcher, &QFileSystemWatcher::fileChanged,
+            this, &TopicSheetService::onCacheFileChanged);
+    connect(m_cacheWatcher, &QFileSystemWatcher::directoryChanged,
+            this, [this] { onCacheFileChanged(cachePath()); });
+    watchCachePath();
     if (m_account) {
         connect(m_account, &KideAccountController::sessionChanged,
                 this, &TopicSheetService::onSessionChanged);
@@ -275,6 +283,7 @@ bool TopicSheetService::applyEnvelope(const QByteArray &data,
     }
     m_model.applyTree(tree);
     m_model.setFixtureMode(false);
+    m_appliedDataHash = QCryptographicHash::hash(data, QCryptographicHash::Sha256);
     m_loadedOnce = true;
     setSource(sourceName);
     setReady(true);
@@ -289,7 +298,8 @@ bool TopicSheetService::applyEnvelope(const QByteArray &data,
             QSaveFile file(cachePath());
             if (file.open(QIODevice::WriteOnly)
                     && file.write(data) == data.size() && file.commit()) {
-                // Cache written atomically; no further action.
+                // Cache written atomically; watch it for local edits.
+                watchCachePath();
             } else {
                 setWarning(QStringLiteral("题单缓存写入失败"));
             }
@@ -334,6 +344,47 @@ QNetworkRequest TopicSheetService::makeRequest(const QString &path) const
 QString TopicSheetService::cachePath() const
 {
     return cacheDirectory() + QStringLiteral("/system-csp-j.json");
+}
+
+void TopicSheetService::watchCachePath()
+{
+    if (!m_cacheWatcher)
+        return;
+    const QString directory = cacheDirectory();
+    if (QFileInfo::exists(directory)
+            && !m_cacheWatcher->directories().contains(directory))
+        m_cacheWatcher->addPath(directory);
+    const QString path = QFileInfo(cachePath()).absoluteFilePath();
+    if (QFileInfo::exists(path) && !m_cacheWatcher->files().contains(path))
+        m_cacheWatcher->addPath(path);
+}
+
+void TopicSheetService::onCacheFileChanged(const QString &path)
+{
+    if (m_fixtureMode || m_syncInFlight)
+        return;
+    if (path != QFileInfo(cachePath()).absoluteFilePath())
+        return;
+    const QByteArray data = readCache();
+    if (data.isEmpty())
+        return;
+    const QByteArray hash = QCryptographicHash::hash(
+        data, QCryptographicHash::Sha256);
+    if (hash == m_appliedDataHash)
+        return;
+    TopicTree tree;
+    if (!tree.load(data))
+        return;
+    m_model.applyTree(tree);
+    m_model.setFixtureMode(false);
+    m_appliedDataHash = hash;
+    m_loadedOnce = true;
+    setSource(QStringLiteral("cache-local"));
+    setReady(true);
+    setError({});
+    setWarning(QStringLiteral("本地题单已刷新"));
+    setLoading(false);
+    watchCachePath();
 }
 
 QByteArray TopicSheetService::readCache() const

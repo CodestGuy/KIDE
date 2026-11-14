@@ -10,6 +10,7 @@
 
 class KideAccountController;
 class KideRemoteApiConfig;
+class QFileSystemWatcher;
 class QNetworkAccessManager;
 class QNetworkReply;
 
@@ -71,6 +72,8 @@ private:
     void setError(const QString &error);
     void setWarning(const QString &warning);
     QString cachePath() const;
+    void watchCachePath();
+    void onCacheFileChanged(const QString &path);
     QByteArray readCache() const;
     QJsonObject readManifestFromEnvelope(const QByteArray &data,
                                          bool *valid = nullptr) const;
@@ -82,6 +85,8 @@ private:
     KideAccountController *m_account = nullptr;
     KideRemoteApiConfig *m_config = nullptr;
     QNetworkAccessManager *m_network = nullptr;
+    QFileSystemWatcher *m_cacheWatcher = nullptr;
+    QByteArray m_appliedDataHash;
     TopicGraphModel m_model;
     QPointer<QNetworkReply> m_reply;
     quint64 m_generation = 0;

@@ -53,6 +53,7 @@ Item {
             TopicSheets.setSolvedProblems([])
         } else {
             TopicSheets.ensureLoaded()
+            TopicSheets.sync()
             if (draftMode)
                 TopicSheets.setSolvedProblems([])
             else
@@ -256,6 +257,13 @@ Item {
             ? 18 : Math.max(16, width - panel.width - 18)
     }
 
+    onActiveChanged: {
+        if (active && !fixtureMode && !draftMode) {
+            TopicSheets.sync()
+            syncSolvedProblems()
+        }
+    }
+
     onWidthChanged: Qt.callLater(function() {
         TopicSheets.graph.setViewport(width, height)
         if (!viewUserAdjusted)
@@ -420,17 +428,9 @@ Item {
                         || a.nodeId === page.pinnedNodeId
                         || b.nodeId === page.pinnedNodeId
                     const inFocus = a.inFocus && b.inFocus
-                    const dx = b.centerX - a.centerX
-                    const dy = b.centerY - a.centerY
-                    const length = Math.max(1, Math.hypot(dx, dy))
-                    const bend = Math.min(28, length * 0.08)
-                    const nx = -dy / length * bend
-                    const ny = dx / length * bend
                     ctx.beginPath()
                     ctx.moveTo(a.centerX, a.centerY)
-                    ctx.quadraticCurveTo((a.centerX + b.centerX) / 2 + nx,
-                                         (a.centerY + b.centerY) / 2 + ny,
-                                         b.centerX, b.centerY)
+                    ctx.lineTo(b.centerX, b.centerY)
                     ctx.lineWidth = !inFocus ? 0.7
                         : (active ? 1.7 : (a.nodeDepth === 0 ? 1.2 : 0.85))
                     ctx.strokeStyle = !inFocus ? "rgba(143,174,214,0.055)"
@@ -495,17 +495,18 @@ Item {
                 readonly property bool pinned: page.pinnedNodeId === nodeId
                 readonly property bool inFocus: page.isInFocus(nodeId)
                 readonly property bool labelVisible: (nodeDepth <= 1 && inFocus)
+                    || (nodeDepth === 2 && inFocus && siblingCount <= 4)
                     || hovered || pinned
                     || (nodeDepth >= 2 && page.zoom > 1.35)
                 readonly property real shapeWidth: nodeRadius * 2 + (nodeDepth <= 1 ? 28 : 12)
                 readonly property real shapeHeight: nodeRadius * 2 + (nodeDepth <= 1 ? 28 : 12)
-                readonly property real centerX: x + width / 2
-                readonly property real centerY: y + shapeHeight / 2
+                readonly property real centerX: x + width / 2 + floatX
+                readonly property real centerY: y + shapeHeight / 2 + floatY
                 property color stateColor: nodeState === "completed"
                     ? "#35D47D" : (nodeState === "in_progress" ? "#FFD34D" : "#929BAA")
                 property real floatPhase: (nodeIndex * 0.91) % (Math.PI * 2)
                 property real floatAmplitude: nodeVisible
-                    ? Math.min(4.5, 1.8 + (nodeIndex % 4) * 0.65) : 0
+                    ? Math.min(6.5, 3.2 + (nodeIndex % 4) * 0.8) : 0
                 property real floatX: floatAmplitude
                     * Math.sin(page.floatClock * 0.92 + floatPhase)
                 property real floatY: floatAmplitude * 0.62
@@ -513,8 +514,9 @@ Item {
 
                 width: nodeDepth <= 1 ? 176 : Math.max(52, nodeRadius * 2 + 16)
                 height: shapeHeight + (labelVisible ? (nodeDepth <= 1 ? 42 : 18) : 8)
-                x: nodeX - width / 2 + floatX
-                y: nodeY - shapeHeight / 2 + floatY
+                x: nodeX - width / 2
+                y: nodeY - shapeHeight / 2
+                transform: Translate { x: nodeItem.floatX; y: nodeItem.floatY }
                 opacity: nodeVisible ? (inFocus ? 1 : 0.22) : 0
                 visible: opacity > 0.01
                 scale: hovered ? 1.06 : 1.0
@@ -684,7 +686,7 @@ Item {
         id: panel
         visible: page.panelNodeId.length > 0
         width: Math.min(420, Math.max(340, page.width * 0.32))
-        height: Math.min(620, page.height - 104)
+        height: Math.min(620, page.height - 104, panelColumn.height + 32)
         radius: 14
         color: Qt.rgba(9 / 255, 18 / 255, 32 / 255, 0.95)
         border.width: 1

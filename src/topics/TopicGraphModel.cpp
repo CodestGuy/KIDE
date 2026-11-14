@@ -263,12 +263,14 @@ void TopicGraphModel::recomputePositions()
             int position = parent.childIndexes.indexOf(i);
             if (position < 0)
                 position = 0;
-            const qreal step = row.depth == 2
-                ? std::min<qreal>(0.46, M_PI / std::max(1, count - 1))
-                : std::min<qreal>(0.34, M_PI / std::max(1, count - 1));
+            const qreal span = row.depth == 2
+                ? (count <= 2 ? 0.9 : 2.2)
+                : (count <= 2 ? 0.8 : 1.9);
+            const qreal step = count <= 1
+                ? 0.0 : std::min<qreal>(0.42, span / (count - 1));
             const qreal localAngle = parent.angle
                 + (position - (count - 1) / 2.0) * step
-                + jitterFor(row.node.id, 13) * 0.16;
+                + jitterFor(row.node.id, 13) * 0.12;
             const bool outer = count >= 8 && (position % 2 == 1);
             const qreal ring = row.depth == 2
                 ? (count >= 8 ? (outer ? 152.0 : 96.0) : 108.0)
