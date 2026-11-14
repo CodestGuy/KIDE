@@ -123,6 +123,8 @@ topic_problems = 714
 
 点击当前知识点的题目行，或先点击子知识点再点击其题目，均进入现有 `ProblemSheet`，不会创建新的做题页面。
 
+![放大后的详情字体](screenshots/pinnacle_full_panel.png)
+
 ### 相机
 
 - 鼠标滚轮缩放，范围 `0.55–2.0`；
