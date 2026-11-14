@@ -989,8 +989,14 @@ void AppController::launchProgram()
         m_toolchain.compilerPath().isEmpty()
             ? QString()
             : QFileInfo(m_toolchain.compilerPath()).absolutePath());
-    m_consoleProcess->setNativeArguments(
-        QStringLiteral("/k \"%1\"").arg(QDir::toNativeSeparators(launcherPath)));
+
+    // /c closes the console after the program and one key press.  Put the
+    // Chinese continuation line on the cmd command line (UTF-16 to
+    // CreateProcess) so it does not depend on the batch file's code page.
+    const QString command = QStringLiteral(
+        "\"%1\" & echo. & echo 按任意键以继续... & pause >nul")
+                                .arg(QDir::toNativeSeparators(launcherPath));
+    m_consoleProcess->setNativeArguments(QStringLiteral("/c \"%1\"").arg(command));
 
     setStatusMessage(QStringLiteral("正在打开独立控制台…"));
     emit runStateChanged();
