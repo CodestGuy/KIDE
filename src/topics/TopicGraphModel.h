@@ -38,6 +38,12 @@ public:
         OwnTotalRole,
         ChildDoneRole,
         ChildTotalRole,
+        AggregateDoneRole,
+        AggregateTotalRole,
+        ChildCountRole,
+        SiblingIndexRole,
+        SiblingCountRole,
+        PathTextRole,
         ProblemCountRole,
         NodeIndexRole,
         ParentIndexRole,
@@ -66,11 +72,15 @@ public:
     Q_INVOKABLE void expandNode(const QString &id);
     Q_INVOKABLE void collapseNode(const QString &id);
     Q_INVOKABLE void collapseExpandedExceptRoot();
+    Q_INVOKABLE void setFocusNode(const QString &id);
     Q_INVOKABLE bool isDescendant(const QString &ancestor, const QString &node) const;
     Q_INVOKABLE bool isNodeVisible(const QString &id) const;
     Q_INVOKABLE int indexForNode(const QString &id) const;
     Q_INVOKABLE QVariantMap nodeInfo(const QString &id) const;
     Q_INVOKABLE QVariantList problemsForNode(const QString &id) const;
+    Q_INVOKABLE QVariantList childrenForNode(const QString &id) const;
+    Q_INVOKABLE QVariantList pathForNode(const QString &id) const;
+    Q_INVOKABLE QVariantList visibleBounds() const;
 
 signals:
     void graphChanged();
@@ -83,6 +93,8 @@ private:
         QString displayState;
         int depth = 0;
         int parentIndex = -1;
+        int siblingIndex = 0;
+        int siblingCount = 0;
         QVector<int> childIndexes;
         qreal x = 0;
         qreal y = 0;
@@ -101,7 +113,10 @@ private:
     QString stateForRow(const Row &row) const;
     QString statusLabel(const QString &state) const;
     int indexForId(const QString &id) const;
-    QVariantList problemList(const TopicNode &node, bool unlocked) const;
+    QVariantList problemList(const TopicNode &node, bool unlocked = true) const;
+    QVariantMap childInfo(const Row &row) const;
+    QString pathText(const QString &id) const;
+    bool rowInFocus(const Row &row) const;
     void notifyAllChanged();
 
     TopicTree m_tree;
@@ -109,6 +124,7 @@ private:
     QHash<QString, int> m_indexById;
     QSet<QString> m_expanded;
     QSet<QString> m_solvedKeys;
+    QString m_focusId;
     bool m_fixtureMode = false;
     qreal m_viewportWidth = 1280;
     qreal m_viewportHeight = 720;

@@ -24,6 +24,7 @@ ApplicationWindow {
     property bool nativeModalActive: false
     property bool kstarsActive: false
     property bool pinnacleActive: false
+    property bool pinnacleLoaded: false
     readonly property bool pinnacleFixture: {
         const args = Qt.application.arguments || []
         return args.indexOf("--pinnacle-fixture") >= 0
@@ -179,6 +180,7 @@ ApplicationWindow {
             return
         if ((pinnacleFixture || pinnacleDraft) && !OJ.loggedIn)
             OJ.setGuestMode()
+        pinnacleLoaded = true
         pinnacleActive = true
         Qt.callLater(function() {
             if (pinnacleLoader.item)
@@ -501,9 +503,12 @@ ApplicationWindow {
                 id: pinnacleLoader
                 anchors.fill: parent
                 z: 100
-                active: window.pinnacleActive
+                active: window.pinnacleActive || window.pinnacleLoaded
+                visible: window.pinnacleActive
                 sourceComponent: PinnacleRoadPage {
+                    active: window.pinnacleActive
                     fixtureMode: window.pinnacleFixture
+                    draftMode: window.pinnacleDraft
                     previewNodeId: window.pinnaclePreviewNode
                     autoOpenProblem: window.pinnacleOpenProblem
                     onClosed: {

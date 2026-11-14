@@ -61,7 +61,9 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(service.source() == QStringLiteral("server")
                                  || service.source() == QStringLiteral("cache"),
                                  15000);
-        QCOMPARE(service.graph()->rowCount(), 7);
+        // The service first publishes its cached fallback.  Wait for the
+        // versioned server tree, which is the purpose of this integration test.
+        QTRY_COMPARE_WITH_TIMEOUT(service.graph()->rowCount(), 98, 15000);
         QCOMPARE(service.graph()->sheetName(), QStringLiteral("CSP-J"));
         QCOMPARE(service.error(), QString());
 

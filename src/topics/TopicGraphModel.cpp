@@ -4,12 +4,14 @@
 #include <QtMath>
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 namespace {
 constexpr qreal kRootRadius = 58.0;
-constexpr qreal kLevelOneRadius = 46.0;
-constexpr qreal kDeepRadius = 35.0;
-constexpr qreal kNodeGap = 34.0;
+constexpr qreal kLevelOneRadius = 44.0;
+constexpr qreal kLevelTwoRadius = 22.0;
+constexpr qreal kDeepRadius = 17.0;
+constexpr qreal kNodeGap = 24.0;
 
 qreal jitterFor(const QString &id, int salt)
 {
@@ -61,12 +63,16 @@ QVariant TopicGraphModel::data(const QModelIndex &index, int role) const
     }
     case ChildDoneRole: return row.progress.childDone;
     case ChildTotalRole: return row.progress.childTotal;
+    case AggregateDoneRole: return row.progress.ownDone + row.progress.childDone;
+    case AggregateTotalRole: return row.progress.ownTotal + row.progress.childTotal;
+    case ChildCountRole: return row.childIndexes.size();
+    case SiblingIndexRole: return row.siblingIndex;
+    case SiblingCountRole: return row.siblingCount;
+    case PathTextRole: return pathText(row.node.id);
     case ProblemCountRole: return row.node.problems.size();
     case NodeIndexRole: return index.row();
     case ParentIndexRole: return row.parentIndex;
-    case LockedTextRole:
-        return row.progress.unlocked || row.childIndexes.isEmpty()
-            ? QString() : QStringLiteral("完成全部子知识点后解锁");
+    case LockedTextRole: return QString();
     default: break;
     }
     return {};
@@ -94,6 +100,12 @@ QHash<int, QByteArray> TopicGraphModel::roleNames() const
         {OwnTotalRole, "ownTotal"},
         {ChildDoneRole, "childDone"},
         {ChildTotalRole, "childTotal"},
+        {AggregateDoneRole, "aggregateDone"},
+        {AggregateTotalRole, "aggregateTotal"},
+        {ChildCountRole, "childCount"},
+        {SiblingIndexRole, "siblingIndex"},
+        {SiblingCountRole, "siblingCount"},
+        {PathTextRole, "pathText"},
         {ProblemCountRole, "problemCount"},
         {NodeIndexRole, "nodeIndex"},
         {ParentIndexRole, "parentIndex"},
@@ -187,6 +199,13 @@ void TopicGraphModel::rebuildRows()
         if (row.parentIndex >= 0)
             m_rows[row.parentIndex].childIndexes.append(i);
     }
+    for (Row &row : m_rows) {
+        row.siblingCount = row.childIndexes.size();
+        for (int position = 0; position < row.childIndexes.size(); ++position) {
+            m_rows[row.childIndexes.at(position)].siblingIndex = position;
+            m_rows[row.childIndexes.at(position)].siblingCount = row.childIndexes.size();
+        }
+    }
 }
 
 void TopicGraphModel::recomputeVisibility()
@@ -208,14 +227,15 @@ void TopicGraphModel::recomputePositions()
     if (m_rows.isEmpty())
         return;
     const qreal centerX = m_viewportWidth * 0.5;
-    const qreal centerY = m_viewportHeight * 0.52;
-    const qreal firstRing = std::max<qreal>(180.0,
-        std::min(m_viewportWidth, m_viewportHeight) * 0.30);
+    const qreal centerY = m_viewportHeight * 0.43;
+    const qreal firstRing = std::max<qreal>(130.0,
+        std::min(m_viewportWidth, m_viewportHeight) * 0.21);
 
     for (int i = 0; i < m_rows.size(); ++i) {
         Row &row = m_rows[i];
         row.radius = row.depth == 0 ? kRootRadius
-            : (row.depth == 1 ? kLevelOneRadius : kDeepRadius);
+            : (row.depth == 1 ? kLevelOneRadius
+                              : (row.depth == 2 ? kLevelTwoRadius : kDeepRadius));
     }
 
     for (int i = 0; i < m_rows.size(); ++i) {
@@ -236,18 +256,31 @@ void TopicGraphModel::recomputePositions()
             row.angle = -M_PI / 2.0 + (2.0 * M_PI * position / count)
                 + jitterFor(row.node.id, 7);
             row.distance = firstRing + jitterFor(row.node.id, 11) * 160.0;
+            row.x = centerX + std::cos(row.angle) * row.distance;
+            row.y = centerY + std::sin(row.angle) * row.distance;
         } else {
             const int count = std::max(1, static_cast<int>(parent.childIndexes.size()));
             int position = parent.childIndexes.indexOf(i);
             if (position < 0)
                 position = 0;
-            const qreal step = row.depth == 2 ? 0.38 : 0.32;
-            row.angle = parent.angle + (position - (count - 1) / 2.0) * step
-                + jitterFor(row.node.id, 13) * 0.24;
-            row.distance = parent.distance + (row.depth == 2 ? 150.0 : 120.0);
+            const qreal step = row.depth == 2
+                ? std::min<qreal>(0.46, M_PI / std::max(1, count - 1))
+                : std::min<qreal>(0.34, M_PI / std::max(1, count - 1));
+            const qreal localAngle = parent.angle
+                + (position - (count - 1) / 2.0) * step
+                + jitterFor(row.node.id, 13) * 0.16;
+            const bool outer = count >= 8 && (position % 2 == 1);
+            const qreal ring = row.depth == 2
+                ? (count >= 8 ? (outer ? 152.0 : 96.0) : 108.0)
+                : (count >= 8 ? (outer ? 128.0 : 82.0) : 92.0);
+            // Children form a local cluster around their parent.  The radial
+            // distance from the root is not used here: otherwise the first
+            // expanded domain would throw its children across the whole map.
+            row.x = parent.x + std::cos(localAngle) * ring;
+            row.y = parent.y + std::sin(localAngle) * ring;
+            row.angle = localAngle;
+            row.distance = std::hypot(row.x - centerX, row.y - centerY);
         }
-        row.x = centerX + std::cos(row.angle) * row.distance;
-        row.y = centerY + std::sin(row.angle) * row.distance;
     }
 
     resolveCollisions();
@@ -271,6 +304,12 @@ void TopicGraphModel::resolveCollisions()
                 continue;
             for (int j = i + 1; j < m_rows.size(); ++j) {
                 if (!m_rows.at(j).visible)
+                    continue;
+                // When a branch is focused, unrelated branches stay in their
+                // stable positions and must not push the focused children
+                // across the whole canvas.
+                if (!m_focusId.isEmpty()
+                        && (!rowInFocus(m_rows.at(i)) || !rowInFocus(m_rows.at(j))))
                     continue;
                 Row &a = m_rows[i];
                 Row &b = m_rows[j];
@@ -411,6 +450,26 @@ int TopicGraphModel::indexForNode(const QString &id) const
     return indexForId(id);
 }
 
+void TopicGraphModel::setFocusNode(const QString &id)
+{
+    if (m_focusId == id)
+        return;
+    m_focusId = id;
+    recomputePositions();
+    if (!m_rows.isEmpty())
+        emit dataChanged(index(0), index(m_rows.size() - 1),
+                         {XRole, YRole});
+    emit graphChanged();
+}
+
+bool TopicGraphModel::rowInFocus(const Row &row) const
+{
+    if (m_focusId.isEmpty())
+        return true;
+    return m_tree.isDescendant(m_focusId, row.node.id)
+        || m_tree.isDescendant(row.node.id, m_focusId);
+}
+
 void TopicGraphModel::collapseExpandedExceptRoot()
 {
     const QString root = m_tree.rootId();
@@ -458,11 +517,91 @@ QVariantMap TopicGraphModel::nodeInfo(const QString &id) const
     }
     result.insert(QStringLiteral("childDone"), row.progress.childDone);
     result.insert(QStringLiteral("childTotal"), row.progress.childTotal);
-    result.insert(QStringLiteral("lockedText"), row.progress.unlocked ? QString()
-                 : QStringLiteral("完成全部子知识点后解锁"));
-    result.insert(QStringLiteral("problems"),
-                  problemList(row.node, row.progress.unlocked));
+    result.insert(QStringLiteral("aggregateDone"),
+                  row.progress.ownDone + row.progress.childDone);
+    result.insert(QStringLiteral("aggregateTotal"),
+                  row.progress.ownTotal + row.progress.childTotal);
+    result.insert(QStringLiteral("childCount"), row.childIndexes.size());
+    result.insert(QStringLiteral("path"), pathForNode(row.node.id));
+    result.insert(QStringLiteral("pathText"), pathText(row.node.id));
+    result.insert(QStringLiteral("lockedText"), QString());
+    result.insert(QStringLiteral("children"), childrenForNode(row.node.id));
+    result.insert(QStringLiteral("problems"), problemList(row.node, true));
     return result;
+}
+
+QVariantList TopicGraphModel::childrenForNode(const QString &id) const
+{
+    QVariantList result;
+    const int index = indexForId(id);
+    if (index < 0)
+        return result;
+    for (int childIndex : m_rows.at(index).childIndexes)
+        result.append(childInfo(m_rows.at(childIndex)));
+    return result;
+}
+
+QVariantMap TopicGraphModel::childInfo(const Row &row) const
+{
+    QVariantMap item;
+    item.insert(QStringLiteral("id"), row.node.id);
+    item.insert(QStringLiteral("name"), row.node.name);
+    item.insert(QStringLiteral("state"), row.displayState);
+    item.insert(QStringLiteral("statusLabel"), statusLabel(row.displayState));
+    item.insert(QStringLiteral("siblingIndex"), row.siblingIndex);
+    item.insert(QStringLiteral("ownDone"), row.progress.ownDone);
+    item.insert(QStringLiteral("ownTotal"), row.progress.ownTotal);
+    item.insert(QStringLiteral("childDone"), row.progress.childDone);
+    item.insert(QStringLiteral("childTotal"), row.progress.childTotal);
+    item.insert(QStringLiteral("problems"), problemList(row.node, true));
+    return item;
+}
+
+QVariantList TopicGraphModel::pathForNode(const QString &id) const
+{
+    QVariantList result;
+    QStringList names;
+    QString current = id;
+    while (!current.isEmpty() && m_tree.nodes().contains(current)) {
+        const TopicNode node = m_tree.nodes().value(current);
+        names.prepend(node.name);
+        QVariantMap item;
+        item.insert(QStringLiteral("id"), node.id);
+        item.insert(QStringLiteral("name"), node.name);
+        result.prepend(item);
+        current = node.parentId;
+    }
+    return result;
+}
+
+QString TopicGraphModel::pathText(const QString &id) const
+{
+    const QVariantList path = pathForNode(id);
+    QStringList names;
+    for (const QVariant &value : path)
+        names.append(value.toMap().value(QStringLiteral("name")).toString());
+    return names.join(QStringLiteral(" / "));
+}
+
+QVariantList TopicGraphModel::visibleBounds() const
+{
+    qreal left = std::numeric_limits<qreal>::max();
+    qreal top = std::numeric_limits<qreal>::max();
+    qreal right = std::numeric_limits<qreal>::lowest();
+    qreal bottom = std::numeric_limits<qreal>::lowest();
+    bool any = false;
+    for (const Row &row : m_rows) {
+        if (!row.visible)
+            continue;
+        any = true;
+        left = std::min(left, row.x - row.radius);
+        top = std::min(top, row.y - row.radius);
+        right = std::max(right, row.x + row.radius);
+        bottom = std::max(bottom, row.y + row.radius);
+    }
+    if (!any)
+        return {};
+    return {left, top, right, bottom};
 }
 
 QVariantList TopicGraphModel::problemsForNode(const QString &id) const
@@ -476,9 +615,8 @@ QVariantList TopicGraphModel::problemsForNode(const QString &id) const
 
 QVariantList TopicGraphModel::problemList(const TopicNode &node, bool unlocked) const
 {
+    Q_UNUSED(unlocked)
     QVariantList result;
-    if (!unlocked)
-        return result;
     for (const TopicProblem &problem : node.problems) {
         QVariantMap item;
         item.insert(QStringLiteral("oj"), problem.oj);
@@ -516,9 +654,7 @@ QString TopicGraphModel::statusLabel(const QString &state) const
         return QStringLiteral("已完成");
     if (state == QStringLiteral("in_progress"))
         return QStringLiteral("进行中");
-    if (state == QStringLiteral("locked"))
-        return QStringLiteral("未解锁");
-    return QStringLiteral("可开始");
+    return QStringLiteral("未开始");
 }
 
 int TopicGraphModel::indexForId(const QString &id) const

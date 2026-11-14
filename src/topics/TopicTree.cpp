@@ -283,19 +283,22 @@ QVector<TopicProgress> TopicTree::computeProgress(const QSet<QString> &solvedKey
         progress.childrenComplete = true;
         for (const QString &childId : m_children.value(id)) {
             const TopicProgress child = compute(childId);
-            progress.childDone += child.ownDone;
-            progress.childTotal += child.ownTotal;
+            // Parent progress reflects the entire descendant tree, not only
+            // the direct child's own questions.
+            progress.childDone += child.ownDone + child.childDone;
+            progress.childTotal += child.ownTotal + child.childTotal;
             if (!child.complete)
                 progress.childrenComplete = false;
         }
-        progress.unlocked = !progress.hasChildren || progress.childrenComplete;
-        progress.complete = progress.unlocked && progress.childrenComplete
-            && progress.ownDone == progress.ownTotal;
-        if (!progress.unlocked)
-            progress.state = QStringLiteral("locked");
-        else if (progress.complete)
+        // The full curriculum is freely explorable.  A parent still aggregates
+        // completion for its colour, but it never hides its own questions or
+        // blocks navigation to a child.
+        progress.unlocked = true;
+        progress.complete = progress.childrenComplete
+            && (progress.ownTotal == 0 || progress.ownDone == progress.ownTotal);
+        if (progress.complete)
             progress.state = QStringLiteral("completed");
-        else if (progress.ownDone > 0)
+        else if (progress.ownDone > 0 || progress.childDone > 0)
             progress.state = QStringLiteral("in_progress");
         else
             progress.state = QStringLiteral("available");

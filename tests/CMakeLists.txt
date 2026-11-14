@@ -38,6 +38,12 @@ kide_add_unit_test(tst_kstarcollection tst_kstarcollection.cpp)
 kide_add_unit_test(tst_acsettlement tst_acsettlement.cpp)
 kide_add_unit_test(tst_confetti tst_confetti.cpp)
 kide_add_unit_test(tst_topicgraph tst_topicgraph.cpp)
+qt_add_resources(tst_topicgraph "topic_graph_test_data"
+    PREFIX "/topics"
+    BASE "${CMAKE_SOURCE_DIR}/assets/topics"
+    FILES
+        "${CMAKE_SOURCE_DIR}/assets/topics/csp-j.json"
+)
 kide_add_unit_test(tst_topicservice tst_topicservice.cpp)
 qt_add_resources(tst_topicservice "topic_test_data"
     PREFIX "/topics"

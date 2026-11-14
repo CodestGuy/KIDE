@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "treeVersion": 1,
-  "contentHash": "bootstrap-csp-j-v1",
-  "updatedAt": "2026-11-14T00:00:00Z",
+  "treeVersion": 2,
+  "contentHash": "csp-j-full-v1",
+  "updatedAt": "2026-11-14T09:00:00Z",
   "scope": "system",
   "ownerId": "",
   "tree": {
@@ -14,52 +14,5679 @@
       "name": "CSP-J",
       "sortOrder": 0,
       "description": "CSP-J 知识路径",
-      "metadata": {},
+      "metadata": {
+        "source": "CSP-J.txt"
+      },
       "problems": [
-        { "oj": "luogu", "problemId": "P1001", "sortOrder": 0 }
+        {
+          "oj": "luogu",
+          "problemId": "P5660",
+          "title": "[CSP-J 2019] 数字游戏",
+          "sortOrder": 0
+        },
+        {
+          "oj": "luogu",
+          "problemId": "P5661",
+          "title": "[CSP-J 2019] 公交换乘",
+          "sortOrder": 1
+        },
+        {
+          "oj": "luogu",
+          "problemId": "P5662",
+          "title": "[CSP-J 2019] 纪念品",
+          "sortOrder": 2
+        },
+        {
+          "oj": "luogu",
+          "problemId": "P5663",
+          "title": "[CSP-J 2019] 加工零件",
+          "sortOrder": 3
+        },
+        {
+          "oj": "luogu",
+          "problemId": "P7071",
+          "title": "[CSP-J 2020] 优秀的拆分",
+          "sortOrder": 4
+        },
+        {
+          "oj": "luogu",
+          "problemId": "P7072",
+          "title": "[CSP-J 2020] 直播获奖",
+          "sortOrder": 5
+        },
+        {
+          "oj": "luogu",
+          "problemId": "P7073",
+          "title": "[CSP-J 2020] 表达式",
+          "sortOrder": 6
+        },
+        {
+          "oj": "luogu",
+          "problemId": "P7074",
+          "title": "[CSP-J 2020] 方格取数",
+          "sortOrder": 7
+        },
+        {
+          "oj": "luogu",
+          "problemId": "P7909",
+          "title": "[CSP-J 2021] 分糖果",
+          "sortOrder": 8
+        },
+        {
+          "oj": "luogu",
+          "problemId": "P7910",
+          "title": "[CSP-J 2021] 插入排序",
+          "sortOrder": 9
+        },
+        {
+          "oj": "luogu",
+          "problemId": "P7911",
+          "title": "[CSP-J 2021] 网络连接",
+          "sortOrder": 10
+        },
+        {
+          "oj": "luogu",
+          "problemId": "P7912",
+          "title": "[CSP-J 2021] 小熊的果篮",
+          "sortOrder": 11
+        },
+        {
+          "oj": "luogu",
+          "problemId": "P8813",
+          "title": "[CSP-J 2022] 乘方",
+          "sortOrder": 12
+        },
+        {
+          "oj": "luogu",
+          "problemId": "P8814",
+          "title": "[CSP-J 2022] 解密",
+          "sortOrder": 13
+        },
+        {
+          "oj": "luogu",
+          "problemId": "P8816",
+          "title": "[CSP-J 2022] 上升点列",
+          "sortOrder": 14
+        },
+        {
+          "oj": "luogu",
+          "problemId": "P8815",
+          "title": "[CSP-J 2022] 逻辑表达式",
+          "sortOrder": 15
+        }
       ],
       "children": [
         {
-          "id": "csp-j-graph",
-          "name": "图论",
+          "id": "csp-j-1",
+          "parentId": "csp-j",
+          "name": "C++ 程序设计",
           "sortOrder": 0,
-          "problems": [{ "oj": "luogu", "problemId": "P1002", "sortOrder": 0 }],
-          "children": []
+          "description": "",
+          "metadata": {
+            "number": "1",
+            "source": "CSP-J.txt"
+          },
+          "problems": [
+            {
+              "oj": "luogu",
+              "problemId": "B2007",
+              "title": "A + B 问题",
+              "sortOrder": 0
+            },
+            {
+              "oj": "luogu",
+              "problemId": "B2039",
+              "title": "整数大小比较",
+              "sortOrder": 1
+            },
+            {
+              "oj": "luogu",
+              "problemId": "B2054",
+              "title": "求平均年龄",
+              "sortOrder": 2
+            },
+            {
+              "oj": "luogu",
+              "problemId": "P1046",
+              "title": "[NOIP 2005 普及组] 陶陶摘苹果",
+              "sortOrder": 3
+            },
+            {
+              "oj": "luogu",
+              "problemId": "P1055",
+              "title": "[NOIP 2008 普及组] ISBN 号码",
+              "sortOrder": 4
+            }
+          ],
+          "children": [
+            {
+              "id": "csp-j-1-1",
+              "parentId": "csp-j-1",
+              "name": "输入输出、数据类型与四则运算",
+              "sortOrder": 0,
+              "description": "",
+              "metadata": {
+                "number": "1.1",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "B2002",
+                  "title": "Hello,World!",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2003",
+                  "title": "输出第二个整数",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2004",
+                  "title": "对齐输出",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2005",
+                  "title": "字符三角形",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2008",
+                  "title": "计算 (a+b)×c 的值",
+                  "sortOrder": 4
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2009",
+                  "title": "计算 (a+b)/c 的值",
+                  "sortOrder": 5
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2010",
+                  "title": "带余除法",
+                  "sortOrder": 6
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2011",
+                  "title": "计算分数的浮点数值",
+                  "sortOrder": 7
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2021",
+                  "title": "输出保留 3 位小数的浮点数",
+                  "sortOrder": 8
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2022",
+                  "title": "输出保留 12 位小数的浮点数",
+                  "sortOrder": 9
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2023",
+                  "title": "空格分隔输出",
+                  "sortOrder": 10
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2033",
+                  "title": "A*B 问题",
+                  "sortOrder": 11
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1401",
+                  "title": "[入门赛 #18] 禁止在 int 乘 int 时不开 long long",
+                  "sortOrder": 12
+                }
+              ],
+              "children": []
+            },
+            {
+              "id": "csp-j-1-2",
+              "parentId": "csp-j-1",
+              "name": "数值计算、取整与常用数学函数",
+              "sortOrder": 1,
+              "description": "",
+              "metadata": {
+                "number": "1.2",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "B2013",
+                  "title": "温度表达转化",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2014",
+                  "title": "与圆相关的计算",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2016",
+                  "title": "浮点数向零舍入",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2032",
+                  "title": "等差数列末项计算",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2029",
+                  "title": "大象喝水",
+                  "sortOrder": 4
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2015",
+                  "title": "计算并联电阻的阻值",
+                  "sortOrder": 5
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2026",
+                  "title": "计算浮点数相除的余",
+                  "sortOrder": 6
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2027",
+                  "title": "计算球的体积",
+                  "sortOrder": 7
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2030",
+                  "title": "计算线段长度",
+                  "sortOrder": 8
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2031",
+                  "title": "计算三角形面积",
+                  "sortOrder": 9
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P5707",
+                  "title": "【深基2.例12】上学迟到",
+                  "sortOrder": 10
+                }
+              ],
+              "children": []
+            },
+            {
+              "id": "csp-j-1-3",
+              "parentId": "csp-j-1",
+              "name": "条件判断与逻辑表达式",
+              "sortOrder": 2,
+              "description": "",
+              "metadata": {
+                "number": "1.3",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "B2035",
+                  "title": "判断数正负",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2037",
+                  "title": "奇偶数判断",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2039",
+                  "title": "整数大小比较",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2040",
+                  "title": "判断是否为两位数",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2041",
+                  "title": "收集瓶盖赢大奖",
+                  "sortOrder": 4
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2042",
+                  "title": "判断一个数能否同时被 3 和 5 整除",
+                  "sortOrder": 5
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2043",
+                  "title": "判断能否被 3，5，7 整除",
+                  "sortOrder": 6
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2044",
+                  "title": "有一门课不及格的学生",
+                  "sortOrder": 7
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2045",
+                  "title": "晶晶赴约会",
+                  "sortOrder": 8
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2046",
+                  "title": "骑车与走路",
+                  "sortOrder": 9
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2047",
+                  "title": "分段函数",
+                  "sortOrder": 10
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2048",
+                  "title": "计算邮资",
+                  "sortOrder": 11
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2049",
+                  "title": "最大数输出",
+                  "sortOrder": 12
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2050",
+                  "title": "三角形判断",
+                  "sortOrder": 13
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2051",
+                  "title": "点和正方形的关系",
+                  "sortOrder": 14
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2052",
+                  "title": "简单计算器",
+                  "sortOrder": 15
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P5710",
+                  "title": "【深基3.例2】数的性质",
+                  "sortOrder": 16
+                }
+              ],
+              "children": []
+            },
+            {
+              "id": "csp-j-1-4",
+              "parentId": "csp-j-1",
+              "name": "单层循环、累计与极值",
+              "sortOrder": 3,
+              "description": "",
+              "metadata": {
+                "number": "1.4",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "B2054",
+                  "title": "求平均年龄",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2057",
+                  "title": "最高的分数",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2058",
+                  "title": "奥运奖牌计数",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2059",
+                  "title": "奇数求和",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2060",
+                  "title": "满足条件的数累加",
+                  "sortOrder": 4
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2061",
+                  "title": "整数的个数",
+                  "sortOrder": 5
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2062",
+                  "title": "乘方计算",
+                  "sortOrder": 6
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2063",
+                  "title": "人口增长问题",
+                  "sortOrder": 7
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1035",
+                  "title": "[NOIP 2002 普及组] 级数求和",
+                  "sortOrder": 8
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1423",
+                  "title": "小玉在游泳",
+                  "sortOrder": 9
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2065",
+                  "title": "鸡尾酒疗法",
+                  "sortOrder": 10
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2066",
+                  "title": "救援",
+                  "sortOrder": 11
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2067",
+                  "title": "药房管理",
+                  "sortOrder": 12
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2076",
+                  "title": "球弹跳高度的计算",
+                  "sortOrder": 13
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2070",
+                  "title": "计算分数加减表达式的值",
+                  "sortOrder": 14
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2069",
+                  "title": "求分数序列和",
+                  "sortOrder": 15
+                }
+              ],
+              "children": []
+            },
+            {
+              "id": "csp-j-1-5",
+              "parentId": "csp-j-1",
+              "name": "多层循环与数位处理",
+              "sortOrder": 4,
+              "description": "",
+              "metadata": {
+                "number": "1.5",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "B2083",
+                  "title": "画矩形",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2028",
+                  "title": "反向输出一个三位数",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2078",
+                  "title": "含 k 个 3 的数",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2081",
+                  "title": "与 7 无关的数",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2082",
+                  "title": "数字统计",
+                  "sortOrder": 4
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2086",
+                  "title": "不定方程求解",
+                  "sortOrder": 5
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2152",
+                  "title": "分离整数的各个数",
+                  "sortOrder": 6
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2154",
+                  "title": "数 1 的个数",
+                  "sortOrder": 7
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1151",
+                  "title": "子数整数",
+                  "sortOrder": 8
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1980",
+                  "title": "[NOIP 2013 普及组] 计数问题",
+                  "sortOrder": 9
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1428",
+                  "title": "小鱼比可爱",
+                  "sortOrder": 10
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P5726",
+                  "title": "【深基4.习9】打分",
+                  "sortOrder": 11
+                }
+              ],
+              "children": []
+            },
+            {
+              "id": "csp-j-1-6",
+              "parentId": "csp-j-1",
+              "name": "一维数组与计数桶",
+              "sortOrder": 5,
+              "description": "",
+              "metadata": {
+                "number": "1.6",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "B2087",
+                  "title": "与指定数字相同的数的个数",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2089",
+                  "title": "数组逆序重存放",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2093",
+                  "title": "查找特定的值",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2088",
+                  "title": "计算书费",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2090",
+                  "title": "年龄与疾病",
+                  "sortOrder": 4
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2091",
+                  "title": "向量点积计算",
+                  "sortOrder": 5
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2092",
+                  "title": "开关灯",
+                  "sortOrder": 6
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2094",
+                  "title": "不与最大数相同的数字之和",
+                  "sortOrder": 7
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2096",
+                  "title": "直方图",
+                  "sortOrder": 8
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2097",
+                  "title": "最长平台",
+                  "sortOrder": 9
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2098",
+                  "title": "整数去重",
+                  "sortOrder": 10
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1047",
+                  "title": "[NOIP 2005 普及组] 校门外的树",
+                  "sortOrder": 11
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1161",
+                  "title": "开灯",
+                  "sortOrder": 12
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1152",
+                  "title": "欢乐的跳",
+                  "sortOrder": 13
+                }
+              ],
+              "children": []
+            },
+            {
+              "id": "csp-j-1-7",
+              "parentId": "csp-j-1",
+              "name": "二维数组与矩阵模拟",
+              "sortOrder": 6,
+              "description": "",
+              "metadata": {
+                "number": "1.7",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "B2099",
+                  "title": "矩阵交换行",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2104",
+                  "title": "矩阵加法",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2106",
+                  "title": "矩阵转置",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2100",
+                  "title": "同行列对角线的格",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2101",
+                  "title": "计算矩阵边缘元素之和",
+                  "sortOrder": 4
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2103",
+                  "title": "图像相似度",
+                  "sortOrder": 5
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2107",
+                  "title": "图像旋转",
+                  "sortOrder": 6
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2108",
+                  "title": "图像模糊处理",
+                  "sortOrder": 7
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2102",
+                  "title": "计算鞍点",
+                  "sortOrder": 8
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2105",
+                  "title": "矩阵乘法",
+                  "sortOrder": 9
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1789",
+                  "title": "【Mc生存】插火把",
+                  "sortOrder": 10
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P5731",
+                  "title": "【深基5.习6】蛇形方阵",
+                  "sortOrder": 11
+                }
+              ],
+              "children": []
+            },
+            {
+              "id": "csp-j-1-8",
+              "parentId": "csp-j-1",
+              "name": "字符串处理",
+              "sortOrder": 7,
+              "description": "",
+              "metadata": {
+                "number": "1.8",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "B2109",
+                  "title": "统计数字字符个数",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2124",
+                  "title": "判断字符串是否为回文",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1914",
+                  "title": "小书童——凯撒密码",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1055",
+                  "title": "[NOIP 2008 普及组] ISBN 号码",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1308",
+                  "title": "[NOIP 2011 普及组] 统计单词数",
+                  "sortOrder": 4
+                }
+              ],
+              "children": [
+                {
+                  "id": "csp-j-1-8-1",
+                  "parentId": "csp-j-1-8",
+                  "name": "字符、ASCII 与简单变换",
+                  "sortOrder": 0,
+                  "description": "",
+                  "metadata": {
+                    "number": "1.8.1",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2017",
+                      "title": "打印 ASCII 码",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2018",
+                      "title": "打印字符",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2038",
+                      "title": "奇偶 ASCII 值判断",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P5704",
+                      "title": "【深基2.例6】字母转换",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P5733",
+                      "title": "【深基6.例1】自动修正",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2114",
+                      "title": "配对碱基链",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2115",
+                      "title": "密码翻译",
+                      "sortOrder": 6
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2113",
+                      "title": "输出亲朋字符串",
+                      "sortOrder": 7
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2117",
+                      "title": "整理药名",
+                      "sortOrder": 8
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2116",
+                      "title": "加密的病历单",
+                      "sortOrder": 9
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1200",
+                      "title": "[USACO1.1] 你的飞碟在这儿 Your Ride Is Here",
+                      "sortOrder": 10
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1079",
+                      "title": "[NOIP 2012 提高组] Vigenère 密码",
+                      "sortOrder": 11
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "id": "csp-j-1-8-2",
+                  "parentId": "csp-j-1-8",
+                  "name": "字符串统计、查找与匹配",
+                  "sortOrder": 1,
+                  "description": "",
+                  "metadata": {
+                    "number": "1.8.2",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2118",
+                      "title": "验证子串",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2120",
+                      "title": "单词的长度",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2110",
+                      "title": "找第一个只出现一次的字符",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2111",
+                      "title": "基因相关性",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2119",
+                      "title": "删除单词后缀",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2121",
+                      "title": "最长最短单词",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2126",
+                      "title": "连续出现的字符",
+                      "sortOrder": 6
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2155",
+                      "title": "合法 C 标识符",
+                      "sortOrder": 7
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1125",
+                      "title": "[NOIP 2008 提高组] 笨小猴",
+                      "sortOrder": 8
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1598",
+                      "title": "[USACO03FEB] 垂直柱状图 Vertical Histogram",
+                      "sortOrder": 9
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1308",
+                      "title": "[NOIP 2011 普及组] 统计单词数",
+                      "sortOrder": 10
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1071",
+                      "title": "[NOIP 2009 提高组] 潜伏者",
+                      "sortOrder": 11
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "id": "csp-j-1-8-3",
+                  "parentId": "csp-j-1-8",
+                  "name": "分割、编码与规则解析",
+                  "sortOrder": 2,
+                  "description": "",
+                  "metadata": {
+                    "number": "1.8.3",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2122",
+                      "title": "单词翻转",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2123",
+                      "title": "字符串 p 型编码",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2135",
+                      "title": "单词替换",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1321",
+                      "title": "单词覆盖还原",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1319",
+                      "title": "压缩技术",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1320",
+                      "title": "压缩技术（续集版）",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1553",
+                      "title": "数字反转（升级版）",
+                      "sortOrder": 6
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1957",
+                      "title": "口算练习题",
+                      "sortOrder": 7
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1098",
+                      "title": "[NOIP 2007 提高组] 字符串的展开",
+                      "sortOrder": 8
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1022",
+                      "title": "[NOIP 2000 普及组] 计算器的改良",
+                      "sortOrder": 9
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "csp-j-1-9",
+              "parentId": "csp-j-1",
+              "name": "函数、作用域与模块化",
+              "sortOrder": 8,
+              "description": "",
+              "metadata": {
+                "number": "1.9",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "B2129",
+                  "title": "最大数 max(x,y,z)",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2145",
+                  "title": "digit 函数",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2147",
+                  "title": "求 f(x,n)",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2148",
+                  "title": "再求 f(x,n)",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2149",
+                  "title": "求三角形面积",
+                  "sortOrder": 4
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2150",
+                  "title": "判断闰年",
+                  "sortOrder": 5
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P5735",
+                  "title": "【深基7.例1】距离函数",
+                  "sortOrder": 6
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P5737",
+                  "title": "【深基7.例3】闰年展示",
+                  "sortOrder": 7
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P5738",
+                  "title": "【深基7.例4】歌唱比赛",
+                  "sortOrder": 8
+                }
+              ],
+              "children": []
+            },
+            {
+              "id": "csp-j-1-10",
+              "parentId": "csp-j-1",
+              "name": "结构体、指针、引用与文件读写",
+              "sortOrder": 9,
+              "description": "",
+              "metadata": {
+                "number": "1.10",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "B2125",
+                  "title": "最高分数的学生姓名",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2131",
+                  "title": "甲流病人初筛",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P5742",
+                  "title": "【深基7.例11】评等级",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P5744",
+                  "title": "【深基7.习9】培训",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2159",
+                  "title": "成绩排序",
+                  "sortOrder": 4
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1104",
+                  "title": "生日",
+                  "sortOrder": 5
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1051",
+                  "title": "[NOIP 2005 提高组] 谁拿了最多奖学金",
+                  "sortOrder": 6
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1068",
+                  "title": "[NOIP 2009 普及组] 分数线划定",
+                  "sortOrder": 7
+                }
+              ],
+              "children": []
+            },
+            {
+              "id": "csp-j-1-11",
+              "parentId": "csp-j-1",
+              "name": "位运算与布尔运算",
+              "sortOrder": 10,
+              "description": "",
+              "metadata": {
+                "number": "1.11",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "B2140",
+                  "title": "二进制分类",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P5660",
+                  "title": "[CSP-J 2019] 数字游戏",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1100",
+                  "title": "高低位交换",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1469",
+                  "title": "找筷子",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P7071",
+                  "title": "[CSP-J 2020] 优秀的拆分",
+                  "sortOrder": 4
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1582",
+                  "title": "倒水",
+                  "sortOrder": 5
+                }
+              ],
+              "children": []
+            }
+          ]
         },
         {
-          "id": "csp-j-dp",
-          "name": "动态规划",
+          "id": "csp-j-2",
+          "parentId": "csp-j",
+          "name": "基础算法思想",
           "sortOrder": 1,
-          "problems": [{ "oj": "luogu", "problemId": "P1003", "sortOrder": 0 }],
-          "children": []
+          "description": "",
+          "metadata": {
+            "number": "2",
+            "source": "CSP-J.txt"
+          },
+          "problems": [
+            {
+              "oj": "luogu",
+              "problemId": "P1046",
+              "title": "[NOIP 2005 普及组] 陶陶摘苹果",
+              "sortOrder": 0
+            },
+            {
+              "oj": "luogu",
+              "problemId": "P1008",
+              "title": "[NOIP 1998 普及组] 三连击",
+              "sortOrder": 1
+            },
+            {
+              "oj": "luogu",
+              "problemId": "P1059",
+              "title": "[NOIP 2006 普及组] 明明的随机数",
+              "sortOrder": 2
+            },
+            {
+              "oj": "luogu",
+              "problemId": "P1223",
+              "title": "排队接水",
+              "sortOrder": 3
+            },
+            {
+              "oj": "luogu",
+              "problemId": "P2249",
+              "title": "【深基13.例1】查找",
+              "sortOrder": 4
+            },
+            {
+              "oj": "luogu",
+              "problemId": "P1614",
+              "title": "爱与愁的心痛",
+              "sortOrder": 5
+            }
+          ],
+          "children": [
+            {
+              "id": "csp-j-2-1",
+              "parentId": "csp-j-2",
+              "name": "模拟",
+              "sortOrder": 0,
+              "description": "",
+              "metadata": {
+                "number": "2.1",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "P1425",
+                  "title": "小鱼的游泳时间",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1085",
+                  "title": "[NOIP 2004 普及组] 不高兴的津津",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1089",
+                  "title": "[NOIP 2004 提高组] 津津的储蓄计划",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1042",
+                  "title": "[NOIP 2003 普及组] 乒乓球",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1563",
+                  "title": "[NOIP 2016 提高组] 玩具谜题",
+                  "sortOrder": 4
+                }
+              ],
+              "children": [
+                {
+                  "id": "csp-j-2-1-1",
+                  "parentId": "csp-j-2-1",
+                  "name": "时间、日期与周期",
+                  "sortOrder": 0,
+                  "description": "",
+                  "metadata": {
+                    "number": "2.1.1",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1425",
+                      "title": "小鱼的游泳时间",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1424",
+                      "title": "小鱼的航程（改进版）",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P5711",
+                      "title": "【深基3.例3】闰年判断",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P5716",
+                      "title": "【深基3.例9】月份天数",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1615",
+                      "title": "西游记公司",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1202",
+                      "title": "[USACO1.1] 黑色星期五 Friday the Thirteenth",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P2010",
+                      "title": "[NOIP 2016 普及组] 回文日期",
+                      "sortOrder": 6
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "id": "csp-j-2-1-2",
+                  "parentId": "csp-j-2-1",
+                  "name": "过程模拟与多条件状态",
+                  "sortOrder": 1,
+                  "description": "",
+                  "metadata": {
+                    "number": "2.1.2",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1085",
+                      "title": "[NOIP 2004 普及组] 不高兴的津津",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1089",
+                      "title": "[NOIP 2004 提高组] 津津的储蓄计划",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1150",
+                      "title": "Peter 的烟",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1190",
+                      "title": "[NOIP 2010 普及组] 接水问题",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1426",
+                      "title": "小鱼会有危险吗",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1563",
+                      "title": "[NOIP 2016 提高组] 玩具谜题",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1042",
+                      "title": "[NOIP 2003 普及组] 乒乓球",
+                      "sortOrder": 6
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1518",
+                      "title": "[USACO2.4] 两只塔姆沃斯牛 The Tamworth Two",
+                      "sortOrder": 7
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1065",
+                      "title": "[NOIP 2006 提高组] 作业调度方案",
+                      "sortOrder": 8
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "id": "csp-j-2-1-3",
+                  "parentId": "csp-j-2-1",
+                  "name": "图形、棋盘与复杂规则",
+                  "sortOrder": 2,
+                  "description": "",
+                  "metadata": {
+                    "number": "2.1.3",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1838",
+                      "title": "三子棋I",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1205",
+                      "title": "[USACO1.2] 方块转换 Transformations",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1830",
+                      "title": "轰炸III",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1847",
+                      "title": "轰炸II",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1328",
+                      "title": "[NOIP 2014 提高组] 生活大爆炸版石头剪刀布",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P11228",
+                      "title": "[CSP-J 2024] 地图探险",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P5730",
+                      "title": "【深基5.例10】显示屏",
+                      "sortOrder": 6
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1538",
+                      "title": "迎春舞会之数字舞蹈",
+                      "sortOrder": 7
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1058",
+                      "title": "[NOIP 2008 普及组] 立体图",
+                      "sortOrder": 8
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "csp-j-2-2",
+              "parentId": "csp-j-2",
+              "name": "枚举",
+              "sortOrder": 1,
+              "description": "",
+              "metadata": {
+                "number": "2.2",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "B2086",
+                  "title": "不定方程求解",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1008",
+                  "title": "[NOIP 1998 普及组] 三连击",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1036",
+                  "title": "[NOIP 2002 普及组] 选数",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1149",
+                  "title": "[NOIP 2008 提高组] 火柴棒等式",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P2038",
+                  "title": "[NOIP 2014 提高组] 无线网络发射器选址",
+                  "sortOrder": 4
+                }
+              ],
+              "children": [
+                {
+                  "id": "csp-j-2-2-1",
+                  "parentId": "csp-j-2-2",
+                  "name": "枚举变量与缩小枚举范围",
+                  "sortOrder": 0,
+                  "description": "",
+                  "metadata": {
+                    "number": "2.2.1",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2086",
+                      "title": "不定方程求解",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2071",
+                      "title": "余数相同问题",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2072",
+                      "title": "分苹果",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1008",
+                      "title": "[NOIP 1998 普及组] 三连击",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1618",
+                      "title": "三连击（升级版）",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P2089",
+                      "title": "烤鸡",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1149",
+                      "title": "[NOIP 2008 提高组] 火柴棒等式",
+                      "sortOrder": 6
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1211",
+                      "title": "[USACO1.3] 牛式 Prime Cryptarithm",
+                      "sortOrder": 7
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1214",
+                      "title": "[USACO1.4] 等差数列 Arithmetic Progressions",
+                      "sortOrder": 8
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P2038",
+                      "title": "[NOIP 2014 提高组] 无线网络发射器选址",
+                      "sortOrder": 9
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "id": "csp-j-2-2-2",
+                  "parentId": "csp-j-2-2",
+                  "name": "枚举答案、位置与组合",
+                  "sortOrder": 1,
+                  "description": "",
+                  "metadata": {
+                    "number": "2.2.2",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1151",
+                      "title": "子数整数",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1554",
+                      "title": "[USACO06DEC] 梦中的统计 Dream Counting B",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1548",
+                      "title": "[NOIP 1997 普及组] 棋盘问题",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1217",
+                      "title": "[USACO1.5] 回文质数 Prime Palindromes",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1555",
+                      "title": "[USACO11NOV] 尴尬的数字 Awkward Digits B",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1203",
+                      "title": "[IOI 1993 / USACO1.1] 坏掉的项链 Broken Necklace",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1158",
+                      "title": "[NOIP 2010 普及组] 导弹拦截",
+                      "sortOrder": 6
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1697",
+                      "title": "[USACO18JAN] Lifeguards B",
+                      "sortOrder": 7
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "csp-j-2-3",
+              "parentId": "csp-j-2",
+              "name": "排序",
+              "sortOrder": 2,
+              "description": "",
+              "metadata": {
+                "number": "2.3",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "B2158",
+                  "title": "谁考了第 k 名",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2159",
+                  "title": "成绩排序",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1059",
+                  "title": "[NOIP 2006 普及组] 明明的随机数",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1093",
+                  "title": "[NOIP 2007 普及组] 奖学金",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1309",
+                  "title": "[NOIP 2011 普及组] 瑞士轮",
+                  "sortOrder": 4
+                }
+              ],
+              "children": [
+                {
+                  "id": "csp-j-2-3-1",
+                  "parentId": "csp-j-2-3",
+                  "name": "冒泡、选择、插入与计数排序",
+                  "sortOrder": 0,
+                  "description": "",
+                  "metadata": {
+                    "number": "2.3.1",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2158",
+                      "title": "谁考了第 k 名",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2159",
+                      "title": "成绩排序",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1177",
+                      "title": "【模板】排序",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1271",
+                      "title": "【深基9.例1】选举学生会",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1116",
+                      "title": "车厢重组",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1138",
+                      "title": "第 k 小整数",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1097",
+                      "title": "[NOIP 2007 提高组] 统计数字",
+                      "sortOrder": 6
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1781",
+                      "title": "宇宙总统",
+                      "sortOrder": 7
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P7072",
+                      "title": "[CSP-J 2020] 直播获奖",
+                      "sortOrder": 8
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P7910",
+                      "title": "[CSP-J 2021] 插入排序",
+                      "sortOrder": 9
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "id": "csp-j-2-3-2",
+                  "parentId": "csp-j-2-3",
+                  "name": "结构体排序、自定义比较与去重",
+                  "sortOrder": 1,
+                  "description": "",
+                  "metadata": {
+                    "number": "2.3.2",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1059",
+                      "title": "[NOIP 2006 普及组] 明明的随机数",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1104",
+                      "title": "生日",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2160",
+                      "title": "病人排队",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1093",
+                      "title": "[NOIP 2007 普及组] 奖学金",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1068",
+                      "title": "[NOIP 2009 普及组] 分数线划定",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1051",
+                      "title": "[NOIP 2005 提高组] 谁拿了最多奖学金",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1583",
+                      "title": "魔法照片",
+                      "sortOrder": 6
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1786",
+                      "title": "帮贡排序",
+                      "sortOrder": 7
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1309",
+                      "title": "[NOIP 2011 普及组] 瑞士轮",
+                      "sortOrder": 8
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "csp-j-2-4",
+              "parentId": "csp-j-2",
+              "name": "二分",
+              "sortOrder": 3,
+              "description": "",
+              "metadata": {
+                "number": "2.4",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "P2249",
+                  "title": "【深基13.例1】查找",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2167",
+                  "title": "查找最后一个出现的位置",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1678",
+                  "title": "烦恼的高考志愿",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1873",
+                  "title": "[COCI 2011/2012 #5] EKO / 砍树",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1182",
+                  "title": "数列分段 Section II",
+                  "sortOrder": 4
+                }
+              ],
+              "children": [
+                {
+                  "id": "csp-j-2-4-1",
+                  "parentId": "csp-j-2-4",
+                  "name": "有序表查找与边界",
+                  "sortOrder": 0,
+                  "description": "",
+                  "metadata": {
+                    "number": "2.4.1",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2166",
+                      "title": "查找不重复元素出现的位置",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P2249",
+                      "title": "【深基13.例1】查找",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2167",
+                      "title": "查找最后一个出现的位置",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1918",
+                      "title": "保龄球",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1571",
+                      "title": "眼红的 Medusa",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1678",
+                      "title": "烦恼的高考志愿",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1102",
+                      "title": "A-B 数对",
+                      "sortOrder": 6
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1296",
+                      "title": "奶牛的耳语",
+                      "sortOrder": 7
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "id": "csp-j-2-4-2",
+                  "parentId": "csp-j-2-4",
+                  "name": "二分答案与判定函数",
+                  "sortOrder": 1,
+                  "description": "",
+                  "metadata": {
+                    "number": "2.4.2",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "B3627",
+                      "title": "立方根",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1873",
+                      "title": "[COCI 2011/2012 #5] EKO / 砍树",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1577",
+                      "title": "切绳子",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1824",
+                      "title": "[USACO05FEB] 进击的奶牛 Aggressive Cows G",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1182",
+                      "title": "数列分段 Section II",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1163",
+                      "title": "银行贷款",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1314",
+                      "title": "[NOIP 2011 提高组] 聪明的质监员",
+                      "sortOrder": 6
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1083",
+                      "title": "[NOIP 2012 提高组] 借教室",
+                      "sortOrder": 7
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "csp-j-2-5",
+              "parentId": "csp-j-2",
+              "name": "贪心",
+              "sortOrder": 4,
+              "description": "",
+              "metadata": {
+                "number": "2.5",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "P2240",
+                  "title": "【深基12.例1】部分背包问题",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1223",
+                  "title": "排队接水",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1094",
+                  "title": "[NOIP 2007 普及组] 纪念品分组",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1803",
+                  "title": "凌乱的yyy / 线段覆盖",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1969",
+                  "title": "[NOIP 2013 提高组] 积木大赛",
+                  "sortOrder": 4
+                }
+              ],
+              "children": [
+                {
+                  "id": "csp-j-2-5-1",
+                  "parentId": "csp-j-2-5",
+                  "name": "排序贪心与局部交换",
+                  "sortOrder": 0,
+                  "description": "",
+                  "metadata": {
+                    "number": "2.5.1",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "P2240",
+                      "title": "【深基12.例1】部分背包问题",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1223",
+                      "title": "排队接水",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1478",
+                      "title": "陶陶摘苹果（升级版）",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1208",
+                      "title": "[USACO1.3] 混合牛奶 Mixing Milk",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1094",
+                      "title": "[NOIP 2007 普及组] 纪念品分组",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1086",
+                      "title": "[NOIP 2004 普及组] 花生采摘",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1012",
+                      "title": "[NOIP 1998 提高组] 拼数",
+                      "sortOrder": 6
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1842",
+                      "title": "[USACO05NOV] 奶牛玩杂技",
+                      "sortOrder": 7
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "id": "csp-j-2-5-2",
+                  "parentId": "csp-j-2-5",
+                  "name": "区间、分组与覆盖",
+                  "sortOrder": 1,
+                  "description": "",
+                  "metadata": {
+                    "number": "2.5.2",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1803",
+                      "title": "凌乱的yyy / 线段覆盖",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1181",
+                      "title": "数列分段 Section I",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1204",
+                      "title": "[USACO1.2] 挤牛奶 Milking Cows",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1209",
+                      "title": "[USACO1.3] 修理牛棚 Barn Repair",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1094",
+                      "title": "[NOIP 2007 普及组] 纪念品分组",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1007",
+                      "title": "独木桥",
+                      "sortOrder": 5
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "id": "csp-j-2-5-3",
+                  "parentId": "csp-j-2-5",
+                  "name": "资源、序列与构造",
+                  "sortOrder": 2,
+                  "description": "",
+                  "metadata": {
+                    "number": "2.5.3",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1094",
+                      "title": "[NOIP 2007 普及组] 纪念品分组",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1031",
+                      "title": "[NOIP 2002 提高组] 均分纸牌",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1106",
+                      "title": "删数问题",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1230",
+                      "title": "智力大冲浪",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1969",
+                      "title": "[NOIP 2013 提高组] 积木大赛",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P9749",
+                      "title": "[CSP-J 2023] 公路",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P11229",
+                      "title": "[CSP-J 2024] 小木棍",
+                      "sortOrder": 6
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "csp-j-2-6",
+              "parentId": "csp-j-2",
+              "name": "递推、递归与倍增",
+              "sortOrder": 5,
+              "description": "",
+              "metadata": {
+                "number": "2.6",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "B2064",
+                  "title": "斐波那契数列",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P5739",
+                  "title": "【深基7.例7】计算阶乘",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1028",
+                  "title": "[NOIP 2001 普及组] 数的计算",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1010",
+                  "title": "[NOIP 1998 普及组] 幂次方",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1226",
+                  "title": "【模板】快速幂",
+                  "sortOrder": 4
+                }
+              ],
+              "children": [
+                {
+                  "id": "csp-j-2-6-1",
+                  "parentId": "csp-j-2-6",
+                  "name": "递推关系与逆向还原",
+                  "sortOrder": 0,
+                  "description": "",
+                  "metadata": {
+                    "number": "2.6.1",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2064",
+                      "title": "斐波那契数列",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2607",
+                      "title": "【深基1.例10】简单的猴子吃桃",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P5743",
+                      "title": "【深基7.习8】猴子吃桃",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1720",
+                      "title": "月落乌啼算钱（斐波那契数列）",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1634",
+                      "title": "禽兽的传染病",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1011",
+                      "title": "[NOIP 1998 提高组] 车站",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1028",
+                      "title": "[NOIP 2001 普及组] 数的计算",
+                      "sortOrder": 6
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1192",
+                      "title": "台阶问题",
+                      "sortOrder": 7
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1096",
+                      "title": "[NOIP 2007 普及组] Hanoi 双塔问题",
+                      "sortOrder": 8
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "id": "csp-j-2-6-2",
+                  "parentId": "csp-j-2-6",
+                  "name": "递归分解与递归输出",
+                  "sortOrder": 1,
+                  "description": "",
+                  "metadata": {
+                    "number": "2.6.2",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "P5739",
+                      "title": "【深基7.例7】计算阶乘",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2146",
+                      "title": "Hermite 多项式",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2144",
+                      "title": "阿克曼（Ackermann）函数",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1028",
+                      "title": "[NOIP 2001 普及组] 数的计算",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1010",
+                      "title": "[NOIP 1998 普及组] 幂次方",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1928",
+                      "title": "外星密码",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1498",
+                      "title": "南蛮图腾",
+                      "sortOrder": 6
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1228",
+                      "title": "地毯填补问题",
+                      "sortOrder": 7
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "id": "csp-j-2-6-3",
+                  "parentId": "csp-j-2-6",
+                  "name": "倍增思想与快速幂",
+                  "sortOrder": 2,
+                  "description": "",
+                  "metadata": {
+                    "number": "2.6.3",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1226",
+                      "title": "【模板】快速幂",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1965",
+                      "title": "[NOIP 2013 提高组] 转圈游戏",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1630",
+                      "title": "求和",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P3083",
+                      "title": "[USACO13OPEN] Luxury River Cruise S",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P6148",
+                      "title": "[USACO20FEB] Swapity Swapity Swap S",
+                      "sortOrder": 4
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "csp-j-2-7",
+              "parentId": "csp-j-2",
+              "name": "前缀和与差分",
+              "sortOrder": 6,
+              "description": "",
+              "metadata": {
+                "number": "2.7",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "B3612",
+                  "title": "【深进1.例1】求区间和",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1614",
+                  "title": "爱与愁的心痛",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P2004",
+                  "title": "领地选择",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P2367",
+                  "title": "语文成绩",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P3397",
+                  "title": "地毯",
+                  "sortOrder": 4
+                }
+              ],
+              "children": [
+                {
+                  "id": "csp-j-2-7-1",
+                  "parentId": "csp-j-2-7",
+                  "name": "一维前缀和与区间统计",
+                  "sortOrder": 0,
+                  "description": "",
+                  "metadata": {
+                    "number": "2.7.1",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "B3612",
+                      "title": "【深进1.例1】求区间和",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1614",
+                      "title": "爱与愁的心痛",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P5638",
+                      "title": "【CSGRound2】光骓者的荣耀",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1865",
+                      "title": "A % B Problem",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1115",
+                      "title": "最大子段和",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P3131",
+                      "title": "[USACO16JAN] Subsequences Summing to Sevens S",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1114",
+                      "title": "“非常男女”计划",
+                      "sortOrder": 6
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1311",
+                      "title": "[NOIP 2011 提高组] 选择客栈",
+                      "sortOrder": 7
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "id": "csp-j-2-7-2",
+                  "parentId": "csp-j-2-7",
+                  "name": "二维前缀和",
+                  "sortOrder": 1,
+                  "description": "",
+                  "metadata": {
+                    "number": "2.7.2",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "P2004",
+                      "title": "领地选择",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1387",
+                      "title": "最大正方形",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P2038",
+                      "title": "[NOIP 2014 提高组] 无线网络发射器选址",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P2280",
+                      "title": "[HNOI2003] 激光炸弹",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1719",
+                      "title": "最大加权矩形",
+                      "sortOrder": 4
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "id": "csp-j-2-7-3",
+                  "parentId": "csp-j-2-7",
+                  "name": "差分与离线区间修改",
+                  "sortOrder": 2,
+                  "description": "",
+                  "metadata": {
+                    "number": "2.7.3",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "P2367",
+                      "title": "语文成绩",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P3397",
+                      "title": "地毯",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1047",
+                      "title": "[NOIP 2005 普及组] 校门外的树",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P4552",
+                      "title": "[Poetize6] IncDec Sequence",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1083",
+                      "title": "[NOIP 2012 提高组] 借教室",
+                      "sortOrder": 4
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            }
+          ]
         },
         {
-          "id": "csp-j-search",
-          "name": "搜索",
+          "id": "csp-j-3",
+          "parentId": "csp-j",
+          "name": "数学与数论",
           "sortOrder": 2,
-          "problems": [{ "oj": "luogu", "problemId": "P1004", "sortOrder": 0 }],
-          "children": []
+          "description": "",
+          "metadata": {
+            "number": "3",
+            "source": "CSP-J.txt"
+          },
+          "problems": [
+            {
+              "oj": "luogu",
+              "problemId": "B3634",
+              "title": "最大公约数和最小公倍数",
+              "sortOrder": 0
+            },
+            {
+              "oj": "luogu",
+              "problemId": "B2143",
+              "title": "进制转换",
+              "sortOrder": 1
+            },
+            {
+              "oj": "luogu",
+              "problemId": "P5736",
+              "title": "【深基7.例2】质数筛",
+              "sortOrder": 2
+            },
+            {
+              "oj": "luogu",
+              "problemId": "P5732",
+              "title": "【深基5.习7】杨辉三角",
+              "sortOrder": 3
+            },
+            {
+              "oj": "luogu",
+              "problemId": "P1601",
+              "title": "高精度加法",
+              "sortOrder": 4
+            }
+          ],
+          "children": [
+            {
+              "id": "csp-j-3-1",
+              "parentId": "csp-j-3",
+              "name": "整数、整除与初等数论",
+              "sortOrder": 0,
+              "description": "",
+              "metadata": {
+                "number": "3.1",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "B2127",
+                  "title": "求正整数 2 和 n 之间的完全数",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1075",
+                  "title": "[NOIP 2012 普及组] 质因数分解",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B3634",
+                  "title": "最大公约数和最小公倍数",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1304",
+                  "title": "哥德巴赫猜想",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1865",
+                  "title": "A % B Problem",
+                  "sortOrder": 4
+                }
+              ],
+              "children": [
+                {
+                  "id": "csp-j-3-1-1",
+                  "parentId": "csp-j-3-1",
+                  "name": "因数、倍数与质因数分解",
+                  "sortOrder": 0,
+                  "description": "",
+                  "metadata": {
+                    "number": "3.1.1",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2127",
+                      "title": "求正整数 2 和 n 之间的完全数",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2084",
+                      "title": "质因数分解",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1075",
+                      "title": "[NOIP 2012 普及组] 质因数分解",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2138",
+                      "title": "最大质因子序列",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P2043",
+                      "title": "质因子分解",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1403",
+                      "title": "[AHOI2005] 约数研究",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1069",
+                      "title": "[NOIP 2009 普及组] 细胞分裂",
+                      "sortOrder": 6
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "id": "csp-j-3-1-2",
+                  "parentId": "csp-j-3-1",
+                  "name": "素数判定",
+                  "sortOrder": 1,
+                  "description": "",
+                  "metadata": {
+                    "number": "3.1.2",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2137",
+                      "title": "判决素数个数",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2085",
+                      "title": "第 n 小的质数",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2128",
+                      "title": "素数个数",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2132",
+                      "title": "素数对",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2134",
+                      "title": "质数的和与积",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2136",
+                      "title": "素数回文数的个数",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2139",
+                      "title": "区间内的真素数",
+                      "sortOrder": 6
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1304",
+                      "title": "哥德巴赫猜想",
+                      "sortOrder": 7
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1579",
+                      "title": "哥德巴赫猜想（升级版）",
+                      "sortOrder": 8
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1217",
+                      "title": "[USACO1.5] 回文质数 Prime Palindromes",
+                      "sortOrder": 9
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "id": "csp-j-3-1-3",
+                  "parentId": "csp-j-3-1",
+                  "name": "埃氏筛与线性筛",
+                  "sortOrder": 2,
+                  "description": "",
+                  "metadata": {
+                    "number": "3.1.3",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "P5736",
+                      "title": "【深基7.例2】质数筛",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P3383",
+                      "title": "【模板】线性筛素数",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P5723",
+                      "title": "【深基4.例13】质数口袋",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1304",
+                      "title": "哥德巴赫猜想",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1865",
+                      "title": "A % B Problem",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1835",
+                      "title": "素数密度",
+                      "sortOrder": 5
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "id": "csp-j-3-1-4",
+                  "parentId": "csp-j-3-1",
+                  "name": "最大公约数与最小公倍数",
+                  "sortOrder": 3,
+                  "description": "",
+                  "metadata": {
+                    "number": "3.1.4",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "B3634",
+                      "title": "最大公约数和最小公倍数",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1029",
+                      "title": "[NOIP 2001 普及组] 最大公约数和最小公倍数问题",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1888",
+                      "title": "三角函数",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1170",
+                      "title": "兔八哥与猎人",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1572",
+                      "title": "计算分数",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1072",
+                      "title": "[NOIP 2009 提高组] Hankson 的趣味题",
+                      "sortOrder": 5
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "id": "csp-j-3-1-5",
+                  "parentId": "csp-j-3-1",
+                  "name": "模运算、周期与末位",
+                  "sortOrder": 4,
+                  "description": "",
+                  "metadata": {
+                    "number": "3.1.5",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2074",
+                      "title": "计算星期几",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2075",
+                      "title": "幂的末尾",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2073",
+                      "title": "求小数的某一位",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1200",
+                      "title": "[USACO1.1] 你的飞碟在这儿 Your Ride Is Here",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1134",
+                      "title": "[USACO3.2] 阶乘问题",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1965",
+                      "title": "[NOIP 2013 提高组] 转圈游戏",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1630",
+                      "title": "求和",
+                      "sortOrder": 6
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "csp-j-3-2",
+              "parentId": "csp-j-3",
+              "name": "进制与表示",
+              "sortOrder": 1,
+              "description": "",
+              "metadata": {
+                "number": "3.2",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "B2161",
+                  "title": "十进制转二进制",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2162",
+                  "title": "二进制转十进制",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2143",
+                  "title": "进制转换",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B3619",
+                  "title": "10 进制转 x 进制",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B3620",
+                  "title": "x 进制转 10 进制",
+                  "sortOrder": 4
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1143",
+                  "title": "进制转换",
+                  "sortOrder": 5
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2141",
+                  "title": "确定进制",
+                  "sortOrder": 6
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P2084",
+                  "title": "进制转换",
+                  "sortOrder": 7
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1062",
+                  "title": "[NOIP 2006 普及组] 数列",
+                  "sortOrder": 8
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1017",
+                  "title": "[NOIP 2000 提高组] 进制转换",
+                  "sortOrder": 9
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1206",
+                  "title": "[USACO1.2] 回文平方数 Palindromic Squares",
+                  "sortOrder": 10
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1207",
+                  "title": "[USACO1.2] 双重回文数 Dual Palindromes",
+                  "sortOrder": 11
+                }
+              ],
+              "children": []
+            },
+            {
+              "id": "csp-j-3-3",
+              "parentId": "csp-j-3",
+              "name": "初等代数与几何",
+              "sortOrder": 2,
+              "description": "",
+              "metadata": {
+                "number": "3.3",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "B2053",
+                  "title": "求一元二次方程",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2030",
+                  "title": "计算线段长度",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2031",
+                  "title": "计算三角形面积",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1888",
+                  "title": "三角函数",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1024",
+                  "title": "[NOIP 2001 提高组] 一元三次方程求解",
+                  "sortOrder": 4
+                }
+              ],
+              "children": [
+                {
+                  "id": "csp-j-3-3-1",
+                  "parentId": "csp-j-3-3",
+                  "name": "方程、表达式与代数建模",
+                  "sortOrder": 0,
+                  "description": "",
+                  "metadata": {
+                    "number": "3.3.1",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2053",
+                      "title": "求一元二次方程",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2080",
+                      "title": "计算多项式的值",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P2026",
+                      "title": "求一次函数解析式",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1689",
+                      "title": "方程求解",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1024",
+                      "title": "[NOIP 2001 提高组] 一元三次方程求解",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1022",
+                      "title": "[NOIP 2000 普及组] 计算器的改良",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P8814",
+                      "title": "[CSP-J 2022] 解密",
+                      "sortOrder": 6
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P9750",
+                      "title": "[CSP-J 2023] 一元二次方程",
+                      "sortOrder": 7
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "id": "csp-j-3-3-2",
+                  "parentId": "csp-j-3-3",
+                  "name": "平面几何与面积计数",
+                  "sortOrder": 1,
+                  "description": "",
+                  "metadata": {
+                    "number": "3.3.2",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2030",
+                      "title": "计算线段长度",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2031",
+                      "title": "计算三角形面积",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2051",
+                      "title": "点和正方形的关系",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P5708",
+                      "title": "【深基2.习2】三角形面积",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1548",
+                      "title": "[NOIP 1997 普及组] 棋盘问题",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1183",
+                      "title": "多边形的面积",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1665",
+                      "title": "正方形计数",
+                      "sortOrder": 6
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1158",
+                      "title": "[NOIP 2010 普及组] 导弹拦截",
+                      "sortOrder": 7
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "csp-j-3-4",
+              "parentId": "csp-j-3",
+              "name": "集合与排列组合",
+              "sortOrder": 3,
+              "description": "",
+              "metadata": {
+                "number": "3.4",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "B3632",
+                  "title": "集合运算 1",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1157",
+                  "title": "组合的输出",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1706",
+                  "title": "全排列问题",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P5732",
+                  "title": "【深基5.习7】杨辉三角",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1044",
+                  "title": "[NOIP 2003 普及组] 栈",
+                  "sortOrder": 4
+                }
+              ],
+              "children": [
+                {
+                  "id": "csp-j-3-4-1",
+                  "parentId": "csp-j-3-4",
+                  "name": "集合、去重与集合运算",
+                  "sortOrder": 0,
+                  "description": "",
+                  "metadata": {
+                    "number": "3.4.1",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "B3632",
+                      "title": "集合运算 1",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1059",
+                      "title": "[NOIP 2006 普及组] 明明的随机数",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2098",
+                      "title": "整数去重",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1138",
+                      "title": "第 k 小整数",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1571",
+                      "title": "眼红的 Medusa",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B3633",
+                      "title": "集合运算 2",
+                      "sortOrder": 5
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "id": "csp-j-3-4-2",
+                  "parentId": "csp-j-3-4",
+                  "name": "加乘原理、排列与组合",
+                  "sortOrder": 1,
+                  "description": "",
+                  "metadata": {
+                    "number": "3.4.2",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1157",
+                      "title": "组合的输出",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1706",
+                      "title": "全排列问题",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B3621",
+                      "title": "枚举元组",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1548",
+                      "title": "[NOIP 1997 普及组] 棋盘问题",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1246",
+                      "title": "[ECNA 1995] 编码",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1866",
+                      "title": "编号",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1466",
+                      "title": "[USACO2.2] 集合 Subset Sums",
+                      "sortOrder": 6
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "id": "csp-j-3-4-3",
+                  "parentId": "csp-j-3-4",
+                  "name": "杨辉三角与组合递推",
+                  "sortOrder": 2,
+                  "description": "",
+                  "metadata": {
+                    "number": "3.4.3",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "P5732",
+                      "title": "【深基5.习7】杨辉三角",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2164",
+                      "title": "组合数问题",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1044",
+                      "title": "[NOIP 2003 普及组] 栈",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1595",
+                      "title": "信封问题",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1313",
+                      "title": "[NOIP 2011 提高组] 计算系数",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P2822",
+                      "title": "[NOIP 2016 提高组] 组合数问题",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1118",
+                      "title": "[USACO06FEB] Backward Digit Sums G/S",
+                      "sortOrder": 6
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "csp-j-3-5",
+              "parentId": "csp-j-3",
+              "name": "高精度运算",
+              "sortOrder": 4,
+              "description": "",
+              "metadata": {
+                "number": "3.5",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "P1601",
+                  "title": "高精度加法",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P2142",
+                  "title": "高精度减法",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1303",
+                  "title": "A*B Problem",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1480",
+                  "title": "A/B Problem（高精度除法Ⅰ）",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1009",
+                  "title": "[NOIP 1998 普及组] 阶乘之和",
+                  "sortOrder": 4
+                }
+              ],
+              "children": [
+                {
+                  "id": "csp-j-3-5-1",
+                  "parentId": "csp-j-3-5",
+                  "name": "高精度加减与递推应用",
+                  "sortOrder": 0,
+                  "description": "",
+                  "metadata": {
+                    "number": "3.5.1",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1601",
+                      "title": "高精度加法",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P2142",
+                      "title": "高精度减法",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1255",
+                      "title": "数楼梯",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P2437",
+                      "title": "蜜蜂路线",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1604",
+                      "title": "B进制星球",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1015",
+                      "title": "[NOIP 1999 普及组] 回文数",
+                      "sortOrder": 5
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "id": "csp-j-3-5-2",
+                  "parentId": "csp-j-3-5",
+                  "name": "高精度乘法、除单精度与数码",
+                  "sortOrder": 1,
+                  "description": "",
+                  "metadata": {
+                    "number": "3.5.2",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1303",
+                      "title": "A*B Problem",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1480",
+                      "title": "A/B Problem（高精度除法Ⅰ）",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1009",
+                      "title": "[NOIP 1998 普及组] 阶乘之和",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1591",
+                      "title": "阶乘数码",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1096",
+                      "title": "[NOIP 2007 普及组] Hanoi 双塔问题",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1249",
+                      "title": "最大乘积",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1045",
+                      "title": "[NOIP 2003 普及组] 麦森数",
+                      "sortOrder": 6
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            }
+          ]
         },
         {
-          "id": "csp-j-data-structures",
+          "id": "csp-j-4",
+          "parentId": "csp-j",
           "name": "数据结构",
           "sortOrder": 3,
-          "problems": [{ "oj": "luogu", "problemId": "P1005", "sortOrder": 0 }],
-          "children": []
+          "description": "",
+          "metadata": {
+            "number": "4",
+            "source": "CSP-J.txt"
+          },
+          "problems": [
+            {
+              "oj": "luogu",
+              "problemId": "B3631",
+              "title": "单向链表",
+              "sortOrder": 0
+            },
+            {
+              "oj": "luogu",
+              "problemId": "B3614",
+              "title": "【模板】栈",
+              "sortOrder": 1
+            },
+            {
+              "oj": "luogu",
+              "problemId": "B3616",
+              "title": "【模板】队列",
+              "sortOrder": 2
+            },
+            {
+              "oj": "luogu",
+              "problemId": "B3642",
+              "title": "二叉树的遍历",
+              "sortOrder": 3
+            },
+            {
+              "oj": "luogu",
+              "problemId": "P1090",
+              "title": "[NOIP 2004 提高组] 合并果子",
+              "sortOrder": 4
+            }
+          ],
+          "children": [
+            {
+              "id": "csp-j-4-1",
+              "parentId": "csp-j-4",
+              "name": "链表、循环链表与删除模拟",
+              "sortOrder": 0,
+              "description": "",
+              "metadata": {
+                "number": "4.1",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "B3631",
+                  "title": "单向链表",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1996",
+                  "title": "约瑟夫问题",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1160",
+                  "title": "队列安排",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1540",
+                  "title": "[NOIP 2010 提高组] 机器翻译",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P7912",
+                  "title": "[CSP-J 2021] 小熊的果篮",
+                  "sortOrder": 4
+                }
+              ],
+              "children": []
+            },
+            {
+              "id": "csp-j-4-2",
+              "parentId": "csp-j-4",
+              "name": "栈",
+              "sortOrder": 1,
+              "description": "",
+              "metadata": {
+                "number": "4.2",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "B3614",
+                  "title": "【模板】栈",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1739",
+                  "title": "表达式括号匹配",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1449",
+                  "title": "后缀表达式",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1165",
+                  "title": "日志分析",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P4387",
+                  "title": "【深基15.习9】验证栈序列",
+                  "sortOrder": 4
+                }
+              ],
+              "children": [
+                {
+                  "id": "csp-j-4-2-1",
+                  "parentId": "csp-j-4-2",
+                  "name": "栈操作与合法序列",
+                  "sortOrder": 0,
+                  "description": "",
+                  "metadata": {
+                    "number": "4.2.1",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "B3614",
+                      "title": "【模板】栈",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2165",
+                      "title": "括号匹配",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1739",
+                      "title": "表达式括号匹配",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1165",
+                      "title": "日志分析",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P4387",
+                      "title": "【深基15.习9】验证栈序列",
+                      "sortOrder": 4
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "id": "csp-j-4-2-2",
+                  "parentId": "csp-j-4-2",
+                  "name": "表达式与括号结构",
+                  "sortOrder": 1,
+                  "description": "",
+                  "metadata": {
+                    "number": "4.2.2",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2130",
+                      "title": "简单算术表达式求值",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1449",
+                      "title": "后缀表达式",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1981",
+                      "title": "[NOIP 2013 普及组] 表达式求值",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1241",
+                      "title": "括号序列",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P8815",
+                      "title": "[CSP-J 2022] 逻辑表达式",
+                      "sortOrder": 4
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "csp-j-4-3",
+              "parentId": "csp-j-4",
+              "name": "队列与事件窗口",
+              "sortOrder": 2,
+              "description": "",
+              "metadata": {
+                "number": "4.3",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "B3616",
+                  "title": "【模板】队列",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1540",
+                  "title": "[NOIP 2010 提高组] 机器翻译",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1996",
+                  "title": "约瑟夫问题",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P2058",
+                  "title": "[NOIP 2016 普及组] 海港",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P5661",
+                  "title": "[CSP-J 2019] 公交换乘",
+                  "sortOrder": 4
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P2776",
+                  "title": "[SDOI2007] 小组队列",
+                  "sortOrder": 5
+                }
+              ],
+              "children": []
+            },
+            {
+              "id": "csp-j-4-4",
+              "parentId": "csp-j-4",
+              "name": "树与二叉树",
+              "sortOrder": 3,
+              "description": "",
+              "metadata": {
+                "number": "4.4",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "B3642",
+                  "title": "二叉树的遍历",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P4913",
+                  "title": "【深基16.例3】二叉树深度",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2170",
+                  "title": "树上结点深度",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1030",
+                  "title": "[NOIP 2001 普及组] 求先序排列",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1087",
+                  "title": "[NOIP 2004 普及组] FBI 树",
+                  "sortOrder": 4
+                }
+              ],
+              "children": [
+                {
+                  "id": "csp-j-4-4-1",
+                  "parentId": "csp-j-4-4",
+                  "name": "树的存储、遍历与子树统计",
+                  "sortOrder": 0,
+                  "description": "",
+                  "metadata": {
+                    "number": "4.4.1",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2169",
+                      "title": "树的深度优先遍历序列",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2172",
+                      "title": "树的广度优先遍历序列",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2170",
+                      "title": "树上结点深度",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2171",
+                      "title": "结点子树大小",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B3642",
+                      "title": "二叉树的遍历",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1305",
+                      "title": "新二叉树",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P4913",
+                      "title": "【深基16.例3】二叉树深度",
+                      "sortOrder": 6
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1030",
+                      "title": "[NOIP 2001 普及组] 求先序排列",
+                      "sortOrder": 7
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1827",
+                      "title": "[USACO3.4] 美国血统 American Heritage",
+                      "sortOrder": 8
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1087",
+                      "title": "[NOIP 2004 普及组] FBI 树",
+                      "sortOrder": 9
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1229",
+                      "title": "遍历问题",
+                      "sortOrder": 10
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "id": "csp-j-4-4-2",
+                  "parentId": "csp-j-4-4",
+                  "name": "完全二叉树与特殊二叉树",
+                  "sortOrder": 1,
+                  "description": "",
+                  "metadata": {
+                    "number": "4.4.2",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "P4715",
+                      "title": "【深基16.例1】淘汰赛",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P8681",
+                      "title": "[蓝桥杯 2019 省 AB] 完全二叉树的权值",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1090",
+                      "title": "[NOIP 2004 提高组] 合并果子",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1334",
+                      "title": "瑞瑞的木板",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2168",
+                      "title": "【模板】哈夫曼编码",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P5076",
+                      "title": "【深基16.例7】普通二叉树（简化版）",
+                      "sortOrder": 5
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            }
+          ]
         },
         {
-          "id": "csp-j-math",
-          "name": "数学",
+          "id": "csp-j-5",
+          "parentId": "csp-j",
+          "name": "搜索",
           "sortOrder": 4,
-          "problems": [{ "oj": "luogu", "problemId": "P1006", "sortOrder": 0 }],
-          "children": []
+          "description": "",
+          "metadata": {
+            "number": "5",
+            "source": "CSP-J.txt"
+          },
+          "problems": [
+            {
+              "oj": "luogu",
+              "problemId": "B3622",
+              "title": "枚举子集（递归实现指数型枚举）",
+              "sortOrder": 0
+            },
+            {
+              "oj": "luogu",
+              "problemId": "B3625",
+              "title": "迷宫寻路",
+              "sortOrder": 1
+            },
+            {
+              "oj": "luogu",
+              "problemId": "P1036",
+              "title": "[NOIP 2002 普及组] 选数",
+              "sortOrder": 2
+            },
+            {
+              "oj": "luogu",
+              "problemId": "P1443",
+              "title": "马的遍历",
+              "sortOrder": 3
+            },
+            {
+              "oj": "luogu",
+              "problemId": "P1451",
+              "title": "求细胞数量",
+              "sortOrder": 4
+            }
+          ],
+          "children": [
+            {
+              "id": "csp-j-5-1",
+              "parentId": "csp-j-5",
+              "name": "深度优先搜索与回溯",
+              "sortOrder": 0,
+              "description": "",
+              "metadata": {
+                "number": "5.1",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "B3622",
+                  "title": "枚举子集（递归实现指数型枚举）",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B3623",
+                  "title": "枚举排列（递归实现排列型枚举）",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1157",
+                  "title": "组合的输出",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1605",
+                  "title": "迷宫",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1219",
+                  "title": "[USACO1.5] 八皇后 Checker Challenge",
+                  "sortOrder": 4
+                }
+              ],
+              "children": [
+                {
+                  "id": "csp-j-5-1-1",
+                  "parentId": "csp-j-5-1",
+                  "name": "子集、组合与全排列搜索",
+                  "sortOrder": 0,
+                  "description": "",
+                  "metadata": {
+                    "number": "5.1.1",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "B3622",
+                      "title": "枚举子集（递归实现指数型枚举）",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B3623",
+                      "title": "枚举排列（递归实现排列型枚举）",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1157",
+                      "title": "组合的输出",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1706",
+                      "title": "全排列问题",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1036",
+                      "title": "[NOIP 2002 普及组] 选数",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P2036",
+                      "title": "[COCI 2008/2009 #2] PERKET",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1657",
+                      "title": "选书",
+                      "sortOrder": 6
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1460",
+                      "title": "[USACO2.1] 健康的荷斯坦奶牛 Healthy Holsteins",
+                      "sortOrder": 7
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1473",
+                      "title": "[USACO2.3] 零的数列 Zero Sum",
+                      "sortOrder": 8
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "id": "csp-j-5-1-2",
+                  "parentId": "csp-j-5-1",
+                  "name": "路径搜索与恢复现场",
+                  "sortOrder": 1,
+                  "description": "",
+                  "metadata": {
+                    "number": "5.1.2",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "B3625",
+                      "title": "迷宫寻路",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1605",
+                      "title": "迷宫",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1238",
+                      "title": "走迷宫",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1101",
+                      "title": "单词方阵",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1644",
+                      "title": "跳马问题",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1294",
+                      "title": "高手去散步",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1215",
+                      "title": "[USACO1.4] 母亲的牛奶 Mother's Milk",
+                      "sortOrder": 6
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "id": "csp-j-5-1-3",
+                  "parentId": "csp-j-5-1",
+                  "name": "约束搜索与基础剪枝",
+                  "sortOrder": 2,
+                  "description": "",
+                  "metadata": {
+                    "number": "5.1.3",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1157",
+                      "title": "组合的输出",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1036",
+                      "title": "[NOIP 2002 普及组] 选数",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1025",
+                      "title": "[NOIP 2001 提高组] 数的划分",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1218",
+                      "title": "[USACO1.5] 特殊的质数肋骨 Superprime Rib",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1219",
+                      "title": "[USACO1.5] 八皇后 Checker Challenge",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1784",
+                      "title": "数独",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1123",
+                      "title": "取数游戏",
+                      "sortOrder": 6
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "id": "csp-j-5-1-4",
+                  "parentId": "csp-j-5-1",
+                  "name": "记忆化搜索",
+                  "sortOrder": 3,
+                  "description": "",
+                  "metadata": {
+                    "number": "5.1.4",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1028",
+                      "title": "[NOIP 2001 普及组] 数的计算",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1464",
+                      "title": "[PacNW 1999] Function",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1434",
+                      "title": "[SHOI2002] 滑雪",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1535",
+                      "title": "[USACO08MAR] Cow Travelling S",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P2196",
+                      "title": "[NOIP 1996 提高组] 挖地雷",
+                      "sortOrder": 4
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "csp-j-5-2",
+              "parentId": "csp-j-5",
+              "name": "广度优先搜索",
+              "sortOrder": 1,
+              "description": "",
+              "metadata": {
+                "number": "5.2",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "B3626",
+                  "title": "跳跃机器人",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1443",
+                  "title": "马的遍历",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1135",
+                  "title": "奇怪的电梯",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1332",
+                  "title": "血色先锋队",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1825",
+                  "title": "[USACO11OPEN] Corn Maze S",
+                  "sortOrder": 4
+                }
+              ],
+              "children": [
+                {
+                  "id": "csp-j-5-2-1",
+                  "parentId": "csp-j-5-2",
+                  "name": "网格最少步数与多源 BFS",
+                  "sortOrder": 0,
+                  "description": "",
+                  "metadata": {
+                    "number": "5.2.1",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1443",
+                      "title": "马的遍历",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1699",
+                      "title": "[USACO19OPEN] Bucket Brigade B",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1746",
+                      "title": "离开中山路",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1332",
+                      "title": "血色先锋队",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1256",
+                      "title": "[POI 1999 R2] 显示图像",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1519",
+                      "title": "[USACO2.4] 穿越栅栏 Overfencing",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1825",
+                      "title": "[USACO11OPEN] Corn Maze S",
+                      "sortOrder": 6
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "id": "csp-j-5-2-2",
+                  "parentId": "csp-j-5-2",
+                  "name": "状态图 BFS",
+                  "sortOrder": 1,
+                  "description": "",
+                  "metadata": {
+                    "number": "5.2.2",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "B3626",
+                      "title": "跳跃机器人",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1135",
+                      "title": "奇怪的电梯",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1588",
+                      "title": "[USACO07OPEN] Catch That Cow S",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1747",
+                      "title": "好奇怪的游戏",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1215",
+                      "title": "[USACO1.4] 母亲的牛奶 Mother's Milk",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1037",
+                      "title": "[NOIP 2002 普及组] 产生数",
+                      "sortOrder": 5
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "csp-j-5-3",
+              "parentId": "csp-j-5",
+              "name": "Flood Fill 与连通块",
+              "sortOrder": 2,
+              "description": "",
+              "metadata": {
+                "number": "5.3",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "P1451",
+                  "title": "求细胞数量",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1596",
+                  "title": "[USACO10OCT] Lake Counting S",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1162",
+                  "title": "填涂颜色",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1506",
+                  "title": "拯救 oibh 总部",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1683",
+                  "title": "入门",
+                  "sortOrder": 4
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1331",
+                  "title": "海战",
+                  "sortOrder": 5
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1141",
+                  "title": "01迷宫",
+                  "sortOrder": 6
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1457",
+                  "title": "[IOI 1994 / USACO2.1] 城堡 The Castle",
+                  "sortOrder": 7
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P6566",
+                  "title": "[NOI Online #3 入门组] 观星",
+                  "sortOrder": 8
+                }
+              ],
+              "children": []
+            }
+          ]
         },
         {
-          "id": "csp-j-basic-ideas",
-          "name": "基础算法思想",
+          "id": "csp-j-6",
+          "parentId": "csp-j",
+          "name": "动态规划",
           "sortOrder": 5,
-          "problems": [{ "oj": "luogu", "problemId": "P1007", "sortOrder": 0 }],
-          "children": []
+          "description": "",
+          "metadata": {
+            "number": "6",
+            "source": "CSP-J.txt"
+          },
+          "problems": [
+            {
+              "oj": "luogu",
+              "problemId": "P1216",
+              "title": "[IOI 1994 / USACO1.5] 数字三角形 Number Triangles",
+              "sortOrder": 0
+            },
+            {
+              "oj": "luogu",
+              "problemId": "P1115",
+              "title": "最大子段和",
+              "sortOrder": 1
+            },
+            {
+              "oj": "luogu",
+              "problemId": "P1048",
+              "title": "[NOIP 2005 普及组] 采药",
+              "sortOrder": 2
+            },
+            {
+              "oj": "luogu",
+              "problemId": "B2174",
+              "title": "完全背包",
+              "sortOrder": 3
+            },
+            {
+              "oj": "luogu",
+              "problemId": "P1775",
+              "title": "石子合并（弱化版）",
+              "sortOrder": 4
+            }
+          ],
+          "children": [
+            {
+              "id": "csp-j-6-1",
+              "parentId": "csp-j-6",
+              "name": "简单线性动态规划",
+              "sortOrder": 0,
+              "description": "",
+              "metadata": {
+                "number": "6.1",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "P1216",
+                  "title": "[IOI 1994 / USACO1.5] 数字三角形 Number Triangles",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1115",
+                  "title": "最大子段和",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B3637",
+                  "title": "最长上升子序列",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1002",
+                  "title": "[NOIP 2002 普及组] 过河卒",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1434",
+                  "title": "[SHOI2002] 滑雪",
+                  "sortOrder": 4
+                }
+              ],
+              "children": [
+                {
+                  "id": "csp-j-6-1-1",
+                  "parentId": "csp-j-6-1",
+                  "name": "路径与网格状态",
+                  "sortOrder": 0,
+                  "description": "",
+                  "metadata": {
+                    "number": "6.1.1",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1216",
+                      "title": "[IOI 1994 / USACO1.5] 数字三角形 Number Triangles",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1002",
+                      "title": "[NOIP 2002 普及组] 过河卒",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1176",
+                      "title": "路径计数2",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1958",
+                      "title": "[JOI2007 预选赛] 上学路线",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1508",
+                      "title": "Likecloud-吃、吃、吃",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1387",
+                      "title": "最大正方形",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1057",
+                      "title": "[NOIP 2008 普及组] 传球游戏",
+                      "sortOrder": 6
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "id": "csp-j-6-1-2",
+                  "parentId": "csp-j-6-1",
+                  "name": "子序列与序列选择",
+                  "sortOrder": 1,
+                  "description": "",
+                  "metadata": {
+                    "number": "6.1.2",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "B3637",
+                      "title": "最长上升子序列",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2175",
+                      "title": "最长公共子序列",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P3902",
+                      "title": "递增",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1091",
+                      "title": "[NOIP 2004 提高组] 合唱队形",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P2008",
+                      "title": "大朋友的数字",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1233",
+                      "title": "[ICPC 2001 Taejon R] 木棍加工",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1020",
+                      "title": "[NOIP 1999 提高组] 导弹拦截",
+                      "sortOrder": 6
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P8816",
+                      "title": "[CSP-J 2022] 上升点列",
+                      "sortOrder": 7
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "id": "csp-j-6-1-3",
+                  "parentId": "csp-j-6-1",
+                  "name": "序列递推、状态设计与滚动数组",
+                  "sortOrder": 2,
+                  "description": "",
+                  "metadata": {
+                    "number": "6.1.3",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1115",
+                      "title": "最大子段和",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1192",
+                      "title": "台阶问题",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1130",
+                      "title": "红牌",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1280",
+                      "title": "[CHCI 2002 National Competition #2 Juniors] 尼克的任务",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1877",
+                      "title": "[HAOI2012] 音量调节",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1990",
+                      "title": "覆盖墙壁",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1095",
+                      "title": "[NOIP 2007 普及组] 守望者的逃离",
+                      "sortOrder": 6
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "csp-j-6-2",
+              "parentId": "csp-j-6",
+              "name": "简单背包动态规划",
+              "sortOrder": 1,
+              "description": "",
+              "metadata": {
+                "number": "6.2",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "P1048",
+                  "title": "[NOIP 2005 普及组] 采药",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2174",
+                  "title": "完全背包",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2173",
+                  "title": "多重背包",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1077",
+                  "title": "[NOIP 2012 普及组] 摆花",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1064",
+                  "title": "[NOIP 2006 提高组] 金明的预算方案",
+                  "sortOrder": 4
+                }
+              ],
+              "children": [
+                {
+                  "id": "csp-j-6-2-1",
+                  "parentId": "csp-j-6-2",
+                  "name": "01 背包：最大价值与恰好装满",
+                  "sortOrder": 0,
+                  "description": "",
+                  "metadata": {
+                    "number": "6.2.1",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1048",
+                      "title": "[NOIP 2005 普及组] 采药",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1049",
+                      "title": "[NOIP 2001 普及组] 装箱问题",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1060",
+                      "title": "[NOIP 2006 普及组] 开心的金明",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1164",
+                      "title": "小 A 点菜",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1802",
+                      "title": "5 倍经验日",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1926",
+                      "title": "小书童——刷题大军",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1510",
+                      "title": "精卫填海",
+                      "sortOrder": 6
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1734",
+                      "title": "最大约数和",
+                      "sortOrder": 7
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1504",
+                      "title": "积木城堡",
+                      "sortOrder": 8
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1466",
+                      "title": "[USACO2.2] 集合 Subset Sums",
+                      "sortOrder": 9
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "id": "csp-j-6-2-2",
+                  "parentId": "csp-j-6-2",
+                  "name": "完全背包：最值与计数",
+                  "sortOrder": 1,
+                  "description": "",
+                  "metadata": {
+                    "number": "6.2.2",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2174",
+                      "title": "完全背包",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1616",
+                      "title": "疯狂的采药",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1474",
+                      "title": "[USACO2.3] Money System / [USACO07OCT] Cow Cash G",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1832",
+                      "title": "A+B Problem（再升级）",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1679",
+                      "title": "神奇的四次方数",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1853",
+                      "title": "[NWERC 2004] 投资的最大效益",
+                      "sortOrder": 5
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P5662",
+                      "title": "[CSP-J 2019] 纪念品",
+                      "sortOrder": 6
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "id": "csp-j-6-2-3",
+                  "parentId": "csp-j-6-2",
+                  "name": "多重背包与混合背包",
+                  "sortOrder": 2,
+                  "description": "",
+                  "metadata": {
+                    "number": "6.2.3",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "B2173",
+                      "title": "多重背包",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1077",
+                      "title": "[NOIP 2012 普及组] 摆花",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1833",
+                      "title": "樱花",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1776",
+                      "title": "宝物筛选",
+                      "sortOrder": 3
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "id": "csp-j-6-2-4",
+                  "parentId": "csp-j-6-2",
+                  "name": "二维费用、分组与简单依赖",
+                  "sortOrder": 3,
+                  "description": "",
+                  "metadata": {
+                    "number": "6.2.4",
+                    "source": "CSP-J.txt"
+                  },
+                  "problems": [
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1507",
+                      "title": "NASA的食物计划",
+                      "sortOrder": 0
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1855",
+                      "title": "榨取kkksc03",
+                      "sortOrder": 1
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1910",
+                      "title": "L 国的战斗之间谍",
+                      "sortOrder": 2
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1757",
+                      "title": "通天之分组背包",
+                      "sortOrder": 3
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P2066",
+                      "title": "机器分配",
+                      "sortOrder": 4
+                    },
+                    {
+                      "oj": "luogu",
+                      "problemId": "P1064",
+                      "title": "[NOIP 2006 提高组] 金明的预算方案",
+                      "sortOrder": 5
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "csp-j-6-3",
+              "parentId": "csp-j-6",
+              "name": "简单区间动态规划",
+              "sortOrder": 2,
+              "description": "",
+              "metadata": {
+                "number": "6.3",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "P1775",
+                  "title": "石子合并（弱化版）",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P2858",
+                  "title": "[USACO06FEB] Treats for the Cows G/S",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1435",
+                  "title": "[IOI 2000] 回文字串",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1880",
+                  "title": "[NOI1995] 石子合并",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1063",
+                  "title": "[NOIP 2006 提高组] 能量项链",
+                  "sortOrder": 4
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1040",
+                  "title": "[NOIP 2003 提高组] 加分二叉树",
+                  "sortOrder": 5
+                }
+              ],
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "csp-j-7",
+          "parentId": "csp-j",
+          "name": "图论基础",
+          "sortOrder": 6,
+          "description": "",
+          "metadata": {
+            "number": "7",
+            "source": "CSP-J.txt"
+          },
+          "problems": [
+            {
+              "oj": "luogu",
+              "problemId": "B3643",
+              "title": "图的存储",
+              "sortOrder": 0
+            },
+            {
+              "oj": "luogu",
+              "problemId": "B3613",
+              "title": "图的存储与出边的排序",
+              "sortOrder": 1
+            },
+            {
+              "oj": "luogu",
+              "problemId": "P5318",
+              "title": "【深基18.例3】查找文献",
+              "sortOrder": 2
+            },
+            {
+              "oj": "luogu",
+              "problemId": "P1451",
+              "title": "求细胞数量",
+              "sortOrder": 3
+            },
+            {
+              "oj": "luogu",
+              "problemId": "P1141",
+              "title": "01迷宫",
+              "sortOrder": 4
+            }
+          ],
+          "children": [
+            {
+              "id": "csp-j-7-1",
+              "parentId": "csp-j-7",
+              "name": "图的存储与出边次序",
+              "sortOrder": 0,
+              "description": "",
+              "metadata": {
+                "number": "7.1",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "B3643",
+                  "title": "图的存储",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B3613",
+                  "title": "图的存储与出边的排序",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B3852",
+                  "title": "出边排序 2",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P5318",
+                  "title": "【深基18.例3】查找文献",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1656",
+                  "title": "炸铁路",
+                  "sortOrder": 4
+                }
+              ],
+              "children": []
+            },
+            {
+              "id": "csp-j-7-2",
+              "parentId": "csp-j-7",
+              "name": "DFS、BFS 与可达性",
+              "sortOrder": 1,
+              "description": "",
+              "metadata": {
+                "number": "7.2",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "P5318",
+                  "title": "【深基18.例3】查找文献",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2169",
+                  "title": "树的深度优先遍历序列",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B2172",
+                  "title": "树的广度优先遍历序列",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P3916",
+                  "title": "图的遍历",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1037",
+                  "title": "[NOIP 2002 普及组] 产生数",
+                  "sortOrder": 4
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P5663",
+                  "title": "[CSP-J 2019] 加工零件",
+                  "sortOrder": 5
+                }
+              ],
+              "children": []
+            },
+            {
+              "id": "csp-j-7-3",
+              "parentId": "csp-j-7",
+              "name": "连通性与图形建模",
+              "sortOrder": 2,
+              "description": "",
+              "metadata": {
+                "number": "7.3",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "P1451",
+                  "title": "求细胞数量",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1596",
+                  "title": "[USACO10OCT] Lake Counting S",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1767",
+                  "title": "家族",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1141",
+                  "title": "01迷宫",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1656",
+                  "title": "炸铁路",
+                  "sortOrder": 4
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1364",
+                  "title": "医院设置",
+                  "sortOrder": 5
+                }
+              ],
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "csp-j-8",
+          "parentId": "csp-j",
+          "name": "STL 与实现综合",
+          "sortOrder": 7,
+          "description": "",
+          "metadata": {
+            "number": "8",
+            "source": "CSP-J.txt"
+          },
+          "problems": [
+            {
+              "oj": "luogu",
+              "problemId": "P1177",
+              "title": "【模板】排序",
+              "sortOrder": 0
+            },
+            {
+              "oj": "luogu",
+              "problemId": "B3614",
+              "title": "【模板】栈",
+              "sortOrder": 1
+            },
+            {
+              "oj": "luogu",
+              "problemId": "B3616",
+              "title": "【模板】队列",
+              "sortOrder": 2
+            },
+            {
+              "oj": "luogu",
+              "problemId": "P3156",
+              "title": "【深基15.例1】询问学号",
+              "sortOrder": 3
+            },
+            {
+              "oj": "luogu",
+              "problemId": "P3613",
+              "title": "【深基15.例2】寄包柜",
+              "sortOrder": 4
+            }
+          ],
+          "children": [
+            {
+              "id": "csp-j-8-1",
+              "parentId": "csp-j-8",
+              "name": "algorithm、vector 与顺序容器",
+              "sortOrder": 0,
+              "description": "",
+              "metadata": {
+                "number": "8.1",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "P1177",
+                  "title": "【模板】排序",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P3156",
+                  "title": "【深基15.例1】询问学号",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P3613",
+                  "title": "【深基15.例2】寄包柜",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1059",
+                  "title": "[NOIP 2006 普及组] 明明的随机数",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1088",
+                  "title": "[NOIP 2004 普及组] 火星人",
+                  "sortOrder": 4
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1923",
+                  "title": "【深基9.例4】求第 k 小的数",
+                  "sortOrder": 5
+                }
+              ],
+              "children": []
+            },
+            {
+              "id": "csp-j-8-2",
+              "parentId": "csp-j-8",
+              "name": "string、stack、queue 与 list",
+              "sortOrder": 1,
+              "description": "",
+              "metadata": {
+                "number": "8.2",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "B2124",
+                  "title": "判断字符串是否为回文",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B3614",
+                  "title": "【模板】栈",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B3616",
+                  "title": "【模板】队列",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "B3631",
+                  "title": "单向链表",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1540",
+                  "title": "[NOIP 2010 提高组] 机器翻译",
+                  "sortOrder": 4
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1160",
+                  "title": "队列安排",
+                  "sortOrder": 5
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P4387",
+                  "title": "【深基15.习9】验证栈序列",
+                  "sortOrder": 6
+                }
+              ],
+              "children": []
+            },
+            {
+              "id": "csp-j-8-3",
+              "parentId": "csp-j-8",
+              "name": "读题、边界与实现验收",
+              "sortOrder": 2,
+              "description": "",
+              "metadata": {
+                "number": "8.3",
+                "source": "CSP-J.txt"
+              },
+              "problems": [
+                {
+                  "oj": "luogu",
+                  "problemId": "P1909",
+                  "title": "[NOIP 2016 普及组] 买铅笔",
+                  "sortOrder": 0
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P8813",
+                  "title": "[CSP-J 2022] 乘方",
+                  "sortOrder": 1
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1055",
+                  "title": "[NOIP 2008 普及组] ISBN 号码",
+                  "sortOrder": 2
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P1067",
+                  "title": "[NOIP 2009 普及组] 多项式输出",
+                  "sortOrder": 3
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P7911",
+                  "title": "[CSP-J 2021] 网络连接",
+                  "sortOrder": 4
+                },
+                {
+                  "oj": "luogu",
+                  "problemId": "P9750",
+                  "title": "[CSP-J 2023] 一元二次方程",
+                  "sortOrder": 5
+                }
+              ],
+              "children": []
+            }
+          ]
         }
       ]
     }

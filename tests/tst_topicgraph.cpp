@@ -2,6 +2,7 @@
 #include "topics/TopicTree.h"
 
 #include <QAbstractItemModel>
+#include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QSet>
@@ -106,28 +107,30 @@ private slots:
         QSet<QString> solvedKeys;
         QVector<TopicProgress> progress = tree.computeProgress(solvedKeys);
         QCOMPARE(progress.size(), 7);
-        QCOMPARE(progress[0].state, QStringLiteral("locked"));
-        QVERIFY(!progress[0].unlocked);
+        QCOMPARE(progress[0].state, QStringLiteral("available"));
+        QVERIFY(progress[0].unlocked);
         for (int i = 1; i < progress.size(); ++i) {
             QCOMPARE(progress[i].state, QStringLiteral("available"));
             QVERIFY(progress[i].unlocked);
         }
 
-        // Five of six leaves: root remains locked.
+        // Five of six leaves: root is partial, the leaf is complete.
         for (int i = 0; i < 5; ++i)
             solvedKeys.insert(TopicTree::problemKey("luogu", sixLeafIds()[i]));
         progress = tree.computeProgress(solvedKeys);
-        QCOMPARE(progress[0].state, QStringLiteral("locked"));
+        QCOMPARE(progress[0].state, QStringLiteral("in_progress"));
+        QCOMPARE(progress[0].childDone, 5);
         QCOMPARE(progress[1].state, QStringLiteral("completed"));
 
-        // All leaves: root's own problem becomes available but is not done.
+        // All leaves: the root has all descendants, but not its own question.
         for (int i = 5; i < 6; ++i)
             solvedKeys.insert(TopicTree::problemKey("luogu", sixLeafIds()[i]));
         progress = tree.computeProgress(solvedKeys);
         QVERIFY(progress[0].unlocked);
-        QCOMPARE(progress[0].state, QStringLiteral("available"));
+        QCOMPARE(progress[0].state, QStringLiteral("in_progress"));
         QCOMPARE(progress[0].ownDone, 0);
         QCOMPARE(progress[0].ownTotal, 1);
+        QCOMPARE(progress[0].childDone, 6);
 
         solvedKeys.insert(TopicTree::problemKey("luogu", "P1001"));
         progress = tree.computeProgress(solvedKeys);
@@ -151,7 +154,9 @@ private slots:
                 ++visible;
         }
         QCOMPARE(visible, 7);
-        QCOMPARE(model.problemsForNode(QStringLiteral("csp-j")).size(), 0);
+        // The full curriculum is freely explorable: direct questions are
+        // visible before all children are complete.
+        QCOMPARE(model.problemsForNode(QStringLiteral("csp-j")).size(), 1);
         QCOMPARE(model.problemsForNode(QStringLiteral("graph")).size(), 1);
 
         const QVariantList leafSolved = solved(
@@ -161,7 +166,8 @@ private slots:
         model.setSolvedProblems(leafSolved);
         QCOMPARE(model.problemsForNode(QStringLiteral("csp-j")).size(), 1);
         QCOMPARE(model.data(model.index(0), TopicGraphModel::NodeStateRole).toString(),
-                 QStringLiteral("available"));
+                 QStringLiteral("in_progress"));
+        QCOMPARE(model.data(model.index(0), TopicGraphModel::ChildDoneRole).toInt(), 6);
 
         QVariantList allSolved = leafSolved;
         QVariantMap rootProblem;
@@ -220,13 +226,58 @@ private slots:
         QCOMPARE(model.data(model.index(1), TopicGraphModel::NodeStateRole).toString(),
                  QStringLiteral("available"));
         QCOMPARE(model.data(model.index(0), TopicGraphModel::NodeStateRole).toString(),
-                 QStringLiteral("locked"));
+                 QStringLiteral("available"));
 
         model.setSolvedProblems(solved({QStringLiteral("P1003")}));
         QCOMPARE(model.data(model.index(1), TopicGraphModel::NodeStateRole).toString(),
                  QStringLiteral("available"));
         QCOMPARE(model.data(model.index(2), TopicGraphModel::NodeStateRole).toString(),
                  QStringLiteral("completed"));
+    }
+
+    void fullCspJCurriculumKeepsAllAssociations()
+    {
+        QFile file(QStringLiteral(":/topics/csp-j.json"));
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        TopicTree tree;
+        QString error;
+        QVERIFY2(tree.load(file.readAll(), &error), qPrintable(error));
+        QCOMPARE(tree.rootId(), QStringLiteral("csp-j"));
+        QCOMPARE(tree.preorder().size(), 98);
+        QCOMPARE(tree.children().value(QStringLiteral("csp-j")).size(), 8);
+        QCOMPARE(tree.nodes().value(QStringLiteral("csp-j")).problems.size(), 16);
+
+        QHash<QString, int> occurrences;
+        int links = 0;
+        for (const QString &id : tree.preorder()) {
+            const TopicNode node = tree.nodes().value(id);
+            QVERIFY(!node.name.isEmpty());
+            for (const TopicProblem &problem : node.problems) {
+                QVERIFY(!problem.title.isEmpty());
+                ++links;
+                occurrences[problem.problemId] += 1;
+            }
+        }
+        QCOMPARE(links, 714);
+        QCOMPARE(occurrences.size(), 515);
+        QCOMPARE(occurrences.value(QStringLiteral("P1059")), 5);
+        QCOMPARE(occurrences.value(QStringLiteral("P1157")), 5);
+        QVERIFY(occurrences.value(QStringLiteral("P5660")) >= 2);
+
+        TopicGraphModel model;
+        model.setViewport(1280, 800);
+        model.applyTree(tree);
+        const QVariantMap rootInfo = model.nodeInfo(QStringLiteral("csp-j"));
+        QCOMPARE(rootInfo.value(QStringLiteral("childCount")).toInt(), 8);
+        QCOMPARE(rootInfo.value(QStringLiteral("aggregateTotal")).toInt(), 714);
+        QCOMPARE(rootInfo.value(QStringLiteral("pathText")).toString(),
+                 QStringLiteral("CSP-J"));
+        const QVariantList children = model.childrenForNode(QStringLiteral("csp-j"));
+        QCOMPARE(children.size(), 8);
+        QCOMPARE(children.first().toMap().value(QStringLiteral("name")).toString(),
+                 QStringLiteral("C++ 程序设计"));
+        QCOMPARE(children.first().toMap().value(QStringLiteral("problems")).toList().size(),
+                 5);
     }
 
     void rejectsInvalidTrees()
