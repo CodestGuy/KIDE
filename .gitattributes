@@ -7,3 +7,4 @@ KIDE.png filter=lfs diff=lfs merge=lfs -text
 windows/*.ico filter=lfs diff=lfs merge=lfs -text
 qml/**/*.png filter=lfs diff=lfs merge=lfs -text
 docs/screenshots/**/*.png filter=lfs diff=lfs merge=lfs -text
+tools/**/*.png filter=lfs diff=lfs merge=lfs -text
