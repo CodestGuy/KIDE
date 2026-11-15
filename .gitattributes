@@ -3,3 +3,7 @@ assets/paperstars/**/*.png filter=lfs diff=lfs merge=lfs -text
 assets/kstars/**/*.png filter=lfs diff=lfs merge=lfs -text
 assets/audio/** filter=lfs diff=lfs merge=lfs -text
 sound-effects/** filter=lfs diff=lfs merge=lfs -text
+KIDE.png filter=lfs diff=lfs merge=lfs -text
+windows/*.ico filter=lfs diff=lfs merge=lfs -text
+qml/**/*.png filter=lfs diff=lfs merge=lfs -text
+docs/screenshots/**/*.png filter=lfs diff=lfs merge=lfs -text
