@@ -1,0 +1,117 @@
+param(
+    [string]$ProjectRoot = "D:\KIDE",
+    [string]$QtRoot = "D:\KIDE\.qt\6.8.3\mingw_64",
+    [string]$ToolchainRoot = "D:\KIDE\.qt\Tools\mingw1310_64",
+    [string]$WebView2Root = "C:\Program Files (x86)\Microsoft\EdgeWebView\Application"
+)
+
+$ErrorActionPreference = "Stop"
+$cmake = Join-Path $ProjectRoot ".tools\python\cmake\data\bin\cmake.exe"
+$ctest = Join-Path $ProjectRoot ".tools\python\cmake\data\bin\ctest.exe"
+$build = Join-Path $ProjectRoot "build-release"
+$installerScript = Join-Path $ProjectRoot "installer\KIDE.iss"
+$releaseRoot = Join-Path $ProjectRoot "release"
+
+if (-not (Test-Path $cmake)) { throw "CMake not found: $cmake" }
+if (-not (Test-Path $QtRoot)) { throw "Qt not found: $QtRoot" }
+if (-not (Test-Path $ToolchainRoot)) { throw "Toolchain not found: $ToolchainRoot" }
+if (-not (Test-Path $WebView2Root)) { throw "WebView2 Runtime not found: $WebView2Root" }
+
+$version = ([regex]::Match((Get-Content (Join-Path $ProjectRoot "CMakeLists.txt") -Raw),
+    'project\(KIDE\s+VERSION\s+([0-9]+\.[0-9]+\.[0-9]+)')).Groups[1].Value
+if (-not $version) { throw "Cannot read KIDE version from CMakeLists.txt" }
+
+$stageRoot = Join-Path $releaseRoot "KIDE-$version"
+$app = Join-Path $stageRoot "app"
+if (Test-Path $stageRoot) { Remove-Item $stageRoot -Recurse -Force }
+New-Item -ItemType Directory -Path $app -Force | Out-Null
+
+$env:TMP = Join-Path $ProjectRoot ".tmp"
+$env:TEMP = $env:TMP
+$env:PATH = "$QtRoot\bin;$ToolchainRoot\bin;$env:PATH"
+
+& $cmake --build $build --parallel 8
+if ($LASTEXITCODE -ne 0) { throw "Release build failed" }
+& $ctest --test-dir $build --output-on-failure
+if ($LASTEXITCODE -ne 0) { throw "Release tests failed" }
+
+Copy-Item (Join-Path $build "KIDE.exe") $app -Force
+Copy-Item (Join-Path $build "WebView2Loader.dll") $app -Force
+Copy-Item (Join-Path $build "assets") $app -Recurse -Force
+
+$qtDlls = @(
+    "Qt6Core.dll", "Qt6Gui.dll", "Qt6Network.dll", "Qt6Qml.dll",
+    "Qt6QmlMeta.dll", "Qt6QmlModels.dll", "Qt6QmlWorkerScript.dll",
+    "Qt6Quick.dll", "Qt6QuickControls2.dll", "Qt6QuickControls2Basic.dll",
+    "Qt6QuickControls2BasicStyleImpl.dll", "Qt6QuickControls2FluentWinUI3StyleImpl.dll",
+    "Qt6QuickControls2Fusion.dll", "Qt6QuickControls2FusionStyleImpl.dll",
+    "Qt6QuickControls2Imagine.dll", "Qt6QuickControls2ImagineStyleImpl.dll",
+    "Qt6QuickControls2Impl.dll", "Qt6QuickControls2Material.dll",
+    "Qt6QuickControls2MaterialStyleImpl.dll", "Qt6QuickControls2Universal.dll",
+    "Qt6QuickControls2UniversalStyleImpl.dll", "Qt6QuickControls2WindowsStyleImpl.dll",
+    "Qt6QuickDialogs2.dll", "Qt6QuickDialogs2QuickImpl.dll", "Qt6QuickDialogs2Utils.dll",
+    "Qt6QuickEffects.dll", "Qt6QuickLayouts.dll", "Qt6QuickShapes.dll",
+    "Qt6QuickTemplates2.dll", "Qt6LabsFolderListModel.dll", "Qt6OpenGL.dll",
+    "Qt6Svg.dll", "Qt6Multimedia.dll"
+)
+foreach ($name in $qtDlls) {
+    $source = Join-Path $QtRoot "bin\$name"
+    if (-not (Test-Path $source)) { throw "Missing Qt runtime: $source" }
+    Copy-Item $source $app -Force
+}
+foreach ($name in @("d3dcompiler_47.dll", "opengl32sw.dll", "libgcc_s_seh-1.dll",
+                    "libstdc++-6.dll", "libwinpthread-1.dll")) {
+    $source = Join-Path $QtRoot "bin\$name"
+    if (Test-Path $source) { Copy-Item $source $app -Force }
+}
+Copy-Item (Join-Path $QtRoot "qml") (Join-Path $app "qml") -Recurse -Force
+Copy-Item (Join-Path $QtRoot "plugins") (Join-Path $app "plugins") -Recurse -Force
+Copy-Item (Join-Path $QtRoot "translations") (Join-Path $app "translations") -Recurse -Force
+foreach ($unused in @("plugins\designer", "plugins\help", "plugins\qmllint",
+                      "plugins\qmlls", "plugins\qmltooling", "plugins\sqldrivers",
+                      "qml\QtQuick\Designer")) {
+    $path = Join-Path $app $unused
+    if (Test-Path $path) { Remove-Item $path -Recurse -Force }
+}
+
+$toolchain = Join-Path $app "toolchain"
+New-Item -ItemType Directory -Path $toolchain -Force | Out-Null
+foreach ($dir in @("bin", "include", "lib", "libexec", "x86_64-w64-mingw32", "licenses", "share")) {
+    $source = Join-Path $ToolchainRoot $dir
+    if (Test-Path $source) {
+        robocopy $source (Join-Path $toolchain $dir) /E /NFL /NDL /NJH /NJS /NP | Out-Null
+        if ($LASTEXITCODE -ge 8) { throw "robocopy failed for $dir" }
+    }
+}
+if (-not (Test-Path (Join-Path $toolchain "bin\g++.exe"))) {
+    throw "Bundled g++.exe missing"
+}
+
+$wv = Get-ChildItem $WebView2Root -Directory |
+    Where-Object { $_.Name -match '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$' } |
+    Sort-Object { [version]$_.Name } -Descending |
+    Select-Object -First 1
+if (-not $wv) { throw "No versioned WebView2 runtime under $WebView2Root" }
+robocopy $wv.FullName (Join-Path $app "webview2-runtime") /E /NFL /NDL /NJH /NJS /NP | Out-Null
+if ($LASTEXITCODE -ge 8) { throw "Failed to copy WebView2 Runtime" }
+if (-not (Test-Path (Join-Path $app "webview2-runtime\msedgewebview2.exe"))) {
+    throw "WebView2 Runtime msedgewebview2.exe missing"
+}
+
+Copy-Item (Join-Path $ProjectRoot "installer\licenses") (Join-Path $app "licenses") -Recurse -Force
+
+$isccCandidates = @(
+    (Join-Path $env:LOCALAPPDATA "Programs\Inno Setup 6\ISCC.exe"),
+    "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
+    "C:\Program Files\Inno Setup 6\ISCC.exe"
+)
+$iscc = $isccCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $iscc) { throw "Inno Setup ISCC.exe not found" }
+
+& $iscc "/DMyAppVersion=$version" "/DMySourceDir=$stageRoot" $installerScript
+if ($LASTEXITCODE -ne 0) { throw "Inno Setup compile failed" }
+
+$setup = Join-Path $releaseRoot "KIDE-Setup-x64-$version.exe"
+if (-not (Test-Path $setup)) { throw "Installer was not produced: $setup" }
+Get-FileHash $setup -Algorithm SHA256 | Format-List
+Get-Item $setup | Format-List FullName, Length, LastWriteTime

@@ -59,6 +59,17 @@ void migrateLegacySettings()
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
+
+#ifdef Q_OS_WIN
+    // Prefer the WebView2 fixed runtime shipped with the package.  This keeps
+    // the installed application self-contained and avoids requiring a
+    // machine-wide WebView2 runtime installation.
+    const QString bundledWebView =
+        QCoreApplication::applicationDirPath() + QStringLiteral("/webview2-runtime");
+    if (QFileInfo::exists(bundledWebView + QStringLiteral("/msedgewebview2.exe")))
+        qputenv("WEBVIEW2_BROWSER_EXECUTABLE_FOLDER", bundledWebView.toUtf8());
+#endif
+
     QCoreApplication::setOrganizationName(QStringLiteral("KIDE"));
     QCoreApplication::setOrganizationDomain(QStringLiteral("kide.local"));
     QCoreApplication::setApplicationName(QStringLiteral("KIDE"));

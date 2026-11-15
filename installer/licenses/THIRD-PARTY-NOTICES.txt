@@ -1,0 +1,15 @@
+KIDE third-party notices
+=======================
+
+Qt 6.8.3 (Qt Company) is dynamically linked under the GNU Lesser General Public
+License version 3. Qt source code is available from https://download.qt.io/.
+See LGPL-3.0.txt.
+
+The bundled MinGW-w64 GCC 13.1.0 toolchain is distributed under the GNU General
+Public License version 3 with the GCC Runtime Library Exception. License texts
+and component notices are under app/toolchain/licenses/.
+
+Microsoft Edge WebView2 Runtime is bundled as a fixed-version runtime under the
+Microsoft WebView2 Runtime redistribution terms:
+https://learn.microsoft.com/microsoft-edge/webview2/
+See WEBVIEW2-NOTICE.txt.

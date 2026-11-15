@@ -593,7 +593,14 @@ void WebView2Item::initializeWebView()
 
     QDir().mkpath(userDataDirectory());
     auto *handler = new WebView2EnvironmentHandler(this);
-    const HRESULT hr = create(nullptr, toWide(userDataDirectory()).c_str(), nullptr, handler);
+    QString browserExecutableFolder;
+    const QString bundledRuntime = QDir(QCoreApplication::applicationDirPath())
+                                       .filePath(QStringLiteral("webview2-runtime"));
+    if (QFileInfo::exists(bundledRuntime + QStringLiteral("/msedgewebview2.exe")))
+        browserExecutableFolder = bundledRuntime;
+    const HRESULT hr = create(
+        browserExecutableFolder.isEmpty() ? nullptr : toWide(browserExecutableFolder).c_str(),
+        toWide(userDataDirectory()).c_str(), nullptr, handler);
     if (FAILED(hr)) {
         setLastError(QStringLiteral("无法创建 WebView2 环境：%1").arg(hresultText(hr)));
         setAvailable(false);
