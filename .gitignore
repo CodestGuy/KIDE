@@ -62,9 +62,7 @@ secrets/
 *.pfx
 *.token
 
-# Paper-star asset pack: the full 84MB PNG library is shipped in the release
-# resource pack; only its manifest and the organizer/catalog are versioned.
-/assets/paperstars/*/*.png
+# Paper-star PNG library is stored in Git LFS.
 
 # Generated release artifacts (installer is delivered from this directory)
 /release/

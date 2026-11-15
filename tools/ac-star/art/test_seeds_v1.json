@@ -1,0 +1,206 @@
+{
+  "version": 1,
+  "note": "synthetic fixed seeds; no real account data",
+  "seeds": [
+    {
+      "index": 1,
+      "account": "00000000-0000-4000-8000-000000000001",
+      "oj": "luogu",
+      "problem": "P9001",
+      "family": "kaleidoscope",
+      "difficulty": "red"
+    },
+    {
+      "index": 2,
+      "account": "00000000-0000-4000-8000-000000000002",
+      "oj": "luogu",
+      "problem": "P9002",
+      "family": "kaleidoscope",
+      "difficulty": "red"
+    },
+    {
+      "index": 3,
+      "account": "00000000-0000-4000-8000-000000000003",
+      "oj": "luogu",
+      "problem": "P9003",
+      "family": "kaleidoscope",
+      "difficulty": "red"
+    },
+    {
+      "index": 4,
+      "account": "00000000-0000-4000-8000-000000000004",
+      "oj": "luogu",
+      "problem": "P9004",
+      "family": "kaleidoscope",
+      "difficulty": "red"
+    },
+    {
+      "index": 5,
+      "account": "00000000-0000-4000-8000-000000000005",
+      "oj": "luogu",
+      "problem": "P9005",
+      "family": "kaleidoscope",
+      "difficulty": "red"
+    },
+    {
+      "index": 6,
+      "account": "00000000-0000-4000-8000-000000000006",
+      "oj": "luogu",
+      "problem": "P9006",
+      "family": "brocade",
+      "difficulty": "red"
+    },
+    {
+      "index": 7,
+      "account": "00000000-0000-4000-8000-000000000007",
+      "oj": "luogu",
+      "problem": "P9007",
+      "family": "brocade",
+      "difficulty": "red"
+    },
+    {
+      "index": 8,
+      "account": "00000000-0000-4000-8000-000000000008",
+      "oj": "luogu",
+      "problem": "P9008",
+      "family": "brocade",
+      "difficulty": "red"
+    },
+    {
+      "index": 9,
+      "account": "00000000-0000-4000-8000-000000000009",
+      "oj": "luogu",
+      "problem": "P9009",
+      "family": "brocade",
+      "difficulty": "red"
+    },
+    {
+      "index": 10,
+      "account": "00000000-0000-4000-8000-000000000010",
+      "oj": "luogu",
+      "problem": "P9010",
+      "family": "brocade",
+      "difficulty": "red"
+    },
+    {
+      "index": 11,
+      "account": "00000000-0000-4000-8000-000000000011",
+      "oj": "luogu",
+      "problem": "P9011",
+      "family": "mosaic",
+      "difficulty": "red"
+    },
+    {
+      "index": 12,
+      "account": "00000000-0000-4000-8000-000000000012",
+      "oj": "luogu",
+      "problem": "P9012",
+      "family": "mosaic",
+      "difficulty": "red"
+    },
+    {
+      "index": 13,
+      "account": "00000000-0000-4000-8000-000000000013",
+      "oj": "luogu",
+      "problem": "P9013",
+      "family": "mosaic",
+      "difficulty": "red"
+    },
+    {
+      "index": 14,
+      "account": "00000000-0000-4000-8000-000000000014",
+      "oj": "luogu",
+      "problem": "P9014",
+      "family": "mosaic",
+      "difficulty": "red"
+    },
+    {
+      "index": 15,
+      "account": "00000000-0000-4000-8000-000000000015",
+      "oj": "luogu",
+      "problem": "P9015",
+      "family": "mosaic",
+      "difficulty": "red"
+    },
+    {
+      "index": 16,
+      "account": "00000000-0000-4000-8000-000000000016",
+      "oj": "luogu",
+      "problem": "P9016",
+      "family": "arabesque",
+      "difficulty": "red"
+    },
+    {
+      "index": 17,
+      "account": "00000000-0000-4000-8000-000000000017",
+      "oj": "luogu",
+      "problem": "P9017",
+      "family": "arabesque",
+      "difficulty": "red"
+    },
+    {
+      "index": 18,
+      "account": "00000000-0000-4000-8000-000000000018",
+      "oj": "luogu",
+      "problem": "P9018",
+      "family": "arabesque",
+      "difficulty": "red"
+    },
+    {
+      "index": 19,
+      "account": "00000000-0000-4000-8000-000000000019",
+      "oj": "luogu",
+      "problem": "P9019",
+      "family": "arabesque",
+      "difficulty": "red"
+    },
+    {
+      "index": 20,
+      "account": "00000000-0000-4000-8000-000000000020",
+      "oj": "luogu",
+      "problem": "P9020",
+      "family": "arabesque",
+      "difficulty": "red"
+    },
+    {
+      "index": 21,
+      "account": "00000000-0000-4000-8000-000000000021",
+      "oj": "luogu",
+      "problem": "P9021",
+      "family": "damask",
+      "difficulty": "red"
+    },
+    {
+      "index": 22,
+      "account": "00000000-0000-4000-8000-000000000022",
+      "oj": "luogu",
+      "problem": "P9022",
+      "family": "damask",
+      "difficulty": "red"
+    },
+    {
+      "index": 23,
+      "account": "00000000-0000-4000-8000-000000000023",
+      "oj": "luogu",
+      "problem": "P9023",
+      "family": "damask",
+      "difficulty": "red"
+    },
+    {
+      "index": 24,
+      "account": "00000000-0000-4000-8000-000000000024",
+      "oj": "luogu",
+      "problem": "P9024",
+      "family": "damask",
+      "difficulty": "red"
+    },
+    {
+      "index": 25,
+      "account": "00000000-0000-4000-8000-000000000025",
+      "oj": "luogu",
+      "problem": "P9025",
+      "family": "damask",
+      "difficulty": "red"
+    }
+  ]
+}

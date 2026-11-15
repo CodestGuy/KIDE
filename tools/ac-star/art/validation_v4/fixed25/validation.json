@@ -1,0 +1,1609 @@
+{
+  "version": 4,
+  "generatedAt": "2026-11-12T21:52:05",
+  "elapsedSeconds": 17.38,
+  "count": 25,
+  "outDir": "D:\\KIDE\\tools\\ac-star\\art\\validation_v4\\fixed25",
+  "metrics": [
+    {
+      "seed": "dab883a5a85c087b38c5ab75e655f9caee14a11b98938ba2581520b2abec6836",
+      "family": "kaleidoscope",
+      "difficulty": "red",
+      "palette": {
+        "main": [
+          231,
+          76,
+          60
+        ],
+        "dark": [
+          167,
+          36,
+          22
+        ],
+        "deep": [
+          108,
+          28,
+          20
+        ],
+        "light": [
+          233,
+          134,
+          124
+        ],
+        "pale": [
+          225,
+          205,
+          203
+        ],
+        "gold": [
+          244,
+          205,
+          125
+        ],
+        "ink": [
+          34,
+          24,
+          27
+        ],
+        "paper": [
+          255,
+          247,
+          232
+        ]
+      },
+      "name": "red_kaleidoscope_01",
+      "file": "D:\\KIDE\\tools\\ac-star\\art\\validation_v4\\fixed25\\red_kaleidoscope_01.png",
+      "seedText": "12:KIDE-AC-SKIN|2:v4|4:skin|1:4|7:palette|1:4|6:render|1:4|36:00000000-0000-4000-8000-000000000001|5:luogu|5:P9001|12:kaleidoscope|3:red",
+      "metrics": {
+        "alphaPixels": 278558,
+        "alphaRatio": 0.2657,
+        "bbox": [
+          148,
+          139,
+          891,
+          839
+        ],
+        "paleRatio": 0.0176,
+        "goldRatio": 0.1598,
+        "centerEdgeRatio": 0.3255,
+        "meanLum": 98.6
+      }
+    },
+    {
+      "seed": "7856a4c8442bf304a10c279d4860726f835cbe9ce3c158613ad4c733f08e210b",
+      "family": "kaleidoscope",
+      "difficulty": "red",
+      "palette": {
+        "main": [
+          231,
+          76,
+          60
+        ],
+        "dark": [
+          167,
+          36,
+          22
+        ],
+        "deep": [
+          108,
+          28,
+          20
+        ],
+        "light": [
+          233,
+          134,
+          124
+        ],
+        "pale": [
+          225,
+          205,
+          203
+        ],
+        "gold": [
+          244,
+          205,
+          125
+        ],
+        "ink": [
+          34,
+          24,
+          27
+        ],
+        "paper": [
+          255,
+          247,
+          232
+        ]
+      },
+      "name": "red_kaleidoscope_02",
+      "file": "D:\\KIDE\\tools\\ac-star\\art\\validation_v4\\fixed25\\red_kaleidoscope_02.png",
+      "seedText": "12:KIDE-AC-SKIN|2:v4|4:skin|1:4|7:palette|1:4|6:render|1:4|36:00000000-0000-4000-8000-000000000002|5:luogu|5:P9002|12:kaleidoscope|3:red",
+      "metrics": {
+        "alphaPixels": 278558,
+        "alphaRatio": 0.2657,
+        "bbox": [
+          148,
+          139,
+          891,
+          839
+        ],
+        "paleRatio": 0.0166,
+        "goldRatio": 0.1671,
+        "centerEdgeRatio": 0.3283,
+        "meanLum": 98.5
+      }
+    },
+    {
+      "seed": "746b10c4a2253ab241c58bb5e1c9f229387bfe48485cee6d0f99b5620c8a1c06",
+      "family": "kaleidoscope",
+      "difficulty": "red",
+      "palette": {
+        "main": [
+          231,
+          76,
+          60
+        ],
+        "dark": [
+          167,
+          36,
+          22
+        ],
+        "deep": [
+          108,
+          28,
+          20
+        ],
+        "light": [
+          233,
+          134,
+          124
+        ],
+        "pale": [
+          225,
+          205,
+          203
+        ],
+        "gold": [
+          244,
+          205,
+          125
+        ],
+        "ink": [
+          34,
+          24,
+          27
+        ],
+        "paper": [
+          255,
+          247,
+          232
+        ]
+      },
+      "name": "red_kaleidoscope_03",
+      "file": "D:\\KIDE\\tools\\ac-star\\art\\validation_v4\\fixed25\\red_kaleidoscope_03.png",
+      "seedText": "12:KIDE-AC-SKIN|2:v4|4:skin|1:4|7:palette|1:4|6:render|1:4|36:00000000-0000-4000-8000-000000000003|5:luogu|5:P9003|12:kaleidoscope|3:red",
+      "metrics": {
+        "alphaPixels": 278558,
+        "alphaRatio": 0.2657,
+        "bbox": [
+          148,
+          139,
+          891,
+          839
+        ],
+        "paleRatio": 0.0178,
+        "goldRatio": 0.1605,
+        "centerEdgeRatio": 0.3242,
+        "meanLum": 98.6
+      }
+    },
+    {
+      "seed": "13ad9b5de65e9c8da55d755c940ee6ed03d9b6f93f1ae1be2b14506580cebccc",
+      "family": "kaleidoscope",
+      "difficulty": "red",
+      "palette": {
+        "main": [
+          231,
+          76,
+          60
+        ],
+        "dark": [
+          167,
+          36,
+          22
+        ],
+        "deep": [
+          108,
+          28,
+          20
+        ],
+        "light": [
+          233,
+          134,
+          124
+        ],
+        "pale": [
+          225,
+          205,
+          203
+        ],
+        "gold": [
+          244,
+          205,
+          125
+        ],
+        "ink": [
+          34,
+          24,
+          27
+        ],
+        "paper": [
+          255,
+          247,
+          232
+        ]
+      },
+      "name": "red_kaleidoscope_04",
+      "file": "D:\\KIDE\\tools\\ac-star\\art\\validation_v4\\fixed25\\red_kaleidoscope_04.png",
+      "seedText": "12:KIDE-AC-SKIN|2:v4|4:skin|1:4|7:palette|1:4|6:render|1:4|36:00000000-0000-4000-8000-000000000004|5:luogu|5:P9004|12:kaleidoscope|3:red",
+      "metrics": {
+        "alphaPixels": 278558,
+        "alphaRatio": 0.2657,
+        "bbox": [
+          148,
+          139,
+          891,
+          839
+        ],
+        "paleRatio": 0.0158,
+        "goldRatio": 0.1541,
+        "centerEdgeRatio": 0.3012,
+        "meanLum": 98.3
+      }
+    },
+    {
+      "seed": "2f1817545caaa9b5cb12b39f4aebfc356a5b06179912a5ca0b066b2db5be4088",
+      "family": "kaleidoscope",
+      "difficulty": "red",
+      "palette": {
+        "main": [
+          231,
+          76,
+          60
+        ],
+        "dark": [
+          167,
+          36,
+          22
+        ],
+        "deep": [
+          108,
+          28,
+          20
+        ],
+        "light": [
+          233,
+          134,
+          124
+        ],
+        "pale": [
+          225,
+          205,
+          203
+        ],
+        "gold": [
+          244,
+          205,
+          125
+        ],
+        "ink": [
+          34,
+          24,
+          27
+        ],
+        "paper": [
+          255,
+          247,
+          232
+        ]
+      },
+      "name": "red_kaleidoscope_05",
+      "file": "D:\\KIDE\\tools\\ac-star\\art\\validation_v4\\fixed25\\red_kaleidoscope_05.png",
+      "seedText": "12:KIDE-AC-SKIN|2:v4|4:skin|1:4|7:palette|1:4|6:render|1:4|36:00000000-0000-4000-8000-000000000005|5:luogu|5:P9005|12:kaleidoscope|3:red",
+      "metrics": {
+        "alphaPixels": 278558,
+        "alphaRatio": 0.2657,
+        "bbox": [
+          148,
+          139,
+          891,
+          839
+        ],
+        "paleRatio": 0.0168,
+        "goldRatio": 0.1569,
+        "centerEdgeRatio": 0.3233,
+        "meanLum": 99.2
+      }
+    },
+    {
+      "seed": "c8ac135008695ef4a259ab48d0712c78c1656df1060e8f234ea282a61ead2d67",
+      "family": "brocade",
+      "difficulty": "red",
+      "palette": {
+        "main": [
+          231,
+          76,
+          60
+        ],
+        "dark": [
+          158,
+          38,
+          26
+        ],
+        "deep": [
+          105,
+          31,
+          23
+        ],
+        "light": [
+          232,
+          140,
+          130
+        ],
+        "pale": [
+          225,
+          205,
+          203
+        ],
+        "gold": [
+          244,
+          205,
+          125
+        ],
+        "ink": [
+          34,
+          24,
+          27
+        ],
+        "paper": [
+          255,
+          247,
+          232
+        ]
+      },
+      "name": "red_brocade_06",
+      "file": "D:\\KIDE\\tools\\ac-star\\art\\validation_v4\\fixed25\\red_brocade_06.png",
+      "seedText": "12:KIDE-AC-SKIN|2:v4|4:skin|1:4|7:palette|1:4|6:render|1:4|36:00000000-0000-4000-8000-000000000006|5:luogu|5:P9006|7:brocade|3:red",
+      "metrics": {
+        "alphaPixels": 278558,
+        "alphaRatio": 0.2657,
+        "bbox": [
+          148,
+          139,
+          891,
+          839
+        ],
+        "paleRatio": 0.0156,
+        "goldRatio": 0.1251,
+        "centerEdgeRatio": 0.334,
+        "meanLum": 90.5
+      }
+    },
+    {
+      "seed": "c332075f797a6d65f7308377b765195f2ab5b434061f71f48170c26964be2f7e",
+      "family": "brocade",
+      "difficulty": "red",
+      "palette": {
+        "main": [
+          231,
+          76,
+          60
+        ],
+        "dark": [
+          158,
+          38,
+          26
+        ],
+        "deep": [
+          105,
+          31,
+          23
+        ],
+        "light": [
+          232,
+          140,
+          130
+        ],
+        "pale": [
+          225,
+          205,
+          203
+        ],
+        "gold": [
+          244,
+          205,
+          125
+        ],
+        "ink": [
+          34,
+          24,
+          27
+        ],
+        "paper": [
+          255,
+          247,
+          232
+        ]
+      },
+      "name": "red_brocade_07",
+      "file": "D:\\KIDE\\tools\\ac-star\\art\\validation_v4\\fixed25\\red_brocade_07.png",
+      "seedText": "12:KIDE-AC-SKIN|2:v4|4:skin|1:4|7:palette|1:4|6:render|1:4|36:00000000-0000-4000-8000-000000000007|5:luogu|5:P9007|7:brocade|3:red",
+      "metrics": {
+        "alphaPixels": 278558,
+        "alphaRatio": 0.2657,
+        "bbox": [
+          148,
+          139,
+          891,
+          839
+        ],
+        "paleRatio": 0.0155,
+        "goldRatio": 0.1228,
+        "centerEdgeRatio": 0.3283,
+        "meanLum": 90.6
+      }
+    },
+    {
+      "seed": "3ab3d39e98b787e01eb7df55ed60f4fe4f3d5baafb68dd3206a3751ed3d5f430",
+      "family": "brocade",
+      "difficulty": "red",
+      "palette": {
+        "main": [
+          231,
+          76,
+          60
+        ],
+        "dark": [
+          158,
+          38,
+          26
+        ],
+        "deep": [
+          105,
+          31,
+          23
+        ],
+        "light": [
+          232,
+          140,
+          130
+        ],
+        "pale": [
+          225,
+          205,
+          203
+        ],
+        "gold": [
+          244,
+          205,
+          125
+        ],
+        "ink": [
+          34,
+          24,
+          27
+        ],
+        "paper": [
+          255,
+          247,
+          232
+        ]
+      },
+      "name": "red_brocade_08",
+      "file": "D:\\KIDE\\tools\\ac-star\\art\\validation_v4\\fixed25\\red_brocade_08.png",
+      "seedText": "12:KIDE-AC-SKIN|2:v4|4:skin|1:4|7:palette|1:4|6:render|1:4|36:00000000-0000-4000-8000-000000000008|5:luogu|5:P9008|7:brocade|3:red",
+      "metrics": {
+        "alphaPixels": 278558,
+        "alphaRatio": 0.2657,
+        "bbox": [
+          148,
+          139,
+          891,
+          839
+        ],
+        "paleRatio": 0.0155,
+        "goldRatio": 0.1448,
+        "centerEdgeRatio": 0.3591,
+        "meanLum": 92.8
+      }
+    },
+    {
+      "seed": "4369d1e5f91d01abdb4f3133c11f5980072ea9fb5012cc47a979909c2f76ed37",
+      "family": "brocade",
+      "difficulty": "red",
+      "palette": {
+        "main": [
+          231,
+          76,
+          60
+        ],
+        "dark": [
+          158,
+          38,
+          26
+        ],
+        "deep": [
+          105,
+          31,
+          23
+        ],
+        "light": [
+          232,
+          140,
+          130
+        ],
+        "pale": [
+          225,
+          205,
+          203
+        ],
+        "gold": [
+          244,
+          205,
+          125
+        ],
+        "ink": [
+          34,
+          24,
+          27
+        ],
+        "paper": [
+          255,
+          247,
+          232
+        ]
+      },
+      "name": "red_brocade_09",
+      "file": "D:\\KIDE\\tools\\ac-star\\art\\validation_v4\\fixed25\\red_brocade_09.png",
+      "seedText": "12:KIDE-AC-SKIN|2:v4|4:skin|1:4|7:palette|1:4|6:render|1:4|36:00000000-0000-4000-8000-000000000009|5:luogu|5:P9009|7:brocade|3:red",
+      "metrics": {
+        "alphaPixels": 278558,
+        "alphaRatio": 0.2657,
+        "bbox": [
+          148,
+          139,
+          891,
+          839
+        ],
+        "paleRatio": 0.0155,
+        "goldRatio": 0.1491,
+        "centerEdgeRatio": 0.3709,
+        "meanLum": 93.0
+      }
+    },
+    {
+      "seed": "070738476db9aac79c3a73e1618b159e7fcfe86209b994c650f1016b02e8bd93",
+      "family": "brocade",
+      "difficulty": "red",
+      "palette": {
+        "main": [
+          231,
+          76,
+          60
+        ],
+        "dark": [
+          158,
+          38,
+          26
+        ],
+        "deep": [
+          105,
+          31,
+          23
+        ],
+        "light": [
+          232,
+          140,
+          130
+        ],
+        "pale": [
+          225,
+          205,
+          203
+        ],
+        "gold": [
+          244,
+          205,
+          125
+        ],
+        "ink": [
+          34,
+          24,
+          27
+        ],
+        "paper": [
+          255,
+          247,
+          232
+        ]
+      },
+      "name": "red_brocade_10",
+      "file": "D:\\KIDE\\tools\\ac-star\\art\\validation_v4\\fixed25\\red_brocade_10.png",
+      "seedText": "12:KIDE-AC-SKIN|2:v4|4:skin|1:4|7:palette|1:4|6:render|1:4|36:00000000-0000-4000-8000-000000000010|5:luogu|5:P9010|7:brocade|3:red",
+      "metrics": {
+        "alphaPixels": 278558,
+        "alphaRatio": 0.2657,
+        "bbox": [
+          148,
+          139,
+          891,
+          839
+        ],
+        "paleRatio": 0.0155,
+        "goldRatio": 0.1251,
+        "centerEdgeRatio": 0.3336,
+        "meanLum": 90.7
+      }
+    },
+    {
+      "seed": "8fac64ef79ab854aa995eeda334422a3fb1fda40394625265bb5119a63577f57",
+      "family": "mosaic",
+      "difficulty": "red",
+      "palette": {
+        "main": [
+          231,
+          76,
+          60
+        ],
+        "dark": [
+          167,
+          36,
+          22
+        ],
+        "deep": [
+          108,
+          28,
+          20
+        ],
+        "light": [
+          233,
+          134,
+          124
+        ],
+        "pale": [
+          225,
+          205,
+          203
+        ],
+        "gold": [
+          244,
+          205,
+          125
+        ],
+        "ink": [
+          34,
+          24,
+          27
+        ],
+        "paper": [
+          255,
+          247,
+          232
+        ]
+      },
+      "name": "red_mosaic_11",
+      "file": "D:\\KIDE\\tools\\ac-star\\art\\validation_v4\\fixed25\\red_mosaic_11.png",
+      "seedText": "12:KIDE-AC-SKIN|2:v4|4:skin|1:4|7:palette|1:4|6:render|1:4|36:00000000-0000-4000-8000-000000000011|5:luogu|5:P9011|6:mosaic|3:red",
+      "metrics": {
+        "alphaPixels": 278558,
+        "alphaRatio": 0.2657,
+        "bbox": [
+          148,
+          139,
+          891,
+          839
+        ],
+        "paleRatio": 0.0125,
+        "goldRatio": 0.164,
+        "centerEdgeRatio": 0.3364,
+        "meanLum": 99.9
+      }
+    },
+    {
+      "seed": "a827336b9e1e48ded5f05f906885f5a9ed7ff3e1155ef7642759b4d47dec7411",
+      "family": "mosaic",
+      "difficulty": "red",
+      "palette": {
+        "main": [
+          231,
+          76,
+          60
+        ],
+        "dark": [
+          167,
+          36,
+          22
+        ],
+        "deep": [
+          108,
+          28,
+          20
+        ],
+        "light": [
+          233,
+          134,
+          124
+        ],
+        "pale": [
+          225,
+          205,
+          203
+        ],
+        "gold": [
+          244,
+          205,
+          125
+        ],
+        "ink": [
+          34,
+          24,
+          27
+        ],
+        "paper": [
+          255,
+          247,
+          232
+        ]
+      },
+      "name": "red_mosaic_12",
+      "file": "D:\\KIDE\\tools\\ac-star\\art\\validation_v4\\fixed25\\red_mosaic_12.png",
+      "seedText": "12:KIDE-AC-SKIN|2:v4|4:skin|1:4|7:palette|1:4|6:render|1:4|36:00000000-0000-4000-8000-000000000012|5:luogu|5:P9012|6:mosaic|3:red",
+      "metrics": {
+        "alphaPixels": 278558,
+        "alphaRatio": 0.2657,
+        "bbox": [
+          148,
+          139,
+          891,
+          839
+        ],
+        "paleRatio": 0.0137,
+        "goldRatio": 0.1604,
+        "centerEdgeRatio": 0.3336,
+        "meanLum": 99.7
+      }
+    },
+    {
+      "seed": "189d44516dd1f84004bb7f9a5173132c783fff3dbb0749aa97cba43faf3c41a8",
+      "family": "mosaic",
+      "difficulty": "red",
+      "palette": {
+        "main": [
+          231,
+          76,
+          60
+        ],
+        "dark": [
+          167,
+          36,
+          22
+        ],
+        "deep": [
+          108,
+          28,
+          20
+        ],
+        "light": [
+          233,
+          134,
+          124
+        ],
+        "pale": [
+          225,
+          205,
+          203
+        ],
+        "gold": [
+          244,
+          205,
+          125
+        ],
+        "ink": [
+          34,
+          24,
+          27
+        ],
+        "paper": [
+          255,
+          247,
+          232
+        ]
+      },
+      "name": "red_mosaic_13",
+      "file": "D:\\KIDE\\tools\\ac-star\\art\\validation_v4\\fixed25\\red_mosaic_13.png",
+      "seedText": "12:KIDE-AC-SKIN|2:v4|4:skin|1:4|7:palette|1:4|6:render|1:4|36:00000000-0000-4000-8000-000000000013|5:luogu|5:P9013|6:mosaic|3:red",
+      "metrics": {
+        "alphaPixels": 278558,
+        "alphaRatio": 0.2657,
+        "bbox": [
+          148,
+          139,
+          891,
+          839
+        ],
+        "paleRatio": 0.013,
+        "goldRatio": 0.1641,
+        "centerEdgeRatio": 0.301,
+        "meanLum": 99.2
+      }
+    },
+    {
+      "seed": "a1f99035ef5c5612cd24319c1c01a34a0fc0dcdd456b6f037d1f24040671bee7",
+      "family": "mosaic",
+      "difficulty": "red",
+      "palette": {
+        "main": [
+          231,
+          76,
+          60
+        ],
+        "dark": [
+          167,
+          36,
+          22
+        ],
+        "deep": [
+          108,
+          28,
+          20
+        ],
+        "light": [
+          233,
+          134,
+          124
+        ],
+        "pale": [
+          225,
+          205,
+          203
+        ],
+        "gold": [
+          244,
+          205,
+          125
+        ],
+        "ink": [
+          34,
+          24,
+          27
+        ],
+        "paper": [
+          255,
+          247,
+          232
+        ]
+      },
+      "name": "red_mosaic_14",
+      "file": "D:\\KIDE\\tools\\ac-star\\art\\validation_v4\\fixed25\\red_mosaic_14.png",
+      "seedText": "12:KIDE-AC-SKIN|2:v4|4:skin|1:4|7:palette|1:4|6:render|1:4|36:00000000-0000-4000-8000-000000000014|5:luogu|5:P9014|6:mosaic|3:red",
+      "metrics": {
+        "alphaPixels": 278558,
+        "alphaRatio": 0.2657,
+        "bbox": [
+          148,
+          139,
+          891,
+          839
+        ],
+        "paleRatio": 0.014,
+        "goldRatio": 0.1819,
+        "centerEdgeRatio": 0.3705,
+        "meanLum": 101.0
+      }
+    },
+    {
+      "seed": "2dc42da051415d1252c7e4094af5d3ecceb89b3e7fc621fb5e07fbebb11f18df",
+      "family": "mosaic",
+      "difficulty": "red",
+      "palette": {
+        "main": [
+          231,
+          76,
+          60
+        ],
+        "dark": [
+          167,
+          36,
+          22
+        ],
+        "deep": [
+          108,
+          28,
+          20
+        ],
+        "light": [
+          233,
+          134,
+          124
+        ],
+        "pale": [
+          225,
+          205,
+          203
+        ],
+        "gold": [
+          244,
+          205,
+          125
+        ],
+        "ink": [
+          34,
+          24,
+          27
+        ],
+        "paper": [
+          255,
+          247,
+          232
+        ]
+      },
+      "name": "red_mosaic_15",
+      "file": "D:\\KIDE\\tools\\ac-star\\art\\validation_v4\\fixed25\\red_mosaic_15.png",
+      "seedText": "12:KIDE-AC-SKIN|2:v4|4:skin|1:4|7:palette|1:4|6:render|1:4|36:00000000-0000-4000-8000-000000000015|5:luogu|5:P9015|6:mosaic|3:red",
+      "metrics": {
+        "alphaPixels": 278558,
+        "alphaRatio": 0.2657,
+        "bbox": [
+          148,
+          139,
+          891,
+          839
+        ],
+        "paleRatio": 0.0133,
+        "goldRatio": 0.1723,
+        "centerEdgeRatio": 0.3373,
+        "meanLum": 100.6
+      }
+    },
+    {
+      "seed": "d3fed7a472504ebe5f257edf4e5b0245d55640c787d50c87f46a2c8019aa712e",
+      "family": "arabesque",
+      "difficulty": "red",
+      "palette": {
+        "main": [
+          231,
+          76,
+          60
+        ],
+        "dark": [
+          167,
+          36,
+          22
+        ],
+        "deep": [
+          108,
+          28,
+          20
+        ],
+        "light": [
+          233,
+          134,
+          124
+        ],
+        "pale": [
+          225,
+          205,
+          203
+        ],
+        "gold": [
+          244,
+          205,
+          125
+        ],
+        "ink": [
+          34,
+          24,
+          27
+        ],
+        "paper": [
+          255,
+          247,
+          232
+        ]
+      },
+      "name": "red_arabesque_16",
+      "file": "D:\\KIDE\\tools\\ac-star\\art\\validation_v4\\fixed25\\red_arabesque_16.png",
+      "seedText": "12:KIDE-AC-SKIN|2:v4|4:skin|1:4|7:palette|1:4|6:render|1:4|36:00000000-0000-4000-8000-000000000016|5:luogu|5:P9016|9:arabesque|3:red",
+      "metrics": {
+        "alphaPixels": 278558,
+        "alphaRatio": 0.2657,
+        "bbox": [
+          148,
+          139,
+          891,
+          839
+        ],
+        "paleRatio": 0.0104,
+        "goldRatio": 0.0926,
+        "centerEdgeRatio": 0.2826,
+        "meanLum": 69.1
+      }
+    },
+    {
+      "seed": "c91e6727b72e9a82296252894d1c31ee550755d581d2d7fada5fb613fb237b58",
+      "family": "arabesque",
+      "difficulty": "red",
+      "palette": {
+        "main": [
+          231,
+          76,
+          60
+        ],
+        "dark": [
+          167,
+          36,
+          22
+        ],
+        "deep": [
+          108,
+          28,
+          20
+        ],
+        "light": [
+          233,
+          134,
+          124
+        ],
+        "pale": [
+          225,
+          205,
+          203
+        ],
+        "gold": [
+          244,
+          205,
+          125
+        ],
+        "ink": [
+          34,
+          24,
+          27
+        ],
+        "paper": [
+          255,
+          247,
+          232
+        ]
+      },
+      "name": "red_arabesque_17",
+      "file": "D:\\KIDE\\tools\\ac-star\\art\\validation_v4\\fixed25\\red_arabesque_17.png",
+      "seedText": "12:KIDE-AC-SKIN|2:v4|4:skin|1:4|7:palette|1:4|6:render|1:4|36:00000000-0000-4000-8000-000000000017|5:luogu|5:P9017|9:arabesque|3:red",
+      "metrics": {
+        "alphaPixels": 278558,
+        "alphaRatio": 0.2657,
+        "bbox": [
+          148,
+          139,
+          891,
+          839
+        ],
+        "paleRatio": 0.0101,
+        "goldRatio": 0.0928,
+        "centerEdgeRatio": 0.2826,
+        "meanLum": 69.7
+      }
+    },
+    {
+      "seed": "134cacafb0f761240540b1de35410b519e41323a6779c334f0e993e53eb4f14e",
+      "family": "arabesque",
+      "difficulty": "red",
+      "palette": {
+        "main": [
+          231,
+          76,
+          60
+        ],
+        "dark": [
+          167,
+          36,
+          22
+        ],
+        "deep": [
+          108,
+          28,
+          20
+        ],
+        "light": [
+          233,
+          134,
+          124
+        ],
+        "pale": [
+          225,
+          205,
+          203
+        ],
+        "gold": [
+          244,
+          205,
+          125
+        ],
+        "ink": [
+          34,
+          24,
+          27
+        ],
+        "paper": [
+          255,
+          247,
+          232
+        ]
+      },
+      "name": "red_arabesque_18",
+      "file": "D:\\KIDE\\tools\\ac-star\\art\\validation_v4\\fixed25\\red_arabesque_18.png",
+      "seedText": "12:KIDE-AC-SKIN|2:v4|4:skin|1:4|7:palette|1:4|6:render|1:4|36:00000000-0000-4000-8000-000000000018|5:luogu|5:P9018|9:arabesque|3:red",
+      "metrics": {
+        "alphaPixels": 278558,
+        "alphaRatio": 0.2657,
+        "bbox": [
+          148,
+          139,
+          891,
+          839
+        ],
+        "paleRatio": 0.0102,
+        "goldRatio": 0.0927,
+        "centerEdgeRatio": 0.2823,
+        "meanLum": 69.4
+      }
+    },
+    {
+      "seed": "26a5156b943cbaa4e75d5945f577d8202dc9bf16a8733a3faa652ff8db60464e",
+      "family": "arabesque",
+      "difficulty": "red",
+      "palette": {
+        "main": [
+          231,
+          76,
+          60
+        ],
+        "dark": [
+          167,
+          36,
+          22
+        ],
+        "deep": [
+          108,
+          28,
+          20
+        ],
+        "light": [
+          233,
+          134,
+          124
+        ],
+        "pale": [
+          225,
+          205,
+          203
+        ],
+        "gold": [
+          244,
+          205,
+          125
+        ],
+        "ink": [
+          34,
+          24,
+          27
+        ],
+        "paper": [
+          255,
+          247,
+          232
+        ]
+      },
+      "name": "red_arabesque_19",
+      "file": "D:\\KIDE\\tools\\ac-star\\art\\validation_v4\\fixed25\\red_arabesque_19.png",
+      "seedText": "12:KIDE-AC-SKIN|2:v4|4:skin|1:4|7:palette|1:4|6:render|1:4|36:00000000-0000-4000-8000-000000000019|5:luogu|5:P9019|9:arabesque|3:red",
+      "metrics": {
+        "alphaPixels": 278558,
+        "alphaRatio": 0.2657,
+        "bbox": [
+          148,
+          139,
+          891,
+          839
+        ],
+        "paleRatio": 0.0101,
+        "goldRatio": 0.0928,
+        "centerEdgeRatio": 0.2829,
+        "meanLum": 69.7
+      }
+    },
+    {
+      "seed": "7fd5d87768ccdd7fff0f70b23f78d1e035b548e0a652ab05f08f64b80655a771",
+      "family": "arabesque",
+      "difficulty": "red",
+      "palette": {
+        "main": [
+          231,
+          76,
+          60
+        ],
+        "dark": [
+          167,
+          36,
+          22
+        ],
+        "deep": [
+          108,
+          28,
+          20
+        ],
+        "light": [
+          233,
+          134,
+          124
+        ],
+        "pale": [
+          225,
+          205,
+          203
+        ],
+        "gold": [
+          244,
+          205,
+          125
+        ],
+        "ink": [
+          34,
+          24,
+          27
+        ],
+        "paper": [
+          255,
+          247,
+          232
+        ]
+      },
+      "name": "red_arabesque_20",
+      "file": "D:\\KIDE\\tools\\ac-star\\art\\validation_v4\\fixed25\\red_arabesque_20.png",
+      "seedText": "12:KIDE-AC-SKIN|2:v4|4:skin|1:4|7:palette|1:4|6:render|1:4|36:00000000-0000-4000-8000-000000000020|5:luogu|5:P9020|9:arabesque|3:red",
+      "metrics": {
+        "alphaPixels": 278558,
+        "alphaRatio": 0.2657,
+        "bbox": [
+          148,
+          139,
+          891,
+          839
+        ],
+        "paleRatio": 0.0103,
+        "goldRatio": 0.0931,
+        "centerEdgeRatio": 0.2823,
+        "meanLum": 69.3
+      }
+    },
+    {
+      "seed": "ffddf7b73b85e87b00e8777ae3d7f9977deeced4d191574b1cd416d790512acd",
+      "family": "damask",
+      "difficulty": "red",
+      "palette": {
+        "main": [
+          231,
+          76,
+          60
+        ],
+        "dark": [
+          160,
+          50,
+          39
+        ],
+        "deep": [
+          116,
+          45,
+          38
+        ],
+        "light": [
+          217,
+          148,
+          140
+        ],
+        "pale": [
+          225,
+          205,
+          203
+        ],
+        "gold": [
+          193,
+          162,
+          159
+        ],
+        "ink": [
+          104,
+          31,
+          24
+        ],
+        "paper": [
+          255,
+          247,
+          232
+        ]
+      },
+      "name": "red_damask_21",
+      "file": "D:\\KIDE\\tools\\ac-star\\art\\validation_v4\\fixed25\\red_damask_21.png",
+      "seedText": "12:KIDE-AC-SKIN|2:v4|4:skin|1:4|7:palette|1:4|6:render|1:4|36:00000000-0000-4000-8000-000000000021|5:luogu|5:P9021|6:damask|3:red",
+      "metrics": {
+        "alphaPixels": 278558,
+        "alphaRatio": 0.2657,
+        "bbox": [
+          148,
+          139,
+          891,
+          839
+        ],
+        "paleRatio": 0.0,
+        "goldRatio": 0.0801,
+        "centerEdgeRatio": 0.2409,
+        "meanLum": 83.2
+      }
+    },
+    {
+      "seed": "b64abd6c22f6d2b87a4811d1d36b537f76d660592eacc91279fc86b0d6a9ab88",
+      "family": "damask",
+      "difficulty": "red",
+      "palette": {
+        "main": [
+          231,
+          76,
+          60
+        ],
+        "dark": [
+          160,
+          50,
+          39
+        ],
+        "deep": [
+          116,
+          45,
+          38
+        ],
+        "light": [
+          217,
+          148,
+          140
+        ],
+        "pale": [
+          225,
+          205,
+          203
+        ],
+        "gold": [
+          193,
+          162,
+          159
+        ],
+        "ink": [
+          104,
+          31,
+          24
+        ],
+        "paper": [
+          255,
+          247,
+          232
+        ]
+      },
+      "name": "red_damask_22",
+      "file": "D:\\KIDE\\tools\\ac-star\\art\\validation_v4\\fixed25\\red_damask_22.png",
+      "seedText": "12:KIDE-AC-SKIN|2:v4|4:skin|1:4|7:palette|1:4|6:render|1:4|36:00000000-0000-4000-8000-000000000022|5:luogu|5:P9022|6:damask|3:red",
+      "metrics": {
+        "alphaPixels": 278558,
+        "alphaRatio": 0.2657,
+        "bbox": [
+          148,
+          139,
+          891,
+          839
+        ],
+        "paleRatio": 0.0,
+        "goldRatio": 0.0806,
+        "centerEdgeRatio": 0.2419,
+        "meanLum": 83.2
+      }
+    },
+    {
+      "seed": "6c7472163d7723ecfbedc5ed4637cffe517132fce9d5b4f7896649423af23839",
+      "family": "damask",
+      "difficulty": "red",
+      "palette": {
+        "main": [
+          231,
+          76,
+          60
+        ],
+        "dark": [
+          160,
+          50,
+          39
+        ],
+        "deep": [
+          116,
+          45,
+          38
+        ],
+        "light": [
+          217,
+          148,
+          140
+        ],
+        "pale": [
+          225,
+          205,
+          203
+        ],
+        "gold": [
+          193,
+          162,
+          159
+        ],
+        "ink": [
+          104,
+          31,
+          24
+        ],
+        "paper": [
+          255,
+          247,
+          232
+        ]
+      },
+      "name": "red_damask_23",
+      "file": "D:\\KIDE\\tools\\ac-star\\art\\validation_v4\\fixed25\\red_damask_23.png",
+      "seedText": "12:KIDE-AC-SKIN|2:v4|4:skin|1:4|7:palette|1:4|6:render|1:4|36:00000000-0000-4000-8000-000000000023|5:luogu|5:P9023|6:damask|3:red",
+      "metrics": {
+        "alphaPixels": 278558,
+        "alphaRatio": 0.2657,
+        "bbox": [
+          148,
+          139,
+          891,
+          839
+        ],
+        "paleRatio": 0.0,
+        "goldRatio": 0.0863,
+        "centerEdgeRatio": 0.2435,
+        "meanLum": 82.6
+      }
+    },
+    {
+      "seed": "e48627dc73eefaa7a080677e1591f3b6ac10f5f11b67566db23196bca27ea2ea",
+      "family": "damask",
+      "difficulty": "red",
+      "palette": {
+        "main": [
+          231,
+          76,
+          60
+        ],
+        "dark": [
+          160,
+          50,
+          39
+        ],
+        "deep": [
+          116,
+          45,
+          38
+        ],
+        "light": [
+          217,
+          148,
+          140
+        ],
+        "pale": [
+          225,
+          205,
+          203
+        ],
+        "gold": [
+          193,
+          162,
+          159
+        ],
+        "ink": [
+          104,
+          31,
+          24
+        ],
+        "paper": [
+          255,
+          247,
+          232
+        ]
+      },
+      "name": "red_damask_24",
+      "file": "D:\\KIDE\\tools\\ac-star\\art\\validation_v4\\fixed25\\red_damask_24.png",
+      "seedText": "12:KIDE-AC-SKIN|2:v4|4:skin|1:4|7:palette|1:4|6:render|1:4|36:00000000-0000-4000-8000-000000000024|5:luogu|5:P9024|6:damask|3:red",
+      "metrics": {
+        "alphaPixels": 278558,
+        "alphaRatio": 0.2657,
+        "bbox": [
+          148,
+          139,
+          891,
+          839
+        ],
+        "paleRatio": 0.0,
+        "goldRatio": 0.0796,
+        "centerEdgeRatio": 0.2394,
+        "meanLum": 83.2
+      }
+    },
+    {
+      "seed": "cdb5e5a7d9f5db8880ca7c3da2aa803567daadff82b5fc08ebee96e9e6e4d45a",
+      "family": "damask",
+      "difficulty": "red",
+      "palette": {
+        "main": [
+          231,
+          76,
+          60
+        ],
+        "dark": [
+          160,
+          50,
+          39
+        ],
+        "deep": [
+          116,
+          45,
+          38
+        ],
+        "light": [
+          217,
+          148,
+          140
+        ],
+        "pale": [
+          225,
+          205,
+          203
+        ],
+        "gold": [
+          193,
+          162,
+          159
+        ],
+        "ink": [
+          104,
+          31,
+          24
+        ],
+        "paper": [
+          255,
+          247,
+          232
+        ]
+      },
+      "name": "red_damask_25",
+      "file": "D:\\KIDE\\tools\\ac-star\\art\\validation_v4\\fixed25\\red_damask_25.png",
+      "seedText": "12:KIDE-AC-SKIN|2:v4|4:skin|1:4|7:palette|1:4|6:render|1:4|36:00000000-0000-4000-8000-000000000025|5:luogu|5:P9025|6:damask|3:red",
+      "metrics": {
+        "alphaPixels": 278558,
+        "alphaRatio": 0.2657,
+        "bbox": [
+          148,
+          139,
+          891,
+          839
+        ],
+        "paleRatio": 0.0,
+        "goldRatio": 0.0778,
+        "centerEdgeRatio": 0.2399,
+        "meanLum": 83.1
+      }
+    }
+  ]
+}
