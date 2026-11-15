@@ -109,6 +109,8 @@ private:
     friend class WebView2CookieHandler;
 
     void initializeWebView();
+    void createWebViewEnvironment();
+    bool retryWithSystemWebView2();
     void createHostWindow();
     void applyEnvironment(void *environment);
     void applyController(void *controller);
@@ -135,6 +137,7 @@ private:
     bool m_loading = false;
     bool m_available = true;
     bool m_initialized = false;
+    bool m_environmentFallbackTried = false;
     bool m_environmentReady = false;
     bool m_controllerReady = false;
     bool m_webViewReady = false;

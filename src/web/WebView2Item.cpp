@@ -56,7 +56,8 @@ class WebView2EnvironmentHandler
     : public ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler
 {
 public:
-    explicit WebView2EnvironmentHandler(WebView2Item *owner) : m_owner(owner) {}
+    WebView2EnvironmentHandler(WebView2Item *owner, bool fixedRuntimeAttempt)
+        : m_owner(owner), m_fixedRuntimeAttempt(fixedRuntimeAttempt) {}
     ULONG ref = 1;
     HRESULT STDMETHODCALLTYPE QueryInterface(REFIID, void **ppv) override
     {
@@ -75,6 +76,7 @@ public:
     HRESULT STDMETHODCALLTYPE Invoke(HRESULT hr, ICoreWebView2Environment *environment) override;
 private:
     WebView2Item *m_owner;
+    bool m_fixedRuntimeAttempt = false;
 };
 
 class WebView2ControllerHandler
@@ -291,6 +293,8 @@ private:
 HRESULT WebView2EnvironmentHandler::Invoke(HRESULT hr, ICoreWebView2Environment *environment)
 {
     if (FAILED(hr) || !environment) {
+        if (m_fixedRuntimeAttempt && m_owner->retryWithSystemWebView2())
+            return S_OK;
         m_owner->setLastError(QStringLiteral("WebView2 环境创建失败：%1").arg(hresultText(hr)));
         m_owner->setAvailable(false);
         if (m_owner->m_hostWindow)
@@ -583,8 +587,19 @@ void WebView2Item::initializeWebView()
         return;
     }
     m_loader = loader;
+    createWebViewEnvironment();
+#endif
+}
+
+void WebView2Item::createWebViewEnvironment()
+{
+#ifdef Q_OS_WIN
+    if (!m_loader)
+        return;
+
     auto create = reinterpret_cast<CreateEnvironmentFn>(
-        GetProcAddress(loader, "CreateCoreWebView2EnvironmentWithOptions"));
+        GetProcAddress(static_cast<HMODULE>(m_loader),
+                       "CreateCoreWebView2EnvironmentWithOptions"));
     if (!create) {
         setLastError(QStringLiteral("WebView2Loader.dll 缺少环境创建入口。"));
         setAvailable(false);
@@ -592,20 +607,53 @@ void WebView2Item::initializeWebView()
     }
 
     QDir().mkpath(userDataDirectory());
-    auto *handler = new WebView2EnvironmentHandler(this);
+
+    const bool fixedRuntimeAttempt = !m_environmentFallbackTried;
     QString browserExecutableFolder;
-    const QString bundledRuntime = QDir(QCoreApplication::applicationDirPath())
+    if (fixedRuntimeAttempt) {
+        const QString runtimeDir = QDir(QCoreApplication::applicationDirPath())
                                        .filePath(QStringLiteral("webview2-runtime"));
-    if (QFileInfo::exists(bundledRuntime + QStringLiteral("/msedgewebview2.exe")))
-        browserExecutableFolder = bundledRuntime;
+        const QString runtimeExe = QDir(runtimeDir).filePath(
+            QStringLiteral("msedgewebview2.exe"));
+        if (QFileInfo::exists(runtimeExe)) {
+            // QDir returns '/' separators.  WebView2's browserExecutableFolder
+            // must receive a native Windows path; otherwise some loaders return
+            // ERROR_FILE_NOT_FOUND (0x80070002).
+            browserExecutableFolder = QDir::toNativeSeparators(runtimeDir);
+        }
+    }
+
+    if (browserExecutableFolder.isEmpty())
+        qunsetenv("WEBVIEW2_BROWSER_EXECUTABLE_FOLDER");
+
+    const std::wstring browserFolder = browserExecutableFolder.toStdWString();
+    const std::wstring userDataFolder =
+        QDir::toNativeSeparators(userDataDirectory()).toStdWString();
+    auto *handler = new WebView2EnvironmentHandler(
+        this, !browserExecutableFolder.isEmpty());
+
     const HRESULT hr = create(
-        browserExecutableFolder.isEmpty() ? nullptr : toWide(browserExecutableFolder).c_str(),
-        toWide(userDataDirectory()).c_str(), nullptr, handler);
+        browserFolder.empty() ? nullptr : browserFolder.c_str(),
+        userDataFolder.c_str(), nullptr, handler);
     if (FAILED(hr)) {
+        const bool willRetry = !browserExecutableFolder.isEmpty()
+            && retryWithSystemWebView2();
+        handler->Release();
+        if (willRetry)
+            return;
         setLastError(QStringLiteral("无法创建 WebView2 环境：%1").arg(hresultText(hr)));
         setAvailable(false);
     }
 #endif
+}
+
+bool WebView2Item::retryWithSystemWebView2()
+{
+    if (m_environmentFallbackTried)
+        return false;
+    m_environmentFallbackTried = true;
+    createWebViewEnvironment();
+    return true;
 }
 
 void WebView2Item::applyEnvironment(void *environment)
@@ -680,10 +728,15 @@ void WebView2Item::applyWebView(void *webView)
         ICoreWebView2_3 *web3 = nullptr;
         if (SUCCEEDED(web->QueryInterface(IID_ICoreWebView2_3, reinterpret_cast<void **>(&web3)))
             && web3) {
-            web3->SetVirtualHostNameToFolderMapping(
-                L"kide.local", toWide(m_assetsDirectory).c_str(),
+            const std::wstring assetsFolder =
+                QDir::toNativeSeparators(m_assetsDirectory).toStdWString();
+            const HRESULT mapHr = web3->SetVirtualHostNameToFolderMapping(
+                L"kide.local", assetsFolder.c_str(),
                 COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND_ALLOW);
             web3->Release();
+            if (FAILED(mapHr)) {
+                setLastError(QStringLiteral("无法映射题面资源目录：%1").arg(hresultText(mapHr)));
+            }
         }
     }
 

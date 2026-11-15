@@ -1572,6 +1572,15 @@ Dialog {
             assetsDirectory: OJ.webAssetsDirectory
             visible: root.opened && !root.autoHidden && !root.nativeSuspended
 
+            onAvailableChanged: {
+                if (!available && lastError.length > 0) {
+                    root.preparingLogin = false
+                    loginFallbackTimer.stop()
+                    loginNavigateTimer.stop()
+                    root.statusText = "WebView2: " + lastError
+                }
+            }
+
             onLoadFinished: function(success, error) {
                 openPageTimer.stop()
                 if (root.preparingLogin) {
@@ -1708,6 +1717,11 @@ Dialog {
         interval: 10000
         repeat: false
         onTriggered: {
+            if (!web.available) {
+                root.preparingLogin = false
+                root.statusText = "WebView2: " + web.lastError
+                return
+            }
             if (root.opened && root.preparingLogin)
                 loginNavigateTimer.start()
         }
@@ -1720,6 +1734,11 @@ Dialog {
         onTriggered: {
             if (!root.opened || !root.preparingLogin)
                 return
+            if (!web.available) {
+                root.preparingLogin = false
+                root.statusText = "WebView2: " + web.lastError
+                return
+            }
             loginFallbackTimer.stop()
             preparingLogin = false
             prepareLogoutIssued = false
