@@ -13,6 +13,10 @@ private slots:
     void parsesGccErrorWithColumn();
     void parsesFatalErrorMissingHeader();
     void skipsWarningsAndNotes();
+    void remapsMissingSemicolonBeforeNextStatement();
+    void remapsMissingSemicolonBeforeBrace();
+    void remapsMissingSemicolonOnSameLine();
+    void ignoresCommentsWhenRemappingSemicolon();
     void returnsFirstOfMultipleErrors();
     void windowsDrivePathWithColon();
     void ignoresErrorsFromIncludedHeaders_data();
@@ -55,6 +59,61 @@ void CompileDiagnosticsTest::skipsWarningsAndNotes()
     QVERIFY(e.valid);
     QCOMPARE(e.line, 9);
     QCOMPARE(e.column, 1);
+}
+
+void CompileDiagnosticsTest::remapsMissingSemicolonBeforeNextStatement()
+{
+    const QString source =
+        QStringLiteral("int main() {\n"
+                       "    int x = 1\n"
+                       "    int y = 2;\n"
+                       "    return 0;\n"
+                       "}\n");
+    const QString out =
+        QStringLiteral("main.cpp:3:5: error: expected ',' or ';' before 'int'\n");
+    const FirstError e = firstError(out, QStringLiteral("main.cpp"), source);
+    QVERIFY(e.valid);
+    QCOMPARE(e.line, 2);
+    QCOMPARE(e.column, 14);
+}
+
+void CompileDiagnosticsTest::remapsMissingSemicolonBeforeBrace()
+{
+    const QString source =
+        QStringLiteral("int main() {\n"
+                       "    int x = 1\n"
+                       "}\n");
+    const QString out =
+        QStringLiteral("main.cpp:3:1: error: expected ';' before '}' token\n");
+    const FirstError e = firstError(out, QStringLiteral("main.cpp"), source);
+    QVERIFY(e.valid);
+    QCOMPARE(e.line, 2);
+    QCOMPARE(e.column, 14);
+}
+
+void CompileDiagnosticsTest::remapsMissingSemicolonOnSameLine()
+{
+    const QString source =
+        QStringLiteral("int main() { int x = 1 int y = 2; return 0; }\n");
+    const QString out =
+        QStringLiteral("main.cpp:1:24: error: expected ';' before 'int'\n");
+    const FirstError e = firstError(out, QStringLiteral("main.cpp"), source);
+    QVERIFY(e.valid);
+    QCOMPARE(e.line, 1);
+    QCOMPARE(e.column, 23);
+}
+
+void CompileDiagnosticsTest::ignoresCommentsWhenRemappingSemicolon()
+{
+    const QString source =
+        QStringLiteral("int x = 1 // missing semicolon here\n"
+                       "int y = 2;\n");
+    const QString out =
+        QStringLiteral("main.cpp:2:1: error: expected ';' before 'int'\n");
+    const FirstError e = firstError(out, QStringLiteral("main.cpp"), source);
+    QVERIFY(e.valid);
+    QCOMPARE(e.line, 1);
+    QCOMPARE(e.column, 10);
 }
 
 void CompileDiagnosticsTest::returnsFirstOfMultipleErrors()

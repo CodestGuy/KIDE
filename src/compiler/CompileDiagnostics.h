@@ -3,6 +3,7 @@
 #include <QFileInfo>
 #include <QRegularExpression>
 #include <QString>
+#include <QtGlobal>
 
 // Lightweight GCC/Clang diagnostic line parser.  It extracts the first real
 // "error:" location from accumulated compiler output so the editor can point a
@@ -23,14 +24,135 @@ struct FirstError
     QString message;     // the text after "error:"
 };
 
+namespace detail {
+
+inline int offsetForLineColumn(const QString &source, int line, int column)
+{
+    if (line < 1)
+        return -1;
+    int offset = 0;
+    for (int current = 1; current < line; ++current) {
+        const int newline = source.indexOf(QLatin1Char('\n'), offset);
+        if (newline < 0)
+            return -1;
+        offset = newline + 1;
+    }
+    return qBound(0, offset + qMax(0, column - 1), source.size());
+}
+
+// Finds the end of the last real code token before `anchor`, skipping
+// whitespace, comments, and string/character contents.  Missing semicolons are
+// reported by GCC at the next token, but the semicolon belongs immediately
+// after this previous token.
+inline int semicolonInsertionPoint(const QString &source, int anchor)
+{
+    bool lineComment = false;
+    bool blockComment = false;
+    bool stringLiteral = false;
+    bool charLiteral = false;
+    int lastCodeEnd = -1;
+    const int end = qBound(0, anchor, source.size());
+
+    for (int i = 0; i < end; ++i) {
+        const QChar c = source.at(i);
+        const QChar next = (i + 1 < source.size()) ? source.at(i + 1) : QChar();
+
+        if (lineComment) {
+            if (c == QLatin1Char('\n'))
+                lineComment = false;
+            continue;
+        }
+        if (blockComment) {
+            if (c == QLatin1Char('*') && next == QLatin1Char('/')) {
+                blockComment = false;
+                ++i;
+            }
+            continue;
+        }
+        if (stringLiteral) {
+            if (c == QLatin1Char('\\')) {
+                ++i;
+            } else if (c == QLatin1Char('"')) {
+                stringLiteral = false;
+                lastCodeEnd = i + 1;
+            }
+            continue;
+        }
+        if (charLiteral) {
+            if (c == QLatin1Char('\\')) {
+                ++i;
+            } else if (c == QLatin1Char('\'')) {
+                charLiteral = false;
+                lastCodeEnd = i + 1;
+            }
+            continue;
+        }
+
+        if (c == QLatin1Char('/') && next == QLatin1Char('/')) {
+            lineComment = true;
+            ++i;
+            continue;
+        }
+        if (c == QLatin1Char('/') && next == QLatin1Char('*')) {
+            blockComment = true;
+            ++i;
+            continue;
+        }
+        if (c == QLatin1Char('"')) {
+            stringLiteral = true;
+            continue;
+        }
+        if (c == QLatin1Char('\'')) {
+            charLiteral = true;
+            continue;
+        }
+        if (!c.isSpace())
+            lastCodeEnd = i + 1;
+    }
+    return lastCodeEnd;
+}
+
+inline void remapMissingSemicolon(FirstError &error, const QString &source)
+{
+    static const QRegularExpression missingSemicolon(
+        QStringLiteral(R"(expected\s+(?:','\s+or\s+)?';')"),
+        QRegularExpression::CaseInsensitiveOption);
+    if (!error.valid || source.isEmpty()
+        || !missingSemicolon.match(error.message).hasMatch()) {
+        return;
+    }
+
+    const int anchor = offsetForLineColumn(source, error.line, error.column);
+    if (anchor < 0)
+        return;
+    const int insertion = semicolonInsertionPoint(source, anchor);
+    if (insertion <= 0)
+        return;
+
+    const int lineStart = source.lastIndexOf(QLatin1Char('\n'), insertion - 1) + 1;
+    int line = 1;
+    for (int i = 0; i < lineStart; ++i) {
+        if (source.at(i) == QLatin1Char('\n'))
+            ++line;
+    }
+    error.line = line;
+    error.column = insertion - lineStart + 1;
+}
+
+} // namespace detail
+
 // Parses the full, accumulated compiler output and returns the first line that
 // carries an "error:" diagnostic for the compiled snapshot.  Notes, warnings
 // and "In function" context lines are skipped.  When sourceFileName is supplied,
 // diagnostics from included headers are ignored so the editor never points at a
-// line number that belongs to a different file.  Linker errors without a line
-// number (e.g. "undefined reference") stay invalid so no false marker appears.
+// line number that belongs to a different file.  When sourceText is supplied,
+// a missing-semicolon diagnostic is moved from GCC's look-ahead token to the
+// actual end of the preceding statement, which is where the semicolon belongs.
+// Linker errors without a line number (e.g. "undefined reference") stay invalid
+// so no false marker appears.
 inline FirstError firstError(const QString &output,
-                             const QString &sourceFileName = QString())
+                             const QString &sourceFileName = QString(),
+                             const QString &sourceText = QString())
 {
     // Matches: path (may contain ':' on Windows drives), line, optional column,
     // the severity word, and the trailing message.  Anchored at a line start.
@@ -56,6 +178,7 @@ inline FirstError firstError(const QString &output,
         result.line = line;
         result.column = column;
         result.message = m.captured(5).trimmed();
+        detail::remapMissingSemicolon(result, sourceText);
         return result;
     }
     return {};

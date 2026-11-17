@@ -264,6 +264,7 @@ private:
     // Abyss compile-error marker state, parsed from the accumulated diagnostics.
     QString m_compileOutputBuffer;
     QString m_compileSourceName;
+    QString m_compileSourceText;
     bool m_hasCompileError = false;
     int m_errorLine = 0;
     int m_errorColumn = 0;

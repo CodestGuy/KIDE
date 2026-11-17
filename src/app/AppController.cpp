@@ -688,6 +688,7 @@ void AppController::resetForDocumentReplacement()
     m_buildFresh = false;
     m_compileOutputBuffer.clear();
     m_compileSourceName.clear();
+    m_compileSourceText.clear();
     setCompileError(false, 0, 0, QString());
     setCompileFailureDismissed(true);
 
@@ -816,6 +817,7 @@ void AppController::startCompile(bool autoRun)
     const QString base = snapshotBaseName();
     const QString sourceName = base + QStringLiteral(".cpp");
     m_compileSourceName = sourceName;
+    m_compileSourceText = m_document.sourceText();
     setCompileFailureDismissed(true);
     const QString sourcePath = QDir(m_snapshotDir).filePath(sourceName);
 
@@ -913,7 +915,8 @@ void AppController::handleCompileFinished(bool success, quint64 revision,
         } else {
             setCompileFailureDismissed(false);
             const CompileDiagnostics::FirstError err =
-                CompileDiagnostics::firstError(m_compileOutputBuffer, m_compileSourceName);
+                CompileDiagnostics::firstError(m_compileOutputBuffer, m_compileSourceName,
+                                               m_compileSourceText);
             setCompileError(err.valid, err.line, err.column, err.message);
         }
     }
