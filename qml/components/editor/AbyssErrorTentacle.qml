@@ -95,7 +95,7 @@ Item {
             const entry = W * 0.02
             // Horizontal distance the tip has travelled in from the right edge.
             const extend = root.reveal
-            const tipX = W - (W * 0.60) * extend + (1 - extend) * (W * 0.5)
+            const tipX = W - (W * 0.56) * extend + (1 - extend) * (W * 0.5)
 
             // Control points for a smooth, slightly undulating approach.
             const midX1 = baseX - (baseX - tipX) * 0.34
@@ -118,9 +118,12 @@ Item {
             }
 
             function halfWidth(t) {
-                const base = 52 * Math.pow(1 - t, 1.7) + 1.0
-                const swell = 4.5 * Math.sin(t * 8.6) * Math.pow(1 - t, 0.8)
-                return (base + swell) * (0.5 + 0.5 * root.reveal)
+                // Scale the tentacle body with the window so it always reads as a
+                // substantial creature rather than a thin beam.
+                const baseW = Math.min(height * 0.135, W * 0.11)
+                const base = baseW * Math.pow(1 - t, 1.55) + 1.2
+                const swell = baseW * 0.10 * Math.sin(t * 8.6) * Math.pow(1 - t, 0.8)
+                return (base + swell) * (0.55 + 0.45 * root.reveal)
             }
 
             const left = [], right = []
@@ -185,7 +188,7 @@ Item {
             ctx.save()
             tracePath()
             ctx.clip()
-            for (let t = 0.14; t < 0.9; t += 0.07) {
+            for (let t = 0.12; t < 0.9; t += 0.075) {
                 const i = Math.round(t * N)
                 const p = pts[i]
                 let dx, dy
@@ -196,16 +199,16 @@ Item {
                 let nx = -dy / L, ny = dx / L
                 if (ny < 0) { nx = -nx; ny = -ny }  // underside
                 const w = halfWidth(t)
-                const r = w * 0.22
-                if (r < 1.0) continue
+                const r = w * 0.26
+                if (r < 1.4) continue
                 const cx = p.x + nx*w*0.46, cy = p.y + ny*w*0.46
                 ctx.beginPath()
                 ctx.ellipse(cx - r, cy - r*0.8, r*2, r*1.6)
-                ctx.fillStyle = "rgba(2,20,26," + (0.5 * root.reveal) + ")"
+                ctx.fillStyle = "rgba(2,20,26," + (0.62 * root.reveal) + ")"
                 ctx.fill()
                 ctx.beginPath()
                 ctx.ellipse(cx - r, cy - r*0.8, r*2, r*1.6)
-                ctx.strokeStyle = "rgba(127,238,230," + (0.28 * root.reveal) + ")"
+                ctx.strokeStyle = "rgba(127,238,230," + (0.38 * root.reveal) + ")"
                 ctx.lineWidth = Math.max(0.8, r*0.16)
                 ctx.stroke()
             }
