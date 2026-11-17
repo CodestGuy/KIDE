@@ -27,26 +27,20 @@ Item {
     // Gentle idle sway, in radians, advanced by a timer.
     property real sway: 0
 
-    // Keep the canvas alive while either the error is shown or the retract
-    // animation is still running; otherwise the first frames can be skipped
-    // and the tentacle appears to snap into place.
-    visible: shown || reveal > 0.001
+    // The artwork is pre-rasterised once and then moved as a textured item.
+    // Rebuilding the Canvas on every reveal frame was the source of the visible
+    // stutter on lower-end machines.
     opacity: Math.min(1, reveal * 1.15)
-    onTargetYChanged: if (reveal > 0.5) tipYBehavior.enabled = true
 
     Behavior on tipY {
-        id: tipYBehavior
         NumberAnimation { duration: 420; easing.type: Easing.InOutCubic }
     }
 
     onShownChanged: {
         if (shown) {
-            tipYBehavior.enabled = false
-            tipY = targetY
             revealAnim.to = 1
             revealAnim.restart()
             swayTimer.start()
-            Qt.callLater(function () { tipYBehavior.enabled = true })
         } else {
             revealAnim.to = 0
             revealAnim.restart()
@@ -71,48 +65,53 @@ Item {
         onTriggered: root.sway += 0.05
     }
 
-    // Only shape changes request a Canvas repaint.  The idle sway is applied as
-    // a small item transform below, so it does not force the expensive Canvas
-    // rasterisation every frame.
-    onRevealChanged: canvas.requestPaint()
-    onTipYChanged: canvas.requestPaint()
+    // The pre-rasterised body only needs a repaint on a real geometry change.
     onWidthChanged: canvas.requestPaint()
     onHeightChanged: canvas.requestPaint()
 
-    Canvas {
-        id: canvas
-        x: Math.max(0, root.width * 0.25)
-        y: Math.sin(root.sway) * 5
-        width: Math.max(1, root.width - x)
+    Item {
+        id: artwork
+        width: root.width
         height: root.height
-        renderStrategy: Canvas.Immediate
+        // At reveal 0 the tip is just outside the right edge.  Moving the
+        // finished texture avoids any per-frame Canvas rasterisation.
+        x: (1 - root.reveal) * root.width * 0.56
+        y: root.tipY - root.height / 2
 
-        onPaint: {
-            const ctx = getContext("2d")
-            ctx.reset()
-            ctx.clearRect(0, 0, width, height)
-            if (root.reveal <= 0.001)
-                return
-            ctx.save()
-            ctx.translate(-canvas.x, 0)
+        Item {
+            anchors.fill: parent
+            y: Math.sin(root.sway) * 5
 
-            const W = root.width
-            const tip = root.tipY
+            Canvas {
+                id: canvas
+                x: Math.max(0, root.width * 0.25)
+                width: Math.max(1, root.width - x)
+                height: root.height
+                renderStrategy: Canvas.Immediate
+                Component.onCompleted: requestPaint()
 
-            // The spine runs from the right edge (base) to the tip.  `reveal`
-            // slides the whole curve in from the right and extends its length.
-            const baseX = W + 40
-            // Horizontal distance the tip has travelled in from the right edge.
-            const extend = root.reveal
-            const tipX = W - (W * 0.56) * extend + (1 - extend) * (W * 0.5)
+                onPaint: {
+                    const ctx = getContext("2d")
+                    ctx.reset()
+                    ctx.clearRect(0, 0, width, height)
+                    ctx.save()
+                    ctx.translate(-canvas.x, 0)
 
-            // Control points for a smooth approach.  The gentle idle motion is
-            // the whole-canvas y transform above, not a per-frame shape rebuild.
-            const midX1 = baseX - (baseX - tipX) * 0.34
-            const midX2 = baseX - (baseX - tipX) * 0.68
-            const midY1 = tip + (height * 0.14)
-            const midY2 = tip + (height * 0.05)
-            const baseY = tip + height * 0.22
+                    const W = root.width
+                    // Canonical tip: the artwork item supplies the error-line
+                    // Y translation, so this texture does not depend on tipY.
+                    const tip = height / 2
+
+                    // The spine runs from the right edge (base) to the tip.
+                    const baseX = W + 40
+                    const tipX = W - (W * 0.56)
+
+                    // Control points for a smooth approach.
+                    const midX1 = baseX - (baseX - tipX) * 0.34
+                    const midX2 = baseX - (baseX - tipX) * 0.68
+                    const midY1 = tip + (height * 0.14)
+                    const midY2 = tip + (height * 0.05)
+                    const baseY = tip + height * 0.22
 
             // Sample the cubic spine into points, then offset by a tapering
             // half-width to build the filled body.
@@ -132,7 +131,7 @@ Item {
                 const baseW = Math.min(height * 0.135, W * 0.11)
                 const base = baseW * Math.pow(1 - t, 1.55) + 1.2
                 const swell = baseW * 0.10 * Math.sin(t * 8.6) * Math.pow(1 - t, 0.8)
-                return (base + swell) * (0.55 + 0.45 * root.reveal)
+                return base + swell
             }
 
             const left = [], right = []
@@ -161,8 +160,8 @@ Item {
             // Ambient cast light near the tip.
             const halo = ctx.createRadialGradient(pts[N].x, pts[N].y, 0,
                                                   pts[N].x, pts[N].y, 230)
-            halo.addColorStop(0, "rgba(94,224,216," + (0.22 * root.reveal) + ")")
-            halo.addColorStop(0.4, "rgba(34,168,168," + (0.07 * root.reveal) + ")")
+            halo.addColorStop(0, "rgba(94,224,216,0.22)")
+            halo.addColorStop(0.4, "rgba(34,168,168,0.07)")
             halo.addColorStop(1, "rgba(34,168,168,0)")
             ctx.fillStyle = halo
             ctx.beginPath()
@@ -171,7 +170,7 @@ Item {
 
             // Outer bloom.
             ctx.save()
-            ctx.shadowColor = "rgba(62,240,196," + (0.55 * root.reveal) + ")"
+            ctx.shadowColor = "rgba(62,240,196,0.55)"
             ctx.shadowBlur = 14
             tracePath()
             const grad = ctx.createLinearGradient(baseX, baseY, tipX, tip)
@@ -188,7 +187,7 @@ Item {
             ctx.beginPath()
             ctx.moveTo(left[0].x, left[0].y)
             for (let i = 1; i <= N; ++i) ctx.lineTo(left[i].x, left[i].y)
-            ctx.strokeStyle = "rgba(185,255,246," + (0.8 * root.reveal) + ")"
+            ctx.strokeStyle = "rgba(185,255,246,0.8)"
             ctx.lineWidth = 2
             ctx.lineCap = "round"
             ctx.stroke()
@@ -214,11 +213,11 @@ Item {
                 // Recessed sucker: dark interior, very faint lit rim.
                 ctx.beginPath()
                 ctx.ellipse(cx - r, cy - r*0.85, r*2, r*1.7)
-                ctx.fillStyle = "rgba(1,12,16," + (0.72 * root.reveal) + ")"
+                ctx.fillStyle = "rgba(1,12,16,0.72)"
                 ctx.fill()
                 ctx.beginPath()
                 ctx.ellipse(cx - r, cy - r*0.85, r*2, r*1.7)
-                ctx.strokeStyle = "rgba(120,232,226," + (0.14 * root.reveal) + ")"
+                ctx.strokeStyle = "rgba(120,232,226,0.14)"
                 ctx.lineWidth = Math.max(0.7, r*0.10)
                 ctx.stroke()
             }
@@ -226,15 +225,17 @@ Item {
 
             // Glowing tip.
             ctx.save()
-            ctx.shadowColor = "rgba(185,255,246," + (0.7 * root.reveal) + ")"
+            ctx.shadowColor = "rgba(185,255,246,0.7)"
             ctx.shadowBlur = 10
             ctx.beginPath()
             ctx.arc(pts[N].x, pts[N].y, 3.0, 0, Math.PI * 2)
-            ctx.fillStyle = "rgba(234,255,252," + root.reveal + ")"
+            ctx.fillStyle = "rgba(234,255,252,1)"
             ctx.fill()
             ctx.restore()
             ctx.restore()
         }
+    }
+    }
     }
 
     // Click the tentacle to dismiss.  Hit-testing is done in the handler against
