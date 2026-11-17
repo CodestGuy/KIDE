@@ -57,6 +57,7 @@ private slots:
     void standardInputRoundTrip();
     void runAutomaticallyRecompilesChangedSource();
     void compileFailurePreventsRun();
+    void compileErrorReportsLineAndClears();
     void infiniteLoopCanBeStopped();
     void outputWithoutTrailingNewlineDoesNotGlueStatus();
     void consoleOutputIsBounded();
@@ -99,6 +100,33 @@ void AppControllerTest::compileHelloWorld()
 
     // The run phase opens a real Windows console and is intentionally covered
     // by the GUI acceptance test; CTest runs offscreen without a console host.
+}
+
+void AppControllerTest::compileErrorReportsLineAndClears()
+{
+    AppController app;
+    configure(app);
+
+    // A real GCC failure must surface a parseable first-error location.
+    app.updateSource(QString::fromUtf8(kBroken));
+    QVERIFY(!app.hasCompileError());
+    app.compile();
+    QTRY_VERIFY_WITH_TIMEOUT(app.compileFailed(), 60000);
+
+    QVERIFY2(app.hasCompileError(), "a real syntax error must set the error marker");
+    QVERIFY(app.errorLine() > 0);
+    // kBroken's first diagnostic lands on the missing-semicolon area (line 4/5);
+    // stay tolerant of GCC wording/version differences but require the line to
+    // point inside the source, never at a fabricated location.
+    QVERIFY(app.errorLine() >= 4 && app.errorLine() <= 6);
+    QVERIFY(!app.errorMessage().isEmpty());
+
+    // A successful compile clears the marker.
+    app.updateSource(QString::fromUtf8(kSum));
+    app.compile();
+    QTRY_VERIFY_WITH_TIMEOUT(app.compileSucceeded(), 60000);
+    QVERIFY(!app.hasCompileError());
+    QCOMPARE(app.errorLine(), 0);
 }
 
 void AppControllerTest::standardInputRoundTrip()
