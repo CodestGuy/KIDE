@@ -1,5 +1,6 @@
 #include "app/AppController.h"
 
+#include "compiler/CompileDiagnostics.h"
 #include "compiler/CompileSettings.h"
 #include "editor/CppHighlighter.h"
 #include "utility/Palette.h"
@@ -579,12 +580,35 @@ void AppController::ensureConsoleNewline()
 
 void AppController::appendCompilerOutput(const QString &text)
 {
+    // Keep a bounded copy of the raw diagnostics so the first error line can be
+    // parsed when the compile finishes.
+    if (m_compileOutputBuffer.size() < 1 << 20)
+        m_compileOutputBuffer += text;
+
     ConsoleStyle style = ConsoleStyle::Info;
     if (text.contains(QStringLiteral("error:"), Qt::CaseInsensitive))
         style = ConsoleStyle::Error;
     else if (text.contains(QStringLiteral("warning:"), Qt::CaseInsensitive))
         style = ConsoleStyle::Warning;
     appendConsole(text, style);
+}
+
+void AppController::setCompileError(bool hasError, int line, int column,
+                                    const QString &message)
+{
+    if (m_hasCompileError == hasError && m_errorLine == line
+        && m_errorColumn == column && m_errorMessage == message)
+        return;
+    m_hasCompileError = hasError;
+    m_errorLine = hasError ? line : 0;
+    m_errorColumn = hasError ? column : 0;
+    m_errorMessage = hasError ? message : QString();
+    emit compileErrorChanged();
+}
+
+void AppController::dismissCompileError()
+{
+    setCompileError(false, 0, 0, QString());
 }
 
 void AppController::attachEditor(QQuickTextDocument *document)
@@ -641,6 +665,8 @@ void AppController::resetForDocumentReplacement()
     m_runAfterCompile = false;
     m_runWorkingDirectory.clear();
     m_buildFresh = false;
+    m_compileOutputBuffer.clear();
+    setCompileError(false, 0, 0, QString());
 
     emit buildFreshChanged();
     emit compileStateChanged();
@@ -787,6 +813,7 @@ void AppController::startCompile(bool autoRun)
     m_compileDisplayName = m_document.fileName();
     m_buildSuccess = false;
     m_executablePath.clear();
+    m_compileOutputBuffer.clear();
     updateBuildFresh();
     emit compileStateChanged();
 
@@ -828,6 +855,10 @@ void AppController::handleCompileFinished(bool success, quint64 revision,
         ensureConsoleNewline();
         appendConsole(QStringLiteral("编译成功，用时 %1 ms。\n").arg(elapsedMs),
                       ConsoleStyle::Success);
+        // Clear any previous error marker and fire the one-shot edge glow.
+        setCompileError(false, 0, 0, QString());
+        ++m_compileSuccessPulse;
+        emit compileSuccessPulseChanged();
     } else {
         m_buildSuccess = false;
         m_executablePath.clear();
@@ -836,6 +867,14 @@ void AppController::handleCompileFinished(bool success, quint64 revision,
         if (!summary.isEmpty()) {
             ensureConsoleNewline();
             appendConsole(summary + QLatin1Char('\n'), style);
+        }
+        // A user cancel is not a compile error; only parse a real failure.
+        if (m_compileCanceled) {
+            setCompileError(false, 0, 0, QString());
+        } else {
+            const CompileDiagnostics::FirstError err =
+                CompileDiagnostics::firstError(m_compileOutputBuffer);
+            setCompileError(err.valid, err.line, err.column, err.message);
         }
     }
 

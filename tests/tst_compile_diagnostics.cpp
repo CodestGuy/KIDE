@@ -1,0 +1,98 @@
+#include "compiler/CompileDiagnostics.h"
+
+#include <QtTest>
+
+using CompileDiagnostics::FirstError;
+using CompileDiagnostics::firstError;
+
+class CompileDiagnosticsTest : public QObject
+{
+    Q_OBJECT
+
+private slots:
+    void parsesGccErrorWithColumn();
+    void parsesFatalErrorMissingHeader();
+    void skipsWarningsAndNotes();
+    void returnsFirstOfMultipleErrors();
+    void windowsDrivePathWithColon();
+    void noErrorWhenOnlyLinkerFailure();
+    void invalidWhenEmpty();
+};
+
+void CompileDiagnosticsTest::parsesGccErrorWithColumn()
+{
+    const QString out =
+        QStringLiteral("main.cpp: In function 'int main()':\n"
+                       "main.cpp:16:17: error: 'b' was not declared in this scope\n"
+                       "   16 |         sum += b[i];\n");
+    const FirstError e = firstError(out);
+    QVERIFY(e.valid);
+    QCOMPARE(e.line, 16);
+    QCOMPARE(e.column, 17);
+    QCOMPARE(e.message, QStringLiteral("'b' was not declared in this scope"));
+}
+
+void CompileDiagnosticsTest::parsesFatalErrorMissingHeader()
+{
+    const QString out =
+        QStringLiteral("main.cpp:2:10: fatal error: nope.h: No such file or directory\n");
+    const FirstError e = firstError(out);
+    QVERIFY(e.valid);
+    QCOMPARE(e.line, 2);
+    QCOMPARE(e.column, 10);
+    QVERIFY(e.message.contains(QStringLiteral("No such file")));
+}
+
+void CompileDiagnosticsTest::skipsWarningsAndNotes()
+{
+    const QString out =
+        QStringLiteral("main.cpp:3:5: warning: unused variable 'x' [-Wunused-variable]\n"
+                       "main.cpp:7:9: note: candidate here\n"
+                       "main.cpp:9:1: error: expected ';' before '}' token\n");
+    const FirstError e = firstError(out);
+    QVERIFY(e.valid);
+    QCOMPARE(e.line, 9);
+    QCOMPARE(e.column, 1);
+}
+
+void CompileDiagnosticsTest::returnsFirstOfMultipleErrors()
+{
+    const QString out =
+        QStringLiteral("main.cpp:5:3: error: first problem\n"
+                       "main.cpp:12:8: error: second problem\n"
+                       "main.cpp:20:1: error: third problem\n");
+    const FirstError e = firstError(out);
+    QVERIFY(e.valid);
+    QCOMPARE(e.line, 5);
+    QCOMPARE(e.message, QStringLiteral("first problem"));
+}
+
+void CompileDiagnosticsTest::windowsDrivePathWithColon()
+{
+    const QString out =
+        QStringLiteral("C:\\Users\\zk\\main.cpp:8:14: error: 'cout' was not declared\n");
+    const FirstError e = firstError(out);
+    QVERIFY(e.valid);
+    QCOMPARE(e.line, 8);
+    QCOMPARE(e.column, 14);
+}
+
+void CompileDiagnosticsTest::noErrorWhenOnlyLinkerFailure()
+{
+    // Linker lines carry no file:line:col prefix; no false marker should appear.
+    const QString out =
+        QStringLiteral("main.o: In function `main':\n"
+                       "main.cpp:(.text+0x20): undefined reference to `foo()'\n"
+                       "collect2.exe: error: ld returned 1 exit status\n");
+    const FirstError e = firstError(out);
+    QVERIFY(!e.valid);
+}
+
+void CompileDiagnosticsTest::invalidWhenEmpty()
+{
+    QVERIFY(!firstError(QString()).valid);
+    QVERIFY(!firstError(QStringLiteral("编译成功，用时 42 ms。")).valid);
+}
+
+QTEST_MAIN(CompileDiagnosticsTest)
+#include "tst_compile_diagnostics.moc"

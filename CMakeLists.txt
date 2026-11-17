@@ -69,6 +69,7 @@ qt_add_library(kide_core STATIC
     src/topics/TopicSheetService.cpp
 
     src/compiler/CompileSettings.h
+    src/compiler/CompileDiagnostics.h
     src/compiler/CompilerManager.h
     src/compiler/CompilerManager.cpp
 

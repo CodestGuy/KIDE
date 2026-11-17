@@ -40,6 +40,17 @@ class AppController : public QObject
     Q_PROPERTY(QString compileStateKey READ compileStateKey NOTIFY compileStateChanged)
     Q_PROPERTY(bool buildFresh READ buildFresh NOTIFY buildFreshChanged)
 
+    // First parsed compiler-error location, for the abyss editor marker.
+    // hasCompileError is false whenever there is no parseable error line, so
+    // the UI never points at a fabricated location.
+    Q_PROPERTY(bool hasCompileError READ hasCompileError NOTIFY compileErrorChanged)
+    Q_PROPERTY(int errorLine READ errorLine NOTIFY compileErrorChanged)
+    Q_PROPERTY(int errorColumn READ errorColumn NOTIFY compileErrorChanged)
+    Q_PROPERTY(QString errorMessage READ errorMessage NOTIFY compileErrorChanged)
+    // Incremented on every successful compile; QML watches it to play the
+    // one-shot bioluminescent edge glow without reacting to stale state.
+    Q_PROPERTY(int compileSuccessPulse READ compileSuccessPulse NOTIFY compileSuccessPulseChanged)
+
     Q_PROPERTY(bool running READ isRunning NOTIFY runStateChanged)
     Q_PROPERTY(QString runStatusText READ runStatusText NOTIFY runStateChanged)
     Q_PROPERTY(QString runStateKey READ runStateKey NOTIFY runStateChanged)
@@ -114,6 +125,16 @@ public:
     QString compileStateKey() const;
     bool buildFresh() const { return m_buildFresh; }
 
+    bool hasCompileError() const { return m_hasCompileError; }
+    int errorLine() const { return m_errorLine; }
+    int errorColumn() const { return m_errorColumn; }
+    QString errorMessage() const { return m_errorMessage; }
+    int compileSuccessPulse() const { return m_compileSuccessPulse; }
+
+    // Dismisses the current compile-error marker (e.g. when the user clicks the
+    // tentacle or the editor is reset).  Does not touch the compile state.
+    Q_INVOKABLE void dismissCompileError();
+
     bool isRunning() const { return m_consoleProcess
         && m_consoleProcess->state() != QProcess::NotRunning; }
     QString runStatusText() const;
@@ -146,6 +167,8 @@ signals:
 
     void compileStateChanged();
     void buildFreshChanged();
+    void compileErrorChanged();
+    void compileSuccessPulseChanged();
     void runStateChanged();
     void statusMessageChanged();
     void saveDialogDefaultsChanged();
@@ -223,6 +246,16 @@ private:
     int m_compileElapsedMs = 0;
     int m_compileSerial = 0;
     QString m_compileDisplayName;
+
+    // Abyss compile-error marker state, parsed from the accumulated diagnostics.
+    QString m_compileOutputBuffer;
+    bool m_hasCompileError = false;
+    int m_errorLine = 0;
+    int m_errorColumn = 0;
+    QString m_errorMessage;
+    int m_compileSuccessPulse = 0;
+
+    void setCompileError(bool hasError, int line, int column, const QString &message);
 
     QString m_statusMessage;
     QString m_runWorkingDirectory;
