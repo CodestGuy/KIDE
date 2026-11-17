@@ -62,7 +62,10 @@ Rectangle {
                 g.addColorStop(0.0, "rgba(120,220,230," + caustics[i][1] + ")")
                 g.addColorStop(1.0, "rgba(120,220,230,0)")
                 ctx.fillStyle = g
-                ctx.fillRect(cx - 300, 0, 600, 140)
+                // Fill the whole surface so the radial gradient's transparent
+                // edge is the only boundary; a short fillRect would leave a
+                // visible horizontal seam at its bottom edge.
+                ctx.fillRect(0, 0, w, h)
             }
         }
     }

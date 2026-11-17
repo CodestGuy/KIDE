@@ -278,9 +278,11 @@ Item {
         }
     }
 
-    // Faint horizontal light band on the cursor line, fading to the right.
+    // Faint horizontal light band on the cursor line, fading to the right and
+    // softly into the neighbouring lines.  The vertical fade avoids a hard
+    // one-pixel colour step at the top/bottom of the old rectangle.
     // Hidden while the error band is shown so the two never stack.
-    Rectangle {
+    ShaderEffect {
         id: currentLineBand
         x: 0
         width: root.width
@@ -289,12 +291,16 @@ Item {
         property rect cursorRect: codeArea.positionToRectangle(codeArea.cursorPosition)
         y: cursorRect.y - flick.contentY - 4
         height: cursorRect.height + 8
-        gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop { position: 0.0; color: Qt.rgba(0.31, 0.85, 1.0, 0.05) }
-            GradientStop { position: 0.4; color: Qt.rgba(0.31, 0.85, 1.0, 0.018) }
-            GradientStop { position: 0.75; color: "transparent" }
-        }
+        property color bandColor: Qt.rgba(0.31, 0.85, 1.0, 0.05)
+        fragmentShader: "
+            varying highp vec2 qt_TexCoord0;
+            uniform lowp vec4 bandColor;
+            void main() {
+                float vertical = smoothstep(0.0, 0.18, qt_TexCoord0.y)
+                               * (1.0 - smoothstep(0.82, 1.0, qt_TexCoord0.y));
+                float horizontal = 1.0 - smoothstep(0.0, 0.78, qt_TexCoord0.x);
+                gl_FragColor = vec4(bandColor.rgb, bandColor.a * vertical * horizontal);
+            }"
     }
 
     Flickable {
