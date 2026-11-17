@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
+import QtQuick.Effects
 import KIDE 1.0
 
 // Bioluminescent error tentacle.  The body is a GPU scene-graph Shape: the
@@ -189,41 +190,9 @@ Item {
             }"
     }
 
-    // Layered translucent strokes replace the Canvas shadow blur.  They are
-    // still GPU geometry and give the body a soft, wide bloom.
-    Shape {
-        anchors.fill: parent
-        antialiasing: true
-        z: 1
-        ShapePath {
-            fillColor: "transparent"
-            strokeColor: Qt.rgba(0.24, 0.94, 0.77, 0.035 * root.reveal)
-            strokeWidth: 64
-            capStyle: ShapePath.RoundCap
-            PathPolyline { path: root.geometry.body }
-        }
-        ShapePath {
-            fillColor: "transparent"
-            strokeColor: Qt.rgba(0.24, 0.94, 0.77, 0.055 * root.reveal)
-            strokeWidth: 40
-            capStyle: ShapePath.RoundCap
-            PathPolyline { path: root.geometry.body }
-        }
-        ShapePath {
-            fillColor: "transparent"
-            strokeColor: Qt.rgba(0.24, 0.94, 0.77, 0.085 * root.reveal)
-            strokeWidth: 24
-            capStyle: ShapePath.RoundCap
-            PathPolyline { path: root.geometry.body }
-        }
-        ShapePath {
-            fillColor: "transparent"
-            strokeColor: Qt.rgba(0.24, 0.94, 0.77, 0.14 * root.reveal)
-            strokeWidth: 14
-            capStyle: ShapePath.RoundCap
-            PathPolyline { path: root.geometry.body }
-        }
-    }
+    // The body uses the full gradient/rim/sucker artwork.  The old wide bloom
+    // strokes produced separate ghost outlines around the silhouette, so the
+    // body glow is intentionally left to the smooth tip halo instead.
 
     // Body fill, with the original linear gradient.
     Shape {
