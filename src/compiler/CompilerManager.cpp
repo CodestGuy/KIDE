@@ -5,6 +5,7 @@
 
 #include <QDir>
 #include <QFileInfo>
+#include <QProcessEnvironment>
 #include <QTimer>
 
 #include <utility>
@@ -127,6 +128,18 @@ bool CompilerManager::compile(const CompileRequest &request)
 
     m_process->setWorkingDirectory(request.workingDirectory);
     ProcessPlatform::prependToProcessPath(m_process, QFileInfo(m_compilerPath).absolutePath());
+    // g++ writes its intermediate files (cc1plus temp, response files) to
+    // TMP/TEMP.  A low-integrity process cannot write the user's %TEMP%, so
+    // point the compiler at a writable directory next to the build output.
+    {
+        QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+        const QString scratch = request.workingDirectory + QStringLiteral("/.tmp");
+        if (QDir().mkpath(scratch)) {
+            env.insert(QStringLiteral("TMP"), scratch);
+            env.insert(QStringLiteral("TEMP"), scratch);
+        }
+        m_process->setProcessEnvironment(env);
+    }
     emit compileStarted(describeCommand(request));
     m_process->start(m_compilerPath, arguments);
     m_timeoutTimer.start();

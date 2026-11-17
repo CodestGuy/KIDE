@@ -694,25 +694,37 @@ bool AppController::ensureSession()
         return true;
     }
 
-    const QString pattern = QDir::tempPath() + QStringLiteral("/KIDE-XXXXXX");
-    m_sessionDir = std::make_unique<QTemporaryDir>(pattern);
-    if (!m_sessionDir->isValid()) {
-        m_sessionDir.reset();
-        reportError(QStringLiteral("无法创建临时工作目录（%1）。").arg(QDir::tempPath()));
-        return false;
+    // Prefer the system temp directory, but fall back to a writable location
+    // when it is not usable (for example a low-integrity process that cannot
+    // write to the user's %TEMP%).
+    const QStringList candidates{
+        QDir::tempPath(),
+        QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation),
+        QStandardPaths::writableLocation(QStandardPaths::AppDataLocation),
+        QCoreApplication::applicationDirPath() + QStringLiteral("/kide-session"),
+    };
+    for (const QString &base : candidates) {
+        if (base.isEmpty())
+            continue;
+        const QString pattern = base + QStringLiteral("/KIDE-XXXXXX");
+        auto dir = std::make_unique<QTemporaryDir>(pattern);
+        if (!dir->isValid())
+            continue;
+        dir->setAutoRemove(true);
+        const QString build = dir->filePath(QStringLiteral("build"));
+        const QString work = dir->filePath(QStringLiteral("work"));
+        const QString snapshot = dir->filePath(QStringLiteral("src"));
+        if (!QDir().mkpath(build) || !QDir().mkpath(work) || !QDir().mkpath(snapshot))
+            continue;
+        m_sessionDir = std::move(dir);
+        m_buildDir = build;
+        m_workDir = work;
+        m_snapshotDir = snapshot;
+        return true;
     }
-    m_sessionDir->setAutoRemove(true);
-    m_buildDir = m_sessionDir->filePath(QStringLiteral("build"));
-    m_workDir = m_sessionDir->filePath(QStringLiteral("work"));
-    m_snapshotDir = m_sessionDir->filePath(QStringLiteral("src"));
 
-    if (!QDir().mkpath(m_buildDir) || !QDir().mkpath(m_workDir)
-        || !QDir().mkpath(m_snapshotDir)) {
-        reportError(QStringLiteral("无法创建临时工作目录结构。"));
-        m_sessionDir.reset();
-        return false;
-    }
-    return true;
+    reportError(QStringLiteral("无法创建临时工作目录（%1 不可写）。").arg(QDir::tempPath()));
+    return false;
 }
 
 void AppController::pruneBuildOutputs()
