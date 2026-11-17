@@ -16,12 +16,78 @@ Item {
     readonly property int cursorLine: lineNumber
     readonly property int cursorColumn: columnNumber
 
-    // Abyss error marker: the compiler-reported first error line (1-based) and
-    // its vertical centre in root coordinates, for the error tentacle to point
-    // at.  -1 when there is no error or it is scrolled out of view.
+    // Abyss error marker: the compiler-reported first error line/column and
+    // their position in root coordinates, for the error tentacle to point at.
+    // -1 when there is no error or it is scrolled out of view.
     readonly property int errorLine: App.hasCompileError ? App.errorLine : 0
+    readonly property int errorColumn: App.hasCompileError ? App.errorColumn : 0
     property real errorLineCenterY: -1
+    property real errorTipX: -1
     property bool highlightReady: false
+
+    function characterIndexForColumn(lineText, column) {
+        // GCC's default diagnostic column unit is a 1-based display column.
+        // Walk the line and expand tabs the same way a text display does, so
+        // the marker lands on the character rather than on a tab byte.
+        if (column <= 1)
+            return 0
+        let displayColumn = 1
+        let index = 0
+        while (index < lineText.length && displayColumn < column) {
+            if (lineText.charAt(index) === "\t")
+                displayColumn += 8 - ((displayColumn - 1) % 8)
+            else
+                ++displayColumn
+            ++index
+        }
+        return index
+    }
+
+    function cursorRectForError(line, column) {
+        if (line < 1)
+            return null
+        const lines = codeArea.text.split("\n")
+        if (line > lines.length)
+            return null
+        let pos = 0
+        for (let i = 0; i < line - 1; ++i)
+            pos += lines[i].length + 1
+        const lineText = lines[line - 1]
+        pos += characterIndexForColumn(lineText, column)
+        return codeArea.positionToRectangle(pos)
+    }
+
+    function updateErrorGeometry() {
+        const line = root.errorLine
+        if (line < 1) {
+            errorHighlight.visible = false
+            root.errorLineCenterY = -1
+            root.errorTipX = -1
+            return
+        }
+        const rect = cursorRectForError(line, root.errorColumn)
+        if (!rect) {
+            errorHighlight.visible = false
+            root.errorLineCenterY = -1
+            root.errorTipX = -1
+            return
+        }
+        // Translate editor-text coordinates to root coordinates (through the
+        // gutter offset and the flickable scroll).
+        const topInFlick = rect.y - flick.contentY
+        const leftInFlick = rect.x - flick.contentX
+        errorHighlight.y = topInFlick
+        errorHighlight.height = rect.height
+        const inView = topInFlick + rect.height > 0 && topInFlick < flick.height
+        errorHighlight.visible = root.highlightReady && inView
+        root.errorLineCenterY = inView
+            ? (topInFlick + rect.height / 2) : -1
+        root.errorTipX = inView
+            ? Math.max(flick.x,
+                       Math.min(flick.x + flick.width,
+                                flick.x + leftInFlick + rect.width / 2))
+            : -1
+    }
 
     function scheduleErrorHighlight() {
         // The error band must not slide from the previous line (or from line 1
@@ -45,43 +111,6 @@ Item {
             root.highlightReady = true
             root.updateErrorGeometry()
         }
-    }
-
-    function cursorRectForLine(line) {
-        if (line < 1)
-            return null
-        // Position of the first character of the target line.
-        const lines = codeArea.text.split("\n")
-        if (line > lines.length)
-            return null
-        let pos = 0
-        for (let i = 0; i < line - 1; ++i)
-            pos += lines[i].length + 1
-        return codeArea.positionToRectangle(pos)
-    }
-
-    function updateErrorGeometry() {
-        const line = root.errorLine
-        if (line < 1) {
-            errorHighlight.visible = false
-            root.errorLineCenterY = -1
-            return
-        }
-        const rect = cursorRectForLine(line)
-        if (!rect) {
-            errorHighlight.visible = false
-            root.errorLineCenterY = -1
-            return
-        }
-        // Translate editor-text coordinates to root coordinates (through the
-        // gutter offset and the flickable scroll).
-        const topInFlick = rect.y - flick.contentY
-        errorHighlight.y = topInFlick
-        errorHighlight.height = rect.height
-        const inView = topInFlick + rect.height > 0 && topInFlick < flick.height
-        errorHighlight.visible = root.highlightReady && inView
-        root.errorLineCenterY = inView
-            ? (topInFlick + rect.height / 2) : -1
     }
 
     property int lineNumber: 1
@@ -416,6 +445,7 @@ Item {
         z: 6
         shown: App.hasCompileError && root.errorLineCenterY >= 0
         targetY: root.errorLineCenterY >= 0 ? root.errorLineCenterY : height / 2
+        targetX: root.errorTipX >= 0 ? root.errorTipX : width * 0.44
         onDismissRequested: App.dismissCompileError()
     }
 }

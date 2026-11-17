@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Shapes
-import QtQuick.Effects
 import KIDE 1.0
 
 // Bioluminescent error tentacle.  The body is a GPU scene-graph Shape: the
@@ -10,18 +9,24 @@ Item {
     id: root
 
     property real targetY: height / 2
+    property real targetX: width * 0.44
     property bool shown: false
 
     signal dismissRequested()
 
     property real reveal: 0
     property real tipY: targetY
+    property real tipX: targetX
     property real sway: 0
 
     visible: shown || reveal > 0.001
     opacity: Math.min(1, reveal * 1.15)
 
     Behavior on tipY {
+        NumberAnimation { duration: 420; easing.type: Easing.InOutCubic }
+    }
+
+    Behavior on tipX {
         NumberAnimation { duration: 420; easing.type: Easing.InOutCubic }
     }
 
@@ -62,7 +67,8 @@ Item {
         const ext = reveal
         const tip = tipY
         const baseX = W + 40
-        const tipX = W - (W * 0.56) * ext + (1 - ext) * (W * 0.5)
+        const targetTipX = root.tipX
+        const tipX = baseX + (targetTipX - baseX) * ext
 
         const midX1 = baseX - (baseX - tipX) * 0.34
         const midX2 = baseX - (baseX - tipX) * 0.68
@@ -278,9 +284,10 @@ Item {
         propagateComposedEvents: false
         onPressed: function (mouse) {
             const bandHalf = root.height * 0.16
-            const onRightSide = mouse.x > root.width * 0.42
+            const nearTip = Math.abs(mouse.x - root.geometry.tipX)
+                             < Math.max(48, root.width * 0.06)
             const nearBand = Math.abs(mouse.y - root.tipY) < bandHalf
-            if (onRightSide && nearBand) {
+            if (nearTip && nearBand) {
                 root.dismissRequested()
                 mouse.accepted = true
             } else {
