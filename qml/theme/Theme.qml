@@ -6,31 +6,38 @@ import QtQuick
 // The QTextDocument-side palette lives in src/utility/Palette.h and mirrors
 // these values.
 QtObject {
-    // Surfaces
-    readonly property color background: "#15181E"
-    readonly property color chrome: "#1A1F27"
-    readonly property color surface: "#1D222B"
-    readonly property color editorBackground: "#171B22"
-    readonly property color panelBackground: "#101318"
-    readonly property color border: "#262C36"
-    readonly property color borderStrong: "#333B47"
+    // Surfaces — deep-sea night: near-black blues, darkest at the code surface.
+    readonly property color background: "#05090F"
+    readonly property color chrome: "#070C14"
+    readonly property color surface: "#0B131D"
+    readonly property color editorBackground: "#060A11"
+    readonly property color panelBackground: "#04070C"
+    readonly property color border: "#132130"
+    readonly property color borderStrong: "#1D3042"
 
     // Text
-    readonly property color textPrimary: "#E6EAF0"
-    readonly property color textSecondary: "#929BAA"
-    readonly property color textMuted: "#667085"
+    readonly property color textPrimary: "#C7D3DE"
+    readonly property color textSecondary: "#8FA4B6"
+    readonly property color textMuted: "#4E6478"
 
     // Accents and states
-    readonly property color accent: "#6EA8FE"
-    readonly property color accentSoft: "#1B2838"
-    readonly property color success: "#79C99E"
-    readonly property color error: "#E87979"
+    readonly property color accent: "#4FD8FF"
+    readonly property color accentSoft: "#0B2230"
+    readonly property color success: "#3EF0C4"
+    readonly property color error: "#FF8A7A"
     readonly property color warning: "#E8C47A"
-    readonly property color selection: "#2E4366"
+    readonly property color selection: "#123A4A"
 
     // Interactive surfaces
-    readonly property color buttonHover: "#232A35"
-    readonly property color buttonPressed: "#2C3542"
+    readonly property color buttonHover: "#0E1A26"
+    readonly property color buttonPressed: "#132433"
+
+    // Deep-sea editor chrome
+    readonly property color abyssHairline: "#3A6E86"     // fading divider lines (used at low alpha)
+    readonly property color abyssLineNumber: "#2E4054"   // resting line numbers
+    readonly property color abyssLineNumberActive: "#7FA3BF"
+    readonly property color abyssMarineSnow: "#9FE9DF"   // drifting particles
+    readonly property color abyssPrimary: "#E3F7F3"      // text on the primary (Run) pill
 
     // Abyss bioluminescence — deep-sea accents for the editor error tentacle,
     // the error-line highlight and the compile-success edge glow.  Additive to

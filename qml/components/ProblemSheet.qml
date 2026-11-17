@@ -246,11 +246,15 @@ Item {
         anchors.bottom: parent.bottom
         height: root.sheetHeight
         radius: Theme.radiusLarge
-        color: Theme.surface
-        border.width: 1
-        border.color: Theme.borderStrong
+        // Deep-sea: minimised, the slab dissolves into the water and only the
+        // centred capsule below is visible.  Expanded, it is a dark panel.
+        color: root.minimized ? "transparent" : Theme.surface
+        border.width: root.minimized ? 0 : 1
+        border.color: Qt.rgba(0.43, 0.78, 0.86, 0.14)
         clip: true
         z: 50
+
+        Behavior on color { ColorAnimation { duration: Theme.durationNormal } }
 
         Behavior on height {
             enabled: !root.dragging
@@ -266,8 +270,32 @@ Item {
             anchors.right: parent.right
             anchors.top: parent.top
             height: root.headerHeight
-            color: Theme.chrome
+            color: root.minimized ? "transparent" : Theme.chrome
             clip: true
+
+            Behavior on color { ColorAnimation { duration: Theme.durationNormal } }
+
+            // Minimised capsule: purely visual, sized around the title row's
+            // content and centred.  All drag/click handlers are unchanged and
+            // still span the full header width.
+            Rectangle {
+                id: capsule
+                visible: root.minimized
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 6
+                width: Math.min(parent.width - 24, 520)
+                height: 32
+                radius: 16
+                color: Qt.rgba(0.027, 0.055, 0.086, 0.88)
+                border.width: 1
+                border.color: root.dragHovered
+                              ? Qt.rgba(0.24, 0.94, 0.77, 0.30)
+                              : Qt.rgba(0.47, 0.71, 0.78, 0.14)
+                z: 0
+
+                Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
+            }
 
             // Drag surface behind the title/buttons.  Buttons are siblings on
             // top and therefore receive their clicks without starting a drag.
@@ -319,8 +347,8 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.top: parent.top
                 anchors.topMargin: 6
-                color: root.dragHovered ? Theme.textSecondary : Theme.borderStrong
-                opacity: root.dragHovered ? 1 : 0.8
+                color: root.dragHovered ? Theme.abyssGlow : Theme.borderStrong
+                opacity: root.minimized ? (root.dragHovered ? 0.7 : 0) : (root.dragHovered ? 1 : 0.8)
 
                 Behavior on color {
                     ColorAnimation { duration: Theme.durationFast }
@@ -329,18 +357,20 @@ Item {
 
             RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: 18
-                anchors.rightMargin: 10
+                anchors.leftMargin: root.minimized
+                                    ? Math.max(18, (parent.width - capsule.width) / 2 + 16) : 18
+                anchors.rightMargin: root.minimized
+                                     ? Math.max(10, (parent.width - capsule.width) / 2 + 4) : 10
                 anchors.topMargin: 22
                 anchors.bottomMargin: 4
                 spacing: 10
                 z: 1
 
                 Rectangle {
-                    width: 7
-                    height: 7
-                    radius: 3.5
-                    color: OJ.hasProblem ? Theme.accent : Theme.textMuted
+                    width: 6
+                    height: 6
+                    radius: 3
+                    color: OJ.hasProblem ? Theme.abyssGlow : Theme.textMuted
                 }
 
                 Text {
@@ -419,6 +449,7 @@ Item {
                 anchors.bottom: parent.bottom
                 height: 1
                 color: Theme.border
+                visible: !root.minimized
             }
         }
 

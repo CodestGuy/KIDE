@@ -6,6 +6,7 @@ import KIDE.Backend 1.0
 
 Rectangle {
     id: root
+    // Painted by the ambience layers below so the seabed glow shows through.
     color: Theme.editorBackground
 
     signal diagnosticsRequested()
@@ -25,63 +26,89 @@ Rectangle {
         codeEditor.forceEditorFocus()
     }
 
+    // Deep-sea ambience behind the code: a dim seabed glow at the lower right
+    // and faint caustic light from the surface.  Purely decorative.
+    Rectangle {
+        anchors.fill: parent
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: "#070B12" }
+            GradientStop { position: 1.0; color: Theme.editorBackground }
+        }
+    }
+
+    Canvas {
+        id: ambience
+        anchors.fill: parent
+        onWidthChanged: requestPaint()
+        onHeightChanged: requestPaint()
+        onPaint: {
+            const ctx = getContext("2d")
+            ctx.reset()
+            const w = width, h = height
+            if (w <= 0 || h <= 0)
+                return
+
+            const glow = ctx.createRadialGradient(w * 0.82, h * 1.06, 0,
+                                                  w * 0.82, h * 1.06, Math.max(w, h) * 0.62)
+            glow.addColorStop(0.0, "rgba(20,92,110,0.22)")
+            glow.addColorStop(1.0, "rgba(20,92,110,0)")
+            ctx.fillStyle = glow
+            ctx.fillRect(0, 0, w, h)
+
+            const caustics = [[0.22, 0.06], [0.56, 0.05], [0.84, 0.05]]
+            for (let i = 0; i < caustics.length; ++i) {
+                const cx = w * caustics[i][0]
+                const g = ctx.createRadialGradient(cx, 0, 0, cx, 0, 300)
+                g.addColorStop(0.0, "rgba(120,220,230," + caustics[i][1] + ")")
+                g.addColorStop(1.0, "rgba(120,220,230,0)")
+                ctx.fillStyle = g
+                ctx.fillRect(cx - 300, 0, 600, 140)
+            }
+        }
+    }
+
+    // Marine snow: a few still, dim specks in the open water to the right of
+    // typical code width.  Deterministic so the field does not jump on resize.
+    Canvas {
+        id: marineSnow
+        anchors.fill: parent
+        opacity: 0.9
+        onWidthChanged: requestPaint()
+        onHeightChanged: requestPaint()
+        onPaint: {
+            const ctx = getContext("2d")
+            ctx.reset()
+            const w = width, h = height
+            if (w < 700 || h <= 0)
+                return
+            let seed = 4
+            function rand() {
+                seed = (seed * 16807) % 2147483647
+                return seed / 2147483647
+            }
+            const left = Math.max(520, w * 0.34)
+            for (let i = 0; i < 46; ++i) {
+                const x = left + rand() * (w - left - 24)
+                const y = 24 + rand() * (h - 72)
+                const r = 0.6 + rand() * 1.1
+                const a = 0.05 + rand() * 0.15
+                ctx.beginPath()
+                ctx.arc(x, y, r, 0, Math.PI * 2)
+                ctx.fillStyle = "rgba(159,233,223," + a.toFixed(3) + ")"
+                ctx.fill()
+            }
+        }
+    }
+
     ColumnLayout {
         anchors.fill: parent
         spacing: 0
 
-        Rectangle {
+        // The file name, unsaved marker and C++ standard now live in the top
+        // bar; a short spacer keeps the code from touching the tide line.
+        Item {
             Layout.fillWidth: true
-            Layout.preferredHeight: Theme.editorHeaderHeight
-            color: Theme.editorBackground
-
-            Rectangle {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                height: 1
-                color: Theme.border
-            }
-
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 14
-                anchors.rightMargin: 14
-                spacing: 8
-
-                Rectangle {
-                    width: 5
-                    height: 5
-                    radius: 2.5
-                    color: App.documentModified ? Theme.warning : Theme.textMuted
-                    Layout.alignment: Qt.AlignVCenter
-                }
-
-                Text {
-                    text: App.documentFileName
-                    color: Theme.textPrimary
-                    font.pixelSize: 12
-                    elide: Text.ElideRight
-                    Layout.maximumWidth: 420
-                    Layout.alignment: Qt.AlignVCenter
-                }
-
-                Text {
-                    text: "未保存"
-                    visible: App.documentModified
-                    color: Theme.warning
-                    font.pixelSize: 11
-                    Layout.alignment: Qt.AlignVCenter
-                }
-
-                Item { Layout.fillWidth: true }
-
-                Text {
-                    text: App.cppStandard
-                    color: Theme.textMuted
-                    font.pixelSize: 11
-                    Layout.alignment: Qt.AlignVCenter
-                }
-            }
+            Layout.preferredHeight: 10
         }
 
         CodeEditor {

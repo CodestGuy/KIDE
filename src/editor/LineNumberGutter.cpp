@@ -66,6 +66,24 @@ void LineNumberGutter::setTextColor(const QColor &color)
     emit textColorChanged();
 }
 
+void LineNumberGutter::setCurrentLine(int line)
+{
+    if (m_currentLine == line)
+        return;
+    m_currentLine = line;
+    update();
+    emit currentLineChanged();
+}
+
+void LineNumberGutter::setCurrentLineColor(const QColor &color)
+{
+    if (m_currentLineColor == color)
+        return;
+    m_currentLineColor = color;
+    update();
+    emit currentLineColorChanged();
+}
+
 void LineNumberGutter::paint(QPainter *painter)
 {
     if (!m_textDocument)
@@ -102,6 +120,9 @@ void LineNumberGutter::paint(QPainter *painter)
                 ascent = blockLayout->lineAt(0).ascent();
         }
         const qreal baseline = top + ascent;
+        const bool active = m_currentLineColor.isValid()
+                            && block.blockNumber() + 1 == m_currentLine;
+        painter->setPen(active ? m_currentLineColor : m_textColor);
         painter->drawText(QPointF(right - metrics.horizontalAdvance(number), baseline), number);
     }
 }

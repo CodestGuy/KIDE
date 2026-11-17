@@ -14,35 +14,49 @@ Rectangle {
     signal submitRequested()
 
     implicitHeight: Theme.topBarHeight
-    color: Theme.chrome
+    // Deep-sea chrome: a faint wash over the window floor instead of a solid
+    // slab, so the bar reads as floating above the water.
+    color: Qt.rgba(0.027, 0.047, 0.078, 0.72)
 
+    // Fading tide line under the bar.
     Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         height: 1
-        color: Theme.border
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0.00; color: "transparent" }
+            GradientStop { position: 0.18; color: Qt.rgba(0.43, 0.78, 0.86, 0.14) }
+            GradientStop { position: 0.82; color: Qt.rgba(0.43, 0.78, 0.86, 0.14) }
+            GradientStop { position: 1.00; color: "transparent" }
+        }
     }
 
     Row {
         id: navigation
         anchors.left: parent.left
-        anchors.leftMargin: Theme.spacingLg
+        anchors.leftMargin: 22
         anchors.verticalCenter: parent.verticalCenter
         spacing: 6
 
         ActionButton {
+            pill: true
             text: "新建"
             onClicked: App.newDocument()
         }
 
         ActionButton {
+            pill: true
             text: App.compiling ? "编译中…" : "编译"
+            danger: App.compileFailed && !App.compiling
             enabled: !App.compiling && !App.running
             onClicked: App.compile()
         }
 
         ActionButton {
+            pill: true
+            primary: !App.running
             text: App.running ? "停止" : "运行"
             danger: App.running
             onClicked: {
@@ -54,6 +68,7 @@ Rectangle {
         }
 
         ActionButton {
+            pill: true
             text: SubmissionVerdict.label
             enabled: OJ.hasProblem && SubmissionVerdict.clickEnabled
             statusColor: SubmissionVerdict.backgroundColor
@@ -69,9 +84,63 @@ Rectangle {
         }
     }
 
+    // Current document: file name, unsaved marker and C++ standard, moved here
+    // from the former editor header row.
+    Row {
+        id: documentInfo
+        anchors.left: navigation.right
+        anchors.leftMargin: 14
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: 9
+
+        Rectangle {
+            width: 1
+            height: 16
+            anchors.verticalCenter: parent.verticalCenter
+            color: Qt.rgba(0.47, 0.71, 0.78, 0.12)
+        }
+
+        Item { width: 5; height: 1 }
+
+        Rectangle {
+            width: 5
+            height: 5
+            radius: 2.5
+            anchors.verticalCenter: parent.verticalCenter
+            color: App.documentModified ? Theme.warning : Theme.abyssGlow
+            opacity: App.documentModified ? 1 : 0.85
+        }
+
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: App.documentFileName
+            color: Theme.textSecondary
+            font.pixelSize: 13
+            font.letterSpacing: 0.4
+            elide: Text.ElideRight
+            width: Math.min(implicitWidth, 360)
+        }
+
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: "未保存"
+            visible: App.documentModified
+            color: Theme.warning
+            font.pixelSize: 11
+        }
+
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: App.cppStandard
+            color: Theme.textMuted
+            font.pixelSize: 11
+            font.letterSpacing: 0.8
+        }
+    }
+
     Row {
         anchors.right: parent.right
-        anchors.rightMargin: Theme.spacingLg
+        anchors.rightMargin: 22
         anchors.verticalCenter: parent.verticalCenter
         spacing: 8
 
@@ -95,7 +164,12 @@ Rectangle {
         width: bar.width * 0.28
         height: 2
         radius: 1
-        color: Theme.accent
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0.0; color: "transparent" }
+            GradientStop { position: 0.5; color: Theme.abyssGlow }
+            GradientStop { position: 1.0; color: "transparent" }
+        }
         opacity: 0.85
         visible: App.compiling
 
