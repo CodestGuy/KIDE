@@ -150,6 +150,25 @@ ApplicationWindow {
         return "plain"
     }
 
+    // Visual-test only: fire the compile-success edge glow without compiling.
+    readonly property bool editorSuccessDemo: {
+        const args = Qt.application.arguments || []
+        return args.indexOf("--editor-success-demo") >= 0
+    }
+
+    // Visual-test only: force the abyss editor error marker at a given line so
+    // the tentacle/highlight can be screenshotted without a real compile.
+    readonly property int editorErrorDemoLine: {
+        const args = Qt.application.arguments || []
+        for (let i = 0; i < args.length; ++i) {
+            if (args[i] === "--editor-error-demo" && i + 1 < args.length) {
+                const value = parseInt(args[i + 1])
+                return isNaN(value) ? 5 : Math.max(1, value)
+            }
+        }
+        return -1
+    }
+
     function makeFixtureProblems(count) {
         let list = []
         const total = Math.max(0, parseInt(count) || 0)
@@ -438,8 +457,7 @@ ApplicationWindow {
         }
     }
 
-    // The window can become active before the QML editor has received focus
-    // (notably when launched through a file association).  Restore editor focus
+    // The window can become active before the QML editor has received focus    // (notably when launched through a file association).  Restore editor focus
     // only when no QML item owns focus, so explicit focus in the console or a
     // dialog is never stolen.
     onActiveChanged: {
@@ -519,8 +537,11 @@ ApplicationWindow {
                     orientation: Qt.Vertical
 
                     handle: Rectangle {
-                        implicitHeight: 5
+                        // The console is hidden in the abyss editor, so the
+                        // split handle collapses with it and takes no height.
+                        implicitHeight: consolePanel.visible ? 5 : 0
                         color: Theme.background
+                        visible: consolePanel.visible
 
                         Rectangle {
                             anchors.centerIn: parent
@@ -540,10 +561,16 @@ ApplicationWindow {
                         SplitView.minimumHeight: 240
                     }
 
+                    // Console output now surfaces through the abyss error
+                    // tentacle (errors) and the edge glow (success), so the
+                    // in-window console panel is hidden.  It stays instantiated
+                    // and attached so compile/run wiring is unchanged.
                     ConsolePanel {
                         id: consolePanel
-                        SplitView.preferredHeight: 230
-                        SplitView.minimumHeight: 150
+                        visible: false
+                        SplitView.preferredHeight: 0
+                        SplitView.minimumHeight: 0
+                        SplitView.maximumHeight: 0
                     }
                 }
             }
@@ -663,6 +690,7 @@ ApplicationWindow {
         z: 9999
         active: window.startupAnimationStyle === "light-scan"
                 && !window.pinnacleFixture && !window.pinnacleDraft
+                && window.editorErrorDemoLine < 0 && !window.editorSuccessDemo
         sourceComponent: KideStartupOverlay {
             anchors.fill: parent
             onLoginPresented: KideLoginMusic.startForLogin()
@@ -1065,6 +1093,14 @@ ApplicationWindow {
         }
     }
 
+    // Visual-test only: fire the compile-success glow after layout settles.
+    Timer {
+        id: successDemoTimer
+        interval: 700
+        repeat: false
+        onTriggered: App.demoSuccessPulse()
+    }
+
     Timer {
         id: acRewardDemoTimer
         interval: 3000
@@ -1138,5 +1174,22 @@ ApplicationWindow {
             Qt.callLater(openPinnacleRoad)
         if (pinnacleDraft)
             Qt.callLater(openPinnacleRoad)
+        if (editorSuccessDemo) {
+            // Delay so the window is laid out before the one-shot glow plays.
+            successDemoTimer.start()
+        }
+        if (editorErrorDemoLine > 0) {            // Load source with enough lines, then force the error marker.
+            let src = ""
+            for (let i = 1; i <= Math.max(editorErrorDemoLine + 6, 21); ++i)
+                src += (i === editorErrorDemoLine
+                        ? "        sum += b[i];   // 未声明的变量"
+                        : "    // line " + i) + "\n"
+            App.updateSource(src)
+            editorPane.replaceText(src)
+            Qt.callLater(function () {
+                App.demoCompileError(editorErrorDemoLine, 17,
+                                     "'b' was not declared in this scope")
+            })
+        }
     }
 }

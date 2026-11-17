@@ -611,6 +611,17 @@ void AppController::dismissCompileError()
     setCompileError(false, 0, 0, QString());
 }
 
+void AppController::demoCompileError(int line, int column, const QString &message)
+{
+    setCompileError(line > 0, line, column, message);
+}
+
+void AppController::demoSuccessPulse()
+{
+    ++m_compileSuccessPulse;
+    emit compileSuccessPulseChanged();
+}
+
 void AppController::attachEditor(QQuickTextDocument *document)
 {
     m_editorDocument = document;

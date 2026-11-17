@@ -189,6 +189,13 @@ int main(int argc, char *argv[])
         QStringLiteral("ac-reward-demo-kind"),
         QStringLiteral("Announcement kind for the AC demo: plain or special (test only)."),
         QStringLiteral("kind"));
+    const QCommandLineOption editorErrorDemoOption(
+        QStringLiteral("editor-error-demo"),
+        QStringLiteral("Force the abyss editor error tentacle at <line> (test only)."),
+        QStringLiteral("line"));
+    const QCommandLineOption editorSuccessDemoOption(
+        QStringLiteral("editor-success-demo"),
+        QStringLiteral("Fire the abyss compile-success edge glow (test only)."));
     parser.addOption(problemOption);
     parser.addOption(ojAccessOption);
     parser.addOption(webViewProbeOption);
@@ -216,6 +223,8 @@ int main(int argc, char *argv[])
     parser.addOption(acRewardDemoSkinOption);
     parser.addOption(acRewardDemoPendingOption);
     parser.addOption(acRewardDemoKindOption);
+    parser.addOption(editorErrorDemoOption);
+    parser.addOption(editorSuccessDemoOption);
     parser.addPositionalArgument(
         QStringLiteral("file"),
         QStringLiteral("C++ source file to open at startup (used by Explorer/Open With)."),

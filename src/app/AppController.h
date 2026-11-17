@@ -135,6 +135,13 @@ public:
     // tentacle or the editor is reset).  Does not touch the compile state.
     Q_INVOKABLE void dismissCompileError();
 
+    // Visual-test only: force the error marker without a real compile, so the
+    // abyss tentacle can be screenshotted.  Never used by the normal flow.
+    Q_INVOKABLE void demoCompileError(int line, int column, const QString &message);
+
+    // Visual-test only: fire the compile-success edge glow without a compile.
+    Q_INVOKABLE void demoSuccessPulse();
+
     bool isRunning() const { return m_consoleProcess
         && m_consoleProcess->state() != QProcess::NotRunning; }
     QString runStatusText() const;
