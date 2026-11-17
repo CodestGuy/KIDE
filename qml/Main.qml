@@ -1118,6 +1118,9 @@ ApplicationWindow {
         onDismissed: Qt.callLater(function() {
             // Do not leave focus on the disappeared overlay.
             editorPane.forceEditorFocus()
+            // Reset the editor error marker after the AC celebration so the
+            // tentacle does not linger over a problem the user just solved.
+            App.dismissCompileError()
         })
     }
 

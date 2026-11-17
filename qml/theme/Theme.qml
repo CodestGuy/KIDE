@@ -32,6 +32,16 @@ QtObject {
     readonly property color buttonHover: "#232A35"
     readonly property color buttonPressed: "#2C3542"
 
+    // Abyss bioluminescence — deep-sea accents for the editor error tentacle,
+    // the error-line highlight and the compile-success edge glow.  Additive to
+    // the existing palette; nothing above changes.
+    readonly property color abyssGlow: "#3EF0C4"        // primary bioluminescent cyan-teal
+    readonly property color abyssGlowCyan: "#4FD8FF"     // cooler highlight
+    readonly property color abyssTentacleDark: "#06303C" // tentacle base (shadowed)
+    readonly property color abyssTentacleMid: "#1FA8C2"  // tentacle mid tone
+    readonly property color abyssTentacleRim: "#B9FFF6"  // wet rim light / tip
+    readonly property color abyssErrorTint: "#3EF0C4"    // error-line highlight tint
+
     // Geometry
     readonly property int radiusSmall: 6
     readonly property int radiusMedium: 8

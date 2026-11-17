@@ -88,4 +88,18 @@ Rectangle {
             Layout.fillHeight: true
         }
     }
+
+    // One-shot bioluminescent edge glow on a successful compile.  It overlays
+    // the whole editor pane and is purely decorative.
+    AbyssSuccessGlow {
+        id: successGlow
+        anchors.fill: parent
+    }
+
+    Connections {
+        target: App
+        function onCompileSuccessPulseChanged() {
+            successGlow.pulse()
+        }
+    }
 }

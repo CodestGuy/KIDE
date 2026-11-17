@@ -16,6 +16,48 @@ Item {
     readonly property int cursorLine: lineNumber
     readonly property int cursorColumn: columnNumber
 
+    // Abyss error marker: the compiler-reported first error line (1-based) and
+    // its vertical centre in root coordinates, for the error tentacle to point
+    // at.  -1 when there is no error or it is scrolled out of view.
+    readonly property int errorLine: App.hasCompileError ? App.errorLine : 0
+    property real errorLineCenterY: -1
+
+    function cursorRectForLine(line) {
+        if (line < 1)
+            return null
+        // Position of the first character of the target line.
+        const lines = codeArea.text.split("\n")
+        if (line > lines.length)
+            return null
+        let pos = 0
+        for (let i = 0; i < line - 1; ++i)
+            pos += lines[i].length + 1
+        return codeArea.positionToRectangle(pos)
+    }
+
+    function updateErrorGeometry() {
+        const line = root.errorLine
+        if (line < 1) {
+            errorHighlight.visible = false
+            root.errorLineCenterY = -1
+            return
+        }
+        const rect = cursorRectForLine(line)
+        if (!rect) {
+            errorHighlight.visible = false
+            root.errorLineCenterY = -1
+            return
+        }
+        // Translate editor-text coordinates to root coordinates (through the
+        // gutter offset and the flickable scroll).
+        const topInFlick = rect.y - flick.contentY
+        errorHighlight.y = topInFlick
+        errorHighlight.height = rect.height
+        errorHighlight.visible = topInFlick + rect.height > 0 && topInFlick < flick.height
+        root.errorLineCenterY = errorHighlight.visible
+            ? (topInFlick + rect.height / 2) : -1
+    }
+
     property int lineNumber: 1
     property int columnNumber: 1
     property real wheelZoomAccumulator: 0
@@ -136,8 +178,14 @@ Item {
         target: App
         function onEditorFontSizeChanged() {
             Qt.callLater(root.ensureCursorVisible)
+            Qt.callLater(root.updateErrorGeometry)
+        }
+        function onCompileErrorChanged() {
+            Qt.callLater(root.updateErrorGeometry)
         }
     }
+
+    onErrorLineChanged: Qt.callLater(root.updateErrorGeometry)
 
     Shortcut {
         sequence: "Ctrl+0"
@@ -280,6 +328,9 @@ Item {
         ScrollBar.vertical: ThinScrollBar {}
         ScrollBar.horizontal: ThinScrollBar {}
 
+        onContentYChanged: root.updateErrorGeometry()
+        onContentHeightChanged: Qt.callLater(root.updateErrorGeometry)
+
         Component.onCompleted: {
             App.attachEditor(codeArea.textDocument)
             SmartEdit.attach(codeArea.textDocument)
@@ -294,5 +345,47 @@ Item {
         }
 
         Component.onDestruction: SmartEdit.detach()
+    }
+
+    // Deep-sea highlight band over the first compiler-error line.  Lives in the
+    // flick viewport (its y is already viewport-relative via updateErrorGeometry).
+    Item {
+        id: errorHighlight
+        visible: false
+        x: flick.x
+        width: flick.width
+        y: 0
+        height: 0
+        z: 5
+
+        Rectangle {
+            anchors.fill: parent
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0.00; color: Qt.rgba(0.24, 0.94, 0.77, 0.02) }
+                GradientStop { position: 0.42; color: Qt.rgba(0.24, 0.94, 0.77, 0.12) }
+                GradientStop { position: 0.70; color: Qt.rgba(0.31, 0.85, 1.00, 0.14) }
+                GradientStop { position: 1.00; color: Qt.rgba(0.24, 0.94, 0.77, 0.05) }
+            }
+        }
+        // Left bioluminescent edge bar.
+        Rectangle {
+            width: 3
+            height: parent.height
+            color: Theme.abyssGlow
+            opacity: 0.9
+            layer.enabled: true
+        }
+        Behavior on y { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+    }
+
+    // The error tentacle reaches in from the right edge and points at the band.
+    AbyssErrorTentacle {
+        id: tentacle
+        anchors.fill: parent
+        z: 6
+        shown: App.hasCompileError && root.errorLineCenterY >= 0
+        targetY: root.errorLineCenterY >= 0 ? root.errorLineCenterY : height / 2
+        onDismissRequested: App.dismissCompileError()
     }
 }

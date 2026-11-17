@@ -190,6 +190,8 @@ qt_add_qml_module(KIDE
         qml/components/ConfirmDialog.qml
         qml/components/ConsolePanel.qml
         qml/components/EditorPane.qml
+        qml/components/editor/AbyssErrorTentacle.qml
+        qml/components/editor/AbyssSuccessGlow.qml
         qml/components/LocalJudgePanel.qml
         qml/components/LuoguBrowserDialog.qml
         qml/components/LuoguCaptchaDialog.qml
