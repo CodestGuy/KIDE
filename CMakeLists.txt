@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 project(KIDE
-    VERSION 0.1.1
+    VERSION 0.1.2
     DESCRIPTION "A minimal Qt Quick IDE for Chinese informatics contest learners"
     LANGUAGES CXX
 )
@@ -284,4 +284,3 @@ include(CTest)
 if (BUILD_TESTING)
     add_subdirectory(tests)
 endif()
-

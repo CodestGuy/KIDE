@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QFileInfo>
 #include <QRegularExpression>
 #include <QString>
 
@@ -24,29 +25,37 @@ struct FirstError
 
 // Parses the full, accumulated compiler output and returns the first line that
 // carries an "error:" diagnostic for the compiled snapshot.  Notes, warnings
-// and "In function" context lines are skipped.  linkerrors without a line
+// and "In function" context lines are skipped.  When sourceFileName is supplied,
+// diagnostics from included headers are ignored so the editor never points at a
+// line number that belongs to a different file.  Linker errors without a line
 // number (e.g. "undefined reference") stay invalid so no false marker appears.
-inline FirstError firstError(const QString &output)
+inline FirstError firstError(const QString &output,
+                             const QString &sourceFileName = QString())
 {
     // Matches: path (may contain ':' on Windows drives), line, optional column,
     // the severity word, and the trailing message.  Anchored at a line start.
     static const QRegularExpression re(
-        QStringLiteral(R"(^(?:[A-Za-z]:)?[^\n:]*:(\d+):(?:(\d+):)?\s*(error|fatal error)\s*:\s*(.*)$)"),
+        QStringLiteral(R"(^((?:[A-Za-z]:)?[^\n:]*):(\d+):(?:(\d+):)?\s*(error|fatal error)\s*:\s*(.*)$)"),
         QRegularExpression::MultilineOption | QRegularExpression::CaseInsensitiveOption);
 
     auto it = re.globalMatch(output);
     while (it.hasNext()) {
         const QRegularExpressionMatch m = it.next();
+        if (!sourceFileName.isEmpty()
+            && QFileInfo(m.captured(1)).fileName().compare(
+                   sourceFileName, Qt::CaseInsensitive) != 0) {
+            continue;
+        }
         bool lineOk = false;
-        const int line = m.captured(1).toInt(&lineOk);
+        const int line = m.captured(2).toInt(&lineOk);
         if (!lineOk || line <= 0)
             continue;
-        const int column = m.captured(2).toInt();
+        const int column = m.captured(3).toInt();
         FirstError result;
         result.valid = true;
         result.line = line;
         result.column = column;
-        result.message = m.captured(4).trimmed();
+        result.message = m.captured(5).trimmed();
         return result;
     }
     return {};

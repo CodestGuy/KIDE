@@ -47,6 +47,11 @@ class AppController : public QObject
     Q_PROPERTY(int errorLine READ errorLine NOTIFY compileErrorChanged)
     Q_PROPERTY(int errorColumn READ errorColumn NOTIFY compileErrorChanged)
     Q_PROPERTY(QString errorMessage READ errorMessage NOTIFY compileErrorChanged)
+    // A compile failure is dismissed when the user closes the error callout or
+    // the error tentacle.  This suppresses the callout for linker failures that
+    // have no source location without restoring the old status bar.
+    Q_PROPERTY(bool compileFailureDismissed READ compileFailureDismissed
+                   NOTIFY compileFailureDismissedChanged)
     // Incremented on every successful compile; QML watches it to play the
     // one-shot bioluminescent edge glow without reacting to stale state.
     Q_PROPERTY(int compileSuccessPulse READ compileSuccessPulse NOTIFY compileSuccessPulseChanged)
@@ -129,6 +134,7 @@ public:
     int errorLine() const { return m_errorLine; }
     int errorColumn() const { return m_errorColumn; }
     QString errorMessage() const { return m_errorMessage; }
+    bool compileFailureDismissed() const { return m_compileFailureDismissed; }
     int compileSuccessPulse() const { return m_compileSuccessPulse; }
 
     // Dismisses the current compile-error marker (e.g. when the user clicks the
@@ -175,6 +181,7 @@ signals:
     void compileStateChanged();
     void buildFreshChanged();
     void compileErrorChanged();
+    void compileFailureDismissedChanged();
     void compileSuccessPulseChanged();
     void runStateChanged();
     void statusMessageChanged();
@@ -256,13 +263,16 @@ private:
 
     // Abyss compile-error marker state, parsed from the accumulated diagnostics.
     QString m_compileOutputBuffer;
+    QString m_compileSourceName;
     bool m_hasCompileError = false;
     int m_errorLine = 0;
     int m_errorColumn = 0;
     QString m_errorMessage;
+    bool m_compileFailureDismissed = true;
     int m_compileSuccessPulse = 0;
 
     void setCompileError(bool hasError, int line, int column, const QString &message);
+    void setCompileFailureDismissed(bool dismissed);
 
     QString m_statusMessage;
     QString m_runWorkingDirectory;

@@ -132,7 +132,13 @@ bool CompilerManager::compile(const CompileRequest &request)
     // TMP/TEMP.  A low-integrity process cannot write the user's %TEMP%, so
     // point the compiler at a writable directory next to the build output.
     {
-        QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+        // Preserve the compiler directory that ProcessPlatform just prepended
+        // to PATH; recreating the environment from systemEnvironment() would
+        // discard it.  cc1plus/as/ld and the resulting executable need that
+        // directory for the MinGW runtime.
+        QProcessEnvironment env = m_process->processEnvironment();
+        if (env.isEmpty())
+            env = QProcessEnvironment::systemEnvironment();
         const QString scratch = request.workingDirectory + QStringLiteral("/.tmp");
         if (QDir().mkpath(scratch)) {
             env.insert(QStringLiteral("TMP"), scratch);

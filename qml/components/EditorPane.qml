@@ -8,6 +8,8 @@ Rectangle {
     id: root
     color: Theme.editorBackground
 
+    signal diagnosticsRequested()
+
     readonly property alias cursorLine: codeEditor.cursorLine
     readonly property alias cursorColumn: codeEditor.cursorColumn
 
@@ -100,6 +102,84 @@ Rectangle {
         target: App
         function onCompileSuccessPulseChanged() {
             successGlow.pulse()
+        }
+    }
+
+    // The old in-window console and compile/run status text are intentionally
+    // absent in the Abyss design.  This compact failure callout supplies the
+    // information that must remain available: the first actionable diagnostic
+    // and a way to open the complete compiler output on demand.
+    Rectangle {
+        id: failureBar
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.leftMargin: 14
+        anchors.rightMargin: 14
+        anchors.bottomMargin: 12
+        height: 46
+        radius: 7
+        z: 70
+        visible: App.compileFailed && !App.compileFailureDismissed
+        color: Qt.rgba(0.015, 0.075, 0.095, 0.97)
+        border.width: 1
+        border.color: Qt.rgba(0.24, 0.94, 0.77, 0.42)
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 12
+            anchors.rightMargin: 8
+            spacing: 10
+
+            Rectangle {
+                width: 5
+                height: 5
+                radius: 2.5
+                color: Theme.abyssGlow
+                Layout.alignment: Qt.AlignVCenter
+            }
+
+            Text {
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignVCenter
+                text: App.hasCompileError
+                    ? "第 " + App.errorLine
+                      + (App.errorColumn > 0 ? " 行，第 " + App.errorColumn + " 列" : " 行")
+                      + "：" + App.errorMessage
+                    : "编译失败，无法定位到源代码行。"
+                color: Theme.textPrimary
+                font.pixelSize: 12
+                elide: Text.ElideRight
+                Accessible.name: text
+            }
+
+            Text {
+                text: "详情"
+                color: Theme.abyssGlow
+                font.pixelSize: 12
+                Layout.alignment: Qt.AlignVCenter
+                Accessible.name: "查看完整编译诊断"
+
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.diagnosticsRequested()
+                }
+            }
+
+            Text {
+                text: "×"
+                color: Theme.textMuted
+                font.pixelSize: 16
+                Layout.alignment: Qt.AlignVCenter
+                Accessible.name: "关闭编译错误提示"
+
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: App.dismissCompileError()
+                }
+            }
         }
     }
 }

@@ -22,6 +22,7 @@ ApplicationWindow {
 
     property bool forceClose: false
     property bool nativeModalActive: false
+    property bool diagnosticsOpen: false
     property bool kstarsActive: false
     property bool pinnacleActive: false
     property bool pinnacleLoaded: false
@@ -167,6 +168,15 @@ ApplicationWindow {
             }
         }
         return -1
+    }
+
+    function openDiagnostics() {
+        diagnosticsOpen = true
+    }
+
+    Shortcut {
+        sequence: "Ctrl+Shift+D"
+        onActivated: window.openDiagnostics()
     }
 
     function makeFixtureProblems(count) {
@@ -457,7 +467,8 @@ ApplicationWindow {
         }
     }
 
-    // The window can become active before the QML editor has received focus    // (notably when launched through a file association).  Restore editor focus
+    // The window can become active before the QML editor has received focus
+    // (notably when launched through a file association).  Restore editor focus
     // only when no QML item owns focus, so explicit focus in the console or a
     // dialog is never stolen.
     onActiveChanged: {
@@ -559,6 +570,7 @@ ApplicationWindow {
                         id: editorPane
                         SplitView.fillHeight: true
                         SplitView.minimumHeight: 240
+                        onDiagnosticsRequested: window.openDiagnostics()
                     }
 
                     // Console output now surfaces through the abyss error
@@ -585,6 +597,7 @@ ApplicationWindow {
                 // HWND can cover the menu or steal its first click.
                 nativeSuspended: topBar.authMenuOpen || window.kstarsActive
                                  || window.pinnacleActive || acLuckyStar.active
+                                 || window.diagnosticsOpen
                 onSubmitRequested: {
                     if (!OJ.loggedIn) {
                         OJ.beginLogin()
@@ -754,7 +767,7 @@ ApplicationWindow {
     LuoguBrowserDialog {
         id: luoguBrowserDialog
         nativeSuspended: window.kstarsActive || window.pinnacleActive
-                         || acLuckyStar.active
+                         || acLuckyStar.active || window.diagnosticsOpen
     }
 
     LuoguCaptchaDialog {
@@ -1140,6 +1153,118 @@ ApplicationWindow {
         interval: 0
         repeat: false
         onTriggered: acLuckyStar.dismiss()
+    }
+
+    // On-demand compiler diagnostics.  The console and status bar remain
+    // hidden by design; this overlay is opened only from the failure callout or
+    // Ctrl+Shift+D and shows the raw compiler output without adding a status
+    // indicator to the main window.
+    Item {
+        id: diagnosticsOverlay
+        parent: window.contentItem
+        anchors.fill: parent
+        z: 20000
+        visible: window.diagnosticsOpen
+
+        Rectangle {
+            anchors.fill: parent
+            color: "#B8000000"
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: window.diagnosticsOpen = false
+            }
+        }
+
+        Rectangle {
+            anchors.centerIn: parent
+            width: Math.min(window.width - 80, 980)
+            height: Math.min(window.height - 80, 620)
+            radius: 8
+            color: Theme.panelBackground
+            border.width: 1
+            border.color: Qt.rgba(0.24, 0.94, 0.77, 0.42)
+
+            ColumnLayout {
+                anchors.fill: parent
+                spacing: 0
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 42
+                    Layout.leftMargin: 14
+                    Layout.rightMargin: 10
+                    spacing: 8
+
+                    Text {
+                        text: "编译诊断"
+                        color: Theme.textPrimary
+                        font.pixelSize: 13
+                        font.weight: Font.Medium
+                        Layout.alignment: Qt.AlignVCenter
+                    }
+
+                    Item { Layout.fillWidth: true }
+
+                    Text {
+                        text: "关闭"
+                        color: Theme.textMuted
+                        font.pixelSize: 12
+                        Layout.alignment: Qt.AlignVCenter
+                        Accessible.name: "关闭编译诊断"
+
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: window.diagnosticsOpen = false
+                        }
+                    }
+                }
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 1
+                    color: Theme.border
+                }
+
+                Flickable {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+                    contentWidth: width
+                    contentHeight: diagnosticsOutput.height
+
+                    TextArea {
+                        id: diagnosticsOutput
+                        width: parent.width
+                        height: Math.max(implicitHeight, parent.height)
+                        readOnly: true
+                        selectByMouse: true
+                        persistentSelection: true
+                        textFormat: TextEdit.PlainText
+                        wrapMode: TextEdit.Wrap
+                        background: null
+                        text: App.consoleText
+                        color: Theme.textPrimary
+                        selectionColor: Theme.selection
+                        selectedTextColor: Theme.textPrimary
+                        font.family: App.monoFontFamily
+                        font.pixelSize: 12
+                        leftPadding: 14
+                        rightPadding: 14
+                        topPadding: 10
+                        bottomPadding: 12
+                    }
+                }
+            }
+        }
+
+        Shortcut {
+            sequence: "Escape"
+            enabled: window.diagnosticsOpen
+            onActivated: window.diagnosticsOpen = false
+        }
     }
 
     AcLuckyStarOverlay {

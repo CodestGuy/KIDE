@@ -6,13 +6,20 @@ if (NOT _qt_core_library)
 endif()
 get_filename_component(_qt_bin_dir "${_qt_core_library}" DIRECTORY)
 
+# Some managed Windows launches run the test executables at a lower integrity
+# level than the process that started CTest.  The system %TEMP% can then be
+# unwritable even though the build tree is writable.  Point QTemporaryDir and
+# compiler scratch files at a dedicated build-tree directory for every test.
+set(_kide_test_temp "${CMAKE_BINARY_DIR}/test-tmp")
+file(MAKE_DIRECTORY "${_kide_test_temp}")
+
 function(kide_add_unit_test name)
     qt_add_executable(${name} ${ARGN})
     target_link_libraries(${name} PRIVATE kide_core Qt6::Test)
     add_test(NAME ${name} COMMAND ${name})
     set_tests_properties(${name} PROPERTIES
         TIMEOUT 180
-        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;TMP=${_kide_test_temp};TEMP=${_kide_test_temp}"
         ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${_qt_bin_dir}"
     )
 endfunction()
@@ -62,7 +69,7 @@ add_test(NAME ui_smoke
 )
 set_tests_properties(ui_smoke PROPERTIES
     TIMEOUT 60
-    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software"
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;TMP=${_kide_test_temp};TEMP=${_kide_test_temp}"
     ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${_qt_bin_dir}"
 )
 
@@ -72,6 +79,6 @@ add_test(NAME oj_access_dialog_smoke
 )
 set_tests_properties(oj_access_dialog_smoke PROPERTIES
     TIMEOUT 60
-    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software"
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;TMP=${_kide_test_temp};TEMP=${_kide_test_temp}"
     ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${_qt_bin_dir}"
 )

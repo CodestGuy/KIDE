@@ -98,6 +98,20 @@ if (-not (Test-Path (Join-Path $app "webview2-runtime\msedgewebview2.exe"))) {
     throw "WebView2 Runtime msedgewebview2.exe missing"
 }
 
+# Fail the release build instead of shipping a directory that looks complete
+# but is missing the renderer, multimedia backend, or offline compiler.
+$requiredStageFiles = @(
+    (Join-Path $app "assets\web\problem.html"),
+    (Join-Path $app "plugins\multimedia\ffmpegmediaplugin.dll"),
+    (Join-Path $app "toolchain\bin\g++.exe"),
+    (Join-Path $app "webview2-runtime\msedgewebview2.exe")
+)
+foreach ($required in $requiredStageFiles) {
+    if (-not (Test-Path -LiteralPath $required)) {
+        throw "Release stage is missing required file: $required"
+    }
+}
+
 Copy-Item (Join-Path $ProjectRoot "installer\licenses") (Join-Path $app "licenses") -Recurse -Force
 
 $isccCandidates = @(

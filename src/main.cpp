@@ -35,7 +35,7 @@
 #include <memory>
 
 namespace {
-constexpr auto kApplicationVersion = "0.1.1";
+constexpr auto kApplicationVersion = "0.1.2";
 
 void migrateLegacySettings()
 {

@@ -15,6 +15,8 @@ private slots:
     void skipsWarningsAndNotes();
     void returnsFirstOfMultipleErrors();
     void windowsDrivePathWithColon();
+    void ignoresErrorsFromIncludedHeaders_data();
+    void ignoresErrorsFromIncludedHeaders();
     void noErrorWhenOnlyLinkerFailure();
     void invalidWhenEmpty();
 };
@@ -75,6 +77,32 @@ void CompileDiagnosticsTest::windowsDrivePathWithColon()
     QVERIFY(e.valid);
     QCOMPARE(e.line, 8);
     QCOMPARE(e.column, 14);
+}
+
+void CompileDiagnosticsTest::ignoresErrorsFromIncludedHeaders_data()
+{
+    QTest::addColumn<QString>("output");
+    QTest::addColumn<int>("expectedLine");
+
+    QTest::newRow("header first") << QStringLiteral(
+        "C:\\project\\include\\vector:4:7: error: header problem\n"
+        "main.cpp:9:3: error: source problem\n") << 9;
+    QTest::newRow("header only") << QStringLiteral(
+        "C:\\project\\include\\vector:4:7: error: header problem\n") << 0;
+}
+
+void CompileDiagnosticsTest::ignoresErrorsFromIncludedHeaders()
+{
+    QFETCH(QString, output);
+    QFETCH(int, expectedLine);
+    const FirstError e = firstError(output, QStringLiteral("main.cpp"));
+    if (expectedLine == 0) {
+        QVERIFY(!e.valid);
+        return;
+    }
+    QVERIFY(e.valid);
+    QCOMPARE(e.line, expectedLine);
+    QCOMPARE(e.message, QStringLiteral("source problem"));
 }
 
 void CompileDiagnosticsTest::noErrorWhenOnlyLinkerFailure()

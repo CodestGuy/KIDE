@@ -257,6 +257,7 @@ Item {
             onTextChanged: {
                 App.updateSource(text)
                 Qt.callLater(root.updateCursorPosition)
+                Qt.callLater(root.updateErrorGeometry)
             }
             onCursorPositionChanged: {
                 root.updateCursorPosition()

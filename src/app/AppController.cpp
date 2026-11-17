@@ -609,10 +609,20 @@ void AppController::setCompileError(bool hasError, int line, int column,
 void AppController::dismissCompileError()
 {
     setCompileError(false, 0, 0, QString());
+    setCompileFailureDismissed(true);
+}
+
+void AppController::setCompileFailureDismissed(bool dismissed)
+{
+    if (m_compileFailureDismissed == dismissed)
+        return;
+    m_compileFailureDismissed = dismissed;
+    emit compileFailureDismissedChanged();
 }
 
 void AppController::demoCompileError(int line, int column, const QString &message)
 {
+    setCompileFailureDismissed(false);
     setCompileError(line > 0, line, column, message);
 }
 
@@ -677,7 +687,9 @@ void AppController::resetForDocumentReplacement()
     m_runWorkingDirectory.clear();
     m_buildFresh = false;
     m_compileOutputBuffer.clear();
+    m_compileSourceName.clear();
     setCompileError(false, 0, 0, QString());
+    setCompileFailureDismissed(true);
 
     emit buildFreshChanged();
     emit compileStateChanged();
@@ -803,6 +815,8 @@ void AppController::startCompile(bool autoRun)
 
     const QString base = snapshotBaseName();
     const QString sourceName = base + QStringLiteral(".cpp");
+    m_compileSourceName = sourceName;
+    setCompileFailureDismissed(true);
     const QString sourcePath = QDir(m_snapshotDir).filePath(sourceName);
 
     QSaveFile sourceFile(sourcePath);
@@ -880,6 +894,7 @@ void AppController::handleCompileFinished(bool success, quint64 revision,
                       ConsoleStyle::Success);
         // Clear any previous error marker and fire the one-shot edge glow.
         setCompileError(false, 0, 0, QString());
+        setCompileFailureDismissed(true);
         ++m_compileSuccessPulse;
         emit compileSuccessPulseChanged();
     } else {
@@ -894,9 +909,11 @@ void AppController::handleCompileFinished(bool success, quint64 revision,
         // A user cancel is not a compile error; only parse a real failure.
         if (m_compileCanceled) {
             setCompileError(false, 0, 0, QString());
+            setCompileFailureDismissed(true);
         } else {
+            setCompileFailureDismissed(false);
             const CompileDiagnostics::FirstError err =
-                CompileDiagnostics::firstError(m_compileOutputBuffer);
+                CompileDiagnostics::firstError(m_compileOutputBuffer, m_compileSourceName);
             setCompileError(err.valid, err.line, err.column, err.message);
         }
     }

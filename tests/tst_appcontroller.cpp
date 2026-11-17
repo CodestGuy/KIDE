@@ -120,6 +120,13 @@ void AppControllerTest::compileErrorReportsLineAndClears()
     // point inside the source, never at a fabricated location.
     QVERIFY(app.errorLine() >= 4 && app.errorLine() <= 6);
     QVERIFY(!app.errorMessage().isEmpty());
+    QVERIFY(!app.compileFailureDismissed());
+
+    // Dismissing the failure callout must not erase the compile state; it only
+    // hides the callout and source marker.
+    app.dismissCompileError();
+    QVERIFY(app.compileFailureDismissed());
+    QVERIFY(!app.hasCompileError());
 
     // A successful compile clears the marker.
     app.updateSource(QString::fromUtf8(kSum));
