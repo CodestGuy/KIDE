@@ -138,6 +138,10 @@ foreach ($skin in $kstarCatalog.skins) {
 $requiredMultimedia = @(
     (Join-Path $Destination 'Qt6Multimedia.dll'),
     (Join-Path $Destination 'avcodec-61.dll'),
+    (Join-Path $Destination 'avformat-61.dll'),
+    (Join-Path $Destination 'avutil-59.dll'),
+    (Join-Path $Destination 'swresample-5.dll'),
+    (Join-Path $Destination 'swscale-8.dll'),
     (Join-Path $Destination 'multimedia\ffmpegmediaplugin.dll'),
     (Join-Path $Destination 'assets\audio\login_bgm.m4a')
 )

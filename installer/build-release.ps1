@@ -59,6 +59,18 @@ foreach ($name in $qtDlls) {
     if (-not (Test-Path $source)) { throw "Missing Qt runtime: $source" }
     Copy-Item $source $app -Force
 }
+# Qt Multimedia's FFmpeg backend loads these private runtime DLLs lazily at
+# playback time.  Qt6Multimedia.dll alone is not enough: without them the login
+# music fails to open the AAC/M4A source and no audio is produced.
+$ffmpegDlls = @(
+    "avcodec-61.dll", "avformat-61.dll", "avutil-59.dll",
+    "swresample-5.dll", "swscale-8.dll"
+)
+foreach ($name in $ffmpegDlls) {
+    $source = Join-Path $QtRoot "bin\$name"
+    if (-not (Test-Path $source)) { throw "Missing Qt Multimedia FFmpeg runtime: $source" }
+    Copy-Item $source $app -Force
+}
 foreach ($name in @("d3dcompiler_47.dll", "opengl32sw.dll", "libgcc_s_seh-1.dll",
                     "libstdc++-6.dll", "libwinpthread-1.dll")) {
     $source = Join-Path $QtRoot "bin\$name"
@@ -103,6 +115,11 @@ if (-not (Test-Path (Join-Path $app "webview2-runtime\msedgewebview2.exe"))) {
 $requiredStageFiles = @(
     (Join-Path $app "assets\web\problem.html"),
     (Join-Path $app "plugins\multimedia\ffmpegmediaplugin.dll"),
+    (Join-Path $app "avcodec-61.dll"),
+    (Join-Path $app "avformat-61.dll"),
+    (Join-Path $app "avutil-59.dll"),
+    (Join-Path $app "swresample-5.dll"),
+    (Join-Path $app "swscale-8.dll"),
     (Join-Path $app "toolchain\bin\g++.exe"),
     (Join-Path $app "webview2-runtime\msedgewebview2.exe")
 )
