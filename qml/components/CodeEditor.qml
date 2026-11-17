@@ -21,6 +21,31 @@ Item {
     // at.  -1 when there is no error or it is scrolled out of view.
     readonly property int errorLine: App.hasCompileError ? App.errorLine : 0
     property real errorLineCenterY: -1
+    property bool highlightReady: false
+
+    function scheduleErrorHighlight() {
+        // The error band must not slide from the previous line (or from line 1
+        // on the first failure).  Keep it hidden while the tentacle reaches the
+        // new error, then reveal it directly at the target line.
+        root.highlightReady = false
+        errorHighlight.visible = false
+        if (App.hasCompileError)
+            highlightRevealTimer.restart()
+        else
+            highlightRevealTimer.stop()
+    }
+
+    Timer {
+        id: highlightRevealTimer
+        interval: 600
+        repeat: false
+        onTriggered: {
+            if (!App.hasCompileError)
+                return
+            root.highlightReady = true
+            root.updateErrorGeometry()
+        }
+    }
 
     function cursorRectForLine(line) {
         if (line < 1)
@@ -53,8 +78,9 @@ Item {
         const topInFlick = rect.y - flick.contentY
         errorHighlight.y = topInFlick
         errorHighlight.height = rect.height
-        errorHighlight.visible = topInFlick + rect.height > 0 && topInFlick < flick.height
-        root.errorLineCenterY = errorHighlight.visible
+        const inView = topInFlick + rect.height > 0 && topInFlick < flick.height
+        errorHighlight.visible = root.highlightReady && inView
+        root.errorLineCenterY = inView
             ? (topInFlick + rect.height / 2) : -1
     }
 
@@ -181,11 +207,15 @@ Item {
             Qt.callLater(root.updateErrorGeometry)
         }
         function onCompileErrorChanged() {
+            root.scheduleErrorHighlight()
             Qt.callLater(root.updateErrorGeometry)
         }
     }
 
-    onErrorLineChanged: Qt.callLater(root.updateErrorGeometry)
+    onErrorLineChanged: {
+        root.scheduleErrorHighlight()
+        Qt.callLater(root.updateErrorGeometry)
+    }
 
     Shortcut {
         sequence: "Ctrl+0"
@@ -377,7 +407,6 @@ Item {
             opacity: 0.9
             layer.enabled: true
         }
-        Behavior on y { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
     }
 
     // The error tentacle reaches in from the right edge and points at the band.
