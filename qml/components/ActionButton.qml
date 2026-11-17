@@ -51,7 +51,7 @@ AbstractButton {
                     return Qt.rgba(t.r, t.g, t.b, 0.11)
                 if (root.primary || root.danger)
                     return Qt.rgba(t.r, t.g, t.b, 0.07)
-                return "transparent"
+                return Qt.rgba(t.r, t.g, t.b, 0.025)
             }
             if (root.down)
                 return Theme.buttonPressed
@@ -62,11 +62,12 @@ AbstractButton {
             return "transparent"
         }
         border.width: root.pill
-                      ? ((root.primary || root.danger || (root.hovered && root.enabled)) ? 1 : 0)
+                      ? 1
                       : (root.emphasized ? 1 : 0)
         border.color: root.pill
                       ? Qt.rgba(root.pillTint.r, root.pillTint.g, root.pillTint.b,
-                                root.primary || root.danger ? 0.30 : 0.18)
+                                root.primary || root.danger ? 0.30
+                                                            : (root.hovered ? 0.22 : 0.12))
                       : Qt.rgba(0.31, 0.85, 1.0, 0.35)
 
         Behavior on color {

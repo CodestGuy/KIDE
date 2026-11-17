@@ -92,6 +92,9 @@ Rectangle {
         anchors.leftMargin: 14
         anchors.verticalCenter: parent.verticalCenter
         spacing: 9
+        // At the 900px minimum width the navigation and account/OJ controls
+        // already consume the bar.  The status line still carries the file name.
+        visible: bar.width >= 1080
 
         Rectangle {
             width: 1
@@ -118,7 +121,10 @@ Rectangle {
             font.pixelSize: 13
             font.letterSpacing: 0.4
             elide: Text.ElideRight
-            width: Math.min(implicitWidth, 360)
+            // Keep the document identity readable at 900px, while giving the
+            // right-side account/OJ controls room when the name is long.
+            width: Math.min(implicitWidth,
+                            Math.max(80, Math.min(360, bar.width - 900)))
         }
 
         Text {
