@@ -1178,12 +1178,33 @@ ApplicationWindow {
             // Delay so the window is laid out before the one-shot glow plays.
             successDemoTimer.start()
         }
-        if (editorErrorDemoLine > 0) {            // Load source with enough lines, then force the error marker.
-            let src = ""
-            for (let i = 1; i <= Math.max(editorErrorDemoLine + 6, 21); ++i)
-                src += (i === editorErrorDemoLine
-                        ? "        sum += b[i];   // 未声明的变量"
-                        : "    // line " + i) + "\n"
+        if (editorErrorDemoLine > 0) {
+            // Load a realistic C++ program, then force the error marker on the
+            // configured line so the tentacle can be screenshotted.
+            const demoLines = [
+                "#include <iostream>",
+                "#include <vector>",
+                "using namespace std;",
+                "",
+                "int main() {",
+                "    int n;",
+                "    cin >> n;",
+                "",
+                "    vector<int> a(n);",
+                "    for (int i = 0; i < n; i++) {",
+                "        cin >> a[i];",
+                "    }",
+                "",
+                "    int sum = 0;",
+                "    for (int i = 0; i < n; i++) {",
+                "        sum += b[i];",
+                "    }",
+                "",
+                "    cout << sum << \"\\n\";",
+                "    return 0;",
+                "}"
+            ]
+            const src = demoLines.join("\n") + "\n"
             App.updateSource(src)
             editorPane.replaceText(src)
             Qt.callLater(function () {

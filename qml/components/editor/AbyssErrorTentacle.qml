@@ -199,17 +199,18 @@ Item {
                 let nx = -dy / L, ny = dx / L
                 if (ny < 0) { nx = -nx; ny = -ny }  // underside
                 const w = halfWidth(t)
-                const r = w * 0.26
+                const r = w * 0.20
                 if (r < 1.4) continue
                 const cx = p.x + nx*w*0.46, cy = p.y + ny*w*0.46
+                // Recessed sucker: dark interior, very faint lit rim.
                 ctx.beginPath()
-                ctx.ellipse(cx - r, cy - r*0.8, r*2, r*1.6)
-                ctx.fillStyle = "rgba(2,20,26," + (0.62 * root.reveal) + ")"
+                ctx.ellipse(cx - r, cy - r*0.85, r*2, r*1.7)
+                ctx.fillStyle = "rgba(1,12,16," + (0.72 * root.reveal) + ")"
                 ctx.fill()
                 ctx.beginPath()
-                ctx.ellipse(cx - r, cy - r*0.8, r*2, r*1.6)
-                ctx.strokeStyle = "rgba(127,238,230," + (0.38 * root.reveal) + ")"
-                ctx.lineWidth = Math.max(0.8, r*0.16)
+                ctx.ellipse(cx - r, cy - r*0.85, r*2, r*1.7)
+                ctx.strokeStyle = "rgba(120,232,226," + (0.14 * root.reveal) + ")"
+                ctx.lineWidth = Math.max(0.7, r*0.10)
                 ctx.stroke()
             }
             ctx.restore()
