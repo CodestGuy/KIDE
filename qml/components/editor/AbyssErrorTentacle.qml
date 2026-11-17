@@ -227,21 +227,27 @@ Item {
         }
     }
 
-    // Click the tentacle to dismiss.  The hit area is a horizontal band around
-    // the tip's approach, only active while the tentacle is extended.
+    // Click the tentacle to dismiss.  Hit-testing is done in the handler against
+    // the actual tentacle band so the rest of the editor stays fully clickable
+    // and selectable while an error is shown.
     MouseArea {
         anchors.fill: parent
         enabled: root.reveal > 0.6
         acceptedButtons: Qt.LeftButton
         hoverEnabled: false
+        // Only claim the press when it lands on the tentacle band; everything
+        // else is passed through to the editor underneath.
+        propagateComposedEvents: false
         onPressed: function (mouse) {
-            // Only accept clicks roughly on the tentacle band, otherwise let the
-            // editor receive the event.
-            const band = Math.abs(mouse.y - root.tipY)
-            if (mouse.x > root.width * 0.3 && band < root.height * 0.3) {
+            const bandHalf = root.height * 0.16
+            const onRightSide = mouse.x > root.width * 0.42
+            const nearBand = Math.abs(mouse.y - root.tipY) < bandHalf
+            if (onRightSide && nearBand) {
                 root.dismissRequested()
                 mouse.accepted = true
             } else {
+                // Do not consume the event; the TextArea below keeps focus and
+                // receives the click normally.
                 mouse.accepted = false
             }
         }
