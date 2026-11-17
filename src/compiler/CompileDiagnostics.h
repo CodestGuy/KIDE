@@ -115,7 +115,7 @@ inline int semicolonInsertionPoint(const QString &source, int anchor)
 inline void remapMissingSemicolon(FirstError &error, const QString &source)
 {
     static const QRegularExpression missingSemicolon(
-        QStringLiteral(R"(expected\s+(?:','\s+or\s+)?';')"),
+        QStringLiteral(R"(expected\s+(?:(?:','\s+or\s+)?';'|initializer))"),
         QRegularExpression::CaseInsensitiveOption);
     if (!error.valid || source.isEmpty()
         || !missingSemicolon.match(error.message).hasMatch()) {

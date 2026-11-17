@@ -55,6 +55,12 @@ int main() {
 }
 )";
 
+const char *const kMissingDeclarationSemicolon = R"(int main() {
+    int a
+    return 0;
+}
+)";
+
 } // namespace
 
 class AppControllerTest : public QObject
@@ -69,6 +75,7 @@ private slots:
     void compileFailurePreventsRun();
     void compileErrorReportsLineAndClears();
     void missingSemicolonPointsAtPreviousLine();
+    void missingDeclarationSemicolonPointsAtPreviousLine();
     void infiniteLoopCanBeStopped();
     void outputWithoutTrailingNewlineDoesNotGlueStatus();
     void consoleOutputIsBounded();
@@ -159,6 +166,20 @@ void AppControllerTest::missingSemicolonPointsAtPreviousLine()
     QCOMPARE(app.errorLine(), 5);
     QCOMPARE(app.errorColumn(), 14);
     QVERIFY(app.errorMessage().contains(QStringLiteral("expected")));
+}
+
+void AppControllerTest::missingDeclarationSemicolonPointsAtPreviousLine()
+{
+    AppController app;
+    configure(app);
+
+    app.updateSource(QString::fromUtf8(kMissingDeclarationSemicolon));
+    app.compile();
+    QTRY_VERIFY_WITH_TIMEOUT(app.compileFailed(), 60000);
+    QVERIFY(app.hasCompileError());
+    QCOMPARE(app.errorLine(), 2);
+    QCOMPARE(app.errorColumn(), 10);
+    QVERIFY(app.errorMessage().contains(QStringLiteral("initializer")));
 }
 
 void AppControllerTest::standardInputRoundTrip()

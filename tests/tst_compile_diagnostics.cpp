@@ -16,6 +16,7 @@ private slots:
     void remapsMissingSemicolonBeforeNextStatement();
     void remapsMissingSemicolonBeforeBrace();
     void remapsMissingSemicolonOnSameLine();
+    void remapsMissingInitializerSemicolon();
     void ignoresCommentsWhenRemappingSemicolon();
     void returnsFirstOfMultipleErrors();
     void windowsDrivePathWithColon();
@@ -101,6 +102,21 @@ void CompileDiagnosticsTest::remapsMissingSemicolonOnSameLine()
     QVERIFY(e.valid);
     QCOMPARE(e.line, 1);
     QCOMPARE(e.column, 23);
+}
+
+void CompileDiagnosticsTest::remapsMissingInitializerSemicolon()
+{
+    const QString source =
+        QStringLiteral("int main() {\n"
+                       "    int a\n"
+                       "    return 0;\n"
+                       "}\n");
+    const QString out =
+        QStringLiteral("main.cpp:3:5: error: expected initializer before 'return'\n");
+    const FirstError e = firstError(out, QStringLiteral("main.cpp"), source);
+    QVERIFY(e.valid);
+    QCOMPARE(e.line, 2);
+    QCOMPARE(e.column, 10);
 }
 
 void CompileDiagnosticsTest::ignoresCommentsWhenRemappingSemicolon()
