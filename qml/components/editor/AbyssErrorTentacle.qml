@@ -27,7 +27,11 @@ Item {
     // Gentle idle sway, in radians, advanced by a timer.
     property real sway: 0
 
-    visible: reveal > 0.001
+    // Keep the canvas alive while either the error is shown or the retract
+    // animation is still running; otherwise the first frames can be skipped
+    // and the tentacle appears to snap into place.
+    visible: shown || reveal > 0.001
+    opacity: Math.min(1, reveal * 1.15)
     onTargetYChanged: if (reveal > 0.5) tipYBehavior.enabled = true
 
     Behavior on tipY {
@@ -67,17 +71,21 @@ Item {
         onTriggered: root.sway += 0.05
     }
 
-    // Repaint whenever anything that affects the shape changes.
+    // Only shape changes request a Canvas repaint.  The idle sway is applied as
+    // a small item transform below, so it does not force the expensive Canvas
+    // rasterisation every frame.
     onRevealChanged: canvas.requestPaint()
     onTipYChanged: canvas.requestPaint()
-    onSwayChanged: if (root.reveal > 0.001) canvas.requestPaint()
     onWidthChanged: canvas.requestPaint()
     onHeightChanged: canvas.requestPaint()
 
     Canvas {
         id: canvas
-        anchors.fill: parent
-        renderStrategy: Canvas.Cooperative
+        x: Math.max(0, root.width * 0.25)
+        y: Math.sin(root.sway) * 5
+        width: Math.max(1, root.width - x)
+        height: root.height
+        renderStrategy: Canvas.Immediate
 
         onPaint: {
             const ctx = getContext("2d")
@@ -85,29 +93,30 @@ Item {
             ctx.clearRect(0, 0, width, height)
             if (root.reveal <= 0.001)
                 return
+            ctx.save()
+            ctx.translate(-canvas.x, 0)
 
-            const W = width
+            const W = root.width
             const tip = root.tipY
 
             // The spine runs from the right edge (base) to the tip.  `reveal`
             // slides the whole curve in from the right and extends its length.
             const baseX = W + 40
-            const entry = W * 0.02
             // Horizontal distance the tip has travelled in from the right edge.
             const extend = root.reveal
             const tipX = W - (W * 0.56) * extend + (1 - extend) * (W * 0.5)
 
-            // Control points for a smooth, slightly undulating approach.
+            // Control points for a smooth approach.  The gentle idle motion is
+            // the whole-canvas y transform above, not a per-frame shape rebuild.
             const midX1 = baseX - (baseX - tipX) * 0.34
             const midX2 = baseX - (baseX - tipX) * 0.68
-            const swayAmp = 10 * root.reveal
-            const midY1 = tip + (height * 0.14) + Math.sin(root.sway) * swayAmp
-            const midY2 = tip + (height * 0.05) + Math.sin(root.sway + 1.1) * swayAmp * 0.7
+            const midY1 = tip + (height * 0.14)
+            const midY2 = tip + (height * 0.05)
             const baseY = tip + height * 0.22
 
             // Sample the cubic spine into points, then offset by a tapering
             // half-width to build the filled body.
-            const N = 40
+            const N = 32
             const pts = []
             for (let i = 0; i <= N; ++i) {
                 const t = i / N
@@ -163,7 +172,7 @@ Item {
             // Outer bloom.
             ctx.save()
             ctx.shadowColor = "rgba(62,240,196," + (0.55 * root.reveal) + ")"
-            ctx.shadowBlur = 26
+            ctx.shadowBlur = 14
             tracePath()
             const grad = ctx.createLinearGradient(baseX, baseY, tipX, tip)
             grad.addColorStop(0.00, "#03181F")
@@ -218,11 +227,12 @@ Item {
             // Glowing tip.
             ctx.save()
             ctx.shadowColor = "rgba(185,255,246," + (0.7 * root.reveal) + ")"
-            ctx.shadowBlur = 16
+            ctx.shadowBlur = 10
             ctx.beginPath()
             ctx.arc(pts[N].x, pts[N].y, 3.0, 0, Math.PI * 2)
             ctx.fillStyle = "rgba(234,255,252," + root.reveal + ")"
             ctx.fill()
+            ctx.restore()
             ctx.restore()
         }
     }
