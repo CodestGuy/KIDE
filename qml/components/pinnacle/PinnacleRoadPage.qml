@@ -772,18 +772,6 @@ Item {
                     }
                 }
 
-                Text {
-                    visible: nodeItem.nodeDepth >= 2 && nodeItem.nodeVisible
-                             && nodeItem.inFocus
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    y: (nodeItem.shapeHeight - height) / 2
-                    text: nodeItem.siblingIndex + 1
-                    color: nodeItem.hovered || nodeItem.pinned ? "#FFFFFF" : "#A9BDD5"
-                    font.pixelSize: 8
-                    font.family: "Segoe UI"
-                    font.weight: Font.DemiBold
-                }
-
                 MouseArea {
                     anchors.fill: parent
                     enabled: nodeItem.nodeVisible
@@ -1123,7 +1111,7 @@ Item {
                                 x: 28
                                 width: parent.width - 130
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: (modelData.siblingIndex + 1) + "  " + modelData.name
+                                text: modelData.name
                                 color: "#C9D8EA"
                                 font.pixelSize: 18
                                 font.family: "Microsoft YaHei UI"
