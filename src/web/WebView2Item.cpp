@@ -608,20 +608,12 @@ void WebView2Item::createWebViewEnvironment()
 
     QDir().mkpath(userDataDirectory());
 
-    const bool fixedRuntimeAttempt = !m_environmentFallbackTried;
-    QString browserExecutableFolder;
-    if (fixedRuntimeAttempt) {
-        const QString runtimeDir = QDir(QCoreApplication::applicationDirPath())
-                                       .filePath(QStringLiteral("webview2-runtime"));
-        const QString runtimeExe = QDir(runtimeDir).filePath(
-            QStringLiteral("msedgewebview2.exe"));
-        if (QFileInfo::exists(runtimeExe)) {
-            // QDir returns '/' separators.  WebView2's browserExecutableFolder
-            // must receive a native Windows path; otherwise some loaders return
-            // ERROR_FILE_NOT_FOUND (0x80070002).
-            browserExecutableFolder = QDir::toNativeSeparators(runtimeDir);
-        }
-    }
+    // Always use the machine's WebView2 runtime.  The portable package used to
+    // prefer its bundled webview2-runtime directory; when that directory is
+    // older than the installed runtime, environment creation succeeds but
+    // controller creation fails (often 0x80004004/E_ABORT), leaving every
+    // WebView2 surface blank while the rest of the app still runs.
+    const QString browserExecutableFolder;
 
     if (browserExecutableFolder.isEmpty())
         qunsetenv("WEBVIEW2_BROWSER_EXECUTABLE_FOLDER");
@@ -1034,10 +1026,11 @@ QString WebView2Item::userDataDirectory() const
 
 #ifdef Q_OS_WIN
     // Do not reuse the historical ContestIDE WebView2 profile.  That directory
-    // is commonly left with stale Chromium singleton locks after a forced
-    // shutdown; reusing it makes every WebView2 environment fail with
-    // ERROR_BUSY (0x800700AA), which disables ProblemSheet, logout and submit.
-    // KIDE now owns a clean profile below its own AppDataLocation.
+    // is commonly left with stale Chromium state after a forced shutdown or a
+    // WebView2 runtime update; reusing it makes environment/controller creation
+    // fail with ERROR_BUSY (0x800700AA) or E_ABORT (0x80004004), which disables
+    // ProblemSheet, logout and submit.  KIDE owns a clean profile below its own
+    // AppDataLocation.
 #endif
 
     base = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
