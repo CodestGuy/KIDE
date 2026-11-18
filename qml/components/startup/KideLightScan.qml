@@ -45,6 +45,7 @@ Item {
         scanProgress = 0
         lit = 0
         breath = 0
+        motes.phase = 0
         opacity = 1
         visible = true
         intro.start()
@@ -111,7 +112,7 @@ Item {
             const w = width, h = height
             if (w <= 0 || h <= 0)
                 return
-            let seed = 11 + Math.floor(motes.phase) * 7919
+            let seed = 11
             function rand() {
                 seed = (seed * 16807) % 2147483647
                 return seed / 2147483647
@@ -141,16 +142,14 @@ Item {
         }
     }
 
-    // One very slow loop; each whole phase step re-seeds the speck field, so
-    // the drift reads as floating plankton rather than a repeating animation.
-    NumberAnimation {
-        target: motes
-        property: "phase"
-        from: 0
-        to: 120
-        duration: 120 * 900
-        loops: Animation.Infinite
+    // One slow discrete loop.  A continuous NumberAnimation would repaint this
+    // full-window Canvas every frame even after the splash has settled; four
+    // small drift steps per second are imperceptible for these dim motes.
+    Timer {
+        interval: 250
+        repeat: true
         running: splash.visible
+        onTriggered: motes.phase += 0.28
     }
 
     KideParticleNetwork {
