@@ -608,20 +608,12 @@ void WebView2Item::createWebViewEnvironment()
 
     QDir().mkpath(userDataDirectory());
 
-    const bool fixedRuntimeAttempt = !m_environmentFallbackTried;
-    QString browserExecutableFolder;
-    if (fixedRuntimeAttempt) {
-        const QString runtimeDir = QDir(QCoreApplication::applicationDirPath())
-                                       .filePath(QStringLiteral("webview2-runtime"));
-        const QString runtimeExe = QDir(runtimeDir).filePath(
-            QStringLiteral("msedgewebview2.exe"));
-        if (QFileInfo::exists(runtimeExe)) {
-            // QDir returns '/' separators.  WebView2's browserExecutableFolder
-            // must receive a native Windows path; otherwise some loaders return
-            // ERROR_FILE_NOT_FOUND (0x80070002).
-            browserExecutableFolder = QDir::toNativeSeparators(runtimeDir);
-        }
-    }
+    // Always use the machine's WebView2 runtime.  The portable package used to
+    // prefer its bundled webview2-runtime directory; when that directory is
+    // older than the installed runtime, environment creation succeeds but
+    // controller creation fails (often 0x80004004/E_ABORT), leaving every
+    // WebView2 surface blank while the rest of the app still runs.
+    const QString browserExecutableFolder;
 
     if (browserExecutableFolder.isEmpty())
         qunsetenv("WEBVIEW2_BROWSER_EXECUTABLE_FOLDER");
@@ -815,7 +807,11 @@ void WebView2Item::runJavaScript(const QString &script, const QJSValue &callback
 {
 #ifdef Q_OS_WIN
     if (!m_webViewReady) {
-        setLastError(QStringLiteral("WebView2 页面尚未准备好。"));
+        // These calls are geometry/scroll refreshes issued while the native
+        // page is still loading.  They are harmless and must not surface as a
+        //题面渲染失败 error over an otherwise healthy page.
+        Q_UNUSED(script);
+        Q_UNUSED(callback);
         return;
     }
     auto *handler = new WebView2ScriptHandler(this, callback);
@@ -1029,24 +1025,18 @@ QString WebView2Item::userDataDirectory() const
     QString base;
 
 #ifdef Q_OS_WIN
-    // ContestIDE stored its profiles under AppData/Roaming/ContestIDE/ContestIDE.
-    // Reuse that existing profile when present so Luogu cookies and the saved
-    // login session survive the rename.  New installations use KIDE's path.
-    const QString roaming = qEnvironmentVariable("APPDATA");
-    if (!roaming.isEmpty()) {
-        const QString legacy = QDir(roaming).filePath(
-            QStringLiteral("ContestIDE/ContestIDE/webview2/") + m_profileName);
-        if (QDir(legacy).exists())
-            base = legacy;
-    }
+    // Do not reuse the historical ContestIDE WebView2 profile.  That directory
+    // is commonly left with stale Chromium state after a forced shutdown or a
+    // WebView2 runtime update; reusing it makes environment/controller creation
+    // fail with ERROR_BUSY (0x800700AA) or E_ABORT (0x80004004), which disables
+    // ProblemSheet, logout and submit.  KIDE owns a clean profile below its own
+    // AppDataLocation.
 #endif
 
-    if (base.isEmpty()) {
-        base = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
-        if (base.isEmpty())
-            base = QCoreApplication::applicationDirPath() + QStringLiteral("/webview2-data");
-        base += QStringLiteral("/webview2/") + m_profileName;
-    }
+    base = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    if (base.isEmpty())
+        base = QCoreApplication::applicationDirPath() + QStringLiteral("/webview2-data");
+    base += QStringLiteral("/webview2/") + m_profileName;
 
     if (!QDir().mkpath(base)) {
         base = QCoreApplication::applicationDirPath() + QStringLiteral("/webview2-data/")

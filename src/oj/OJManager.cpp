@@ -35,6 +35,8 @@ OJManager::OJManager(QObject *parent)
         settings.value(QStringLiteral("oj/luoguUser")).toString().trimmed();
     QString rememberedUid =
         settings.value(QStringLiteral("oj/luoguUid")).toString().trimmed();
+    const bool sessionReady =
+        settings.value(QStringLiteral("oj/luoguSessionReady"), false).toBool();
     if (rememberedUser.isEmpty()) {
         // Preserve the login hint written by the historical ContestIDE
         // application identity.  The WebView2 profile itself also stays on its
@@ -44,6 +46,23 @@ OJManager::OJManager(QObject *parent)
             legacy.value(QStringLiteral("oj/luoguUser")).toString().trimmed();
         if (!rememberedUser.isEmpty())
             settings.setValue(QStringLiteral("oj/luoguUser"), rememberedUser);
+    }
+    if (!rememberedUser.isEmpty() && !sessionReady) {
+        // A remembered name alone is not a session.  Older builds (and the
+        // ContestIDE profile migration) could leave oj/luoguUser behind after
+        // the WebView2 cookie store had already been replaced.  Showing that
+        // as LoggedIn creates a fake account state whose logout can never be
+        // confirmed by the official page.  Require the profile-backed session
+        // marker written by a confirmed login.
+        rememberedUser.clear();
+        rememberedUid.clear();
+        settings.remove(QStringLiteral("oj/luoguUser"));
+        settings.remove(QStringLiteral("oj/luoguUid"));
+        settings.setValue(QStringLiteral("oj/luoguAuthState"),
+                          QStringLiteral("loggedOut"));
+        QSettings legacy(QStringLiteral("ContestIDE"), QStringLiteral("ContestIDE"));
+        legacy.remove(QStringLiteral("oj/luoguUser"));
+        legacy.remove(QStringLiteral("oj/luoguUid"));
     }
     if (!rememberedUser.isEmpty()) {
         m_loggedInUser = rememberedUser;
@@ -226,6 +245,7 @@ void OJManager::setGuestMode()
     m_loggedInUid.clear();
     QSettings().remove(QStringLiteral("oj/luoguUser"));
     QSettings().remove(QStringLiteral("oj/luoguUid"));
+    QSettings().remove(QStringLiteral("oj/luoguSessionReady"));
     QSettings(QStringLiteral("ContestIDE"), QStringLiteral("ContestIDE"))
         .remove(QStringLiteral("oj/luoguUser"));
     QSettings(QStringLiteral("ContestIDE"), QStringLiteral("ContestIDE"))
@@ -354,6 +374,7 @@ void OJManager::confirmLoginForPlatformWithUid(const QString &platformId,
         else
             settings.setValue(QStringLiteral("oj/luoguUid"), normalizedUid);
         setAuthStateHint(QStringLiteral("loggedIn"));
+        settings.setValue(QStringLiteral("oj/luoguSessionReady"), true);
         QSettings(QStringLiteral("ContestIDE"), QStringLiteral("ContestIDE"))
             .setValue(QStringLiteral("oj/luoguUser"), trimmed);
         if (normalizedUid.isEmpty())
@@ -397,6 +418,7 @@ void OJManager::markLoginUnconfirmedForPlatform(const QString &platformId,
         // the next launch look logged in without a usable session.
         QSettings().remove(QStringLiteral("oj/luoguUser"));
         QSettings().remove(QStringLiteral("oj/luoguUid"));
+        QSettings().remove(QStringLiteral("oj/luoguSessionReady"));
         setAuthStateHint(QStringLiteral("loggedOut"));
         QSettings(QStringLiteral("ContestIDE"), QStringLiteral("ContestIDE"))
             .remove(QStringLiteral("oj/luoguUser"));
@@ -423,6 +445,7 @@ void OJManager::markSessionExpired(const QString &reason)
     if (platformId() == QStringLiteral("luogu")) {
         QSettings().remove(QStringLiteral("oj/luoguUser"));
         QSettings().remove(QStringLiteral("oj/luoguUid"));
+        QSettings().remove(QStringLiteral("oj/luoguSessionReady"));
         setAuthStateHint(QStringLiteral("sessionExpired"));
         QSettings(QStringLiteral("ContestIDE"), QStringLiteral("ContestIDE"))
             .remove(QStringLiteral("oj/luoguUser"));
@@ -482,6 +505,7 @@ void OJManager::confirmLogoutForPlatform(const QString &platformId)
     if (platformId == QStringLiteral("luogu")) {
         QSettings().remove(QStringLiteral("oj/luoguUser"));
         QSettings().remove(QStringLiteral("oj/luoguUid"));
+        QSettings().remove(QStringLiteral("oj/luoguSessionReady"));
         setAuthStateHint(QStringLiteral("loggedOut"));
         QSettings(QStringLiteral("ContestIDE"), QStringLiteral("ContestIDE"))
             .remove(QStringLiteral("oj/luoguUser"));

@@ -251,17 +251,20 @@ Item {
         onActivated: App.editorFontSize = 15
     }
 
-    Rectangle {
+    // Gutter: no hard divider; a shadow that fades into the open water.
+    Item {
         id: gutter
         width: root.gutterWidth
         height: root.height
-        color: Theme.editorBackground
 
         Rectangle {
-            width: 1
-            height: parent.height
-            anchors.right: parent.right
-            color: Theme.border
+            anchors.fill: parent
+            anchors.rightMargin: -16
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0.0; color: Qt.rgba(0.008, 0.02, 0.035, 0.55) }
+                GradientStop { position: 1.0; color: "transparent" }
+            }
         }
 
         LineNumberGutter {
@@ -269,9 +272,15 @@ Item {
             textDocument: codeArea.textDocument
             scrollY: flick.contentY
             topPadding: codeArea.topPadding
-            textColor: Theme.textMuted
+            textColor: Theme.abyssLineNumber
+            currentLine: root.cursorLine
+            currentLineColor: Theme.abyssLineNumberActive
         }
     }
+
+    // The previous inline ShaderEffect was not a valid Qt 6 shader URL and
+    // failed to compile at runtime.  The error band and caret remain; the
+    // optional cursor-line wash is omitted rather than emitting shader errors.
 
     Flickable {
         id: flick
@@ -303,6 +312,38 @@ Item {
             selectionColor: Theme.selection
             selectedTextColor: Theme.textPrimary
             background: null
+
+            // Same thin bar caret as before, tinted pale teal with a soft glow.
+            cursorDelegate: Rectangle {
+                id: caret
+                width: 2
+                color: "#BFF7EE"
+                visible: codeArea.activeFocus && codeArea.selectionStart === codeArea.selectionEnd
+                opacity: blink.on ? 1 : 0
+
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: parent.width + 6
+                    height: parent.height
+                    radius: 3
+                    color: Qt.rgba(0.24, 0.94, 0.77, 0.16)
+                }
+
+                Timer {
+                    id: blink
+                    property bool on: true
+                    interval: 530
+                    repeat: true
+                    running: caret.visible
+                    onRunningChanged: on = true
+                    onTriggered: on = !on
+                }
+
+                Connections {
+                    target: codeArea
+                    function onCursorPositionChanged() { blink.on = true; blink.restart() }
+                }
+            }
 
             font.family: App.monoFontFamily
             font.pixelSize: App.editorFontSize
