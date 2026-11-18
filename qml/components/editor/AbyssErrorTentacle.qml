@@ -177,28 +177,9 @@ Item {
         }
     }
 
-    // Ambient halo near the tip, drawn by the GPU as a soft radial shader.
-    ShaderEffect {
-        x: root.geometry.tipX - 230
-        y: root.geometry.tipY - 230
-        width: 460
-        height: 460
-        z: 0
-        blending: true
-        property color glowColor: Qt.rgba(0.37, 0.88, 0.85, 0.22 * root.reveal)
-        fragmentShader: "
-            varying highp vec2 qt_TexCoord0;
-            uniform lowp vec4 glowColor;
-            void main() {
-                float d = distance(qt_TexCoord0, vec2(0.5, 0.5));
-                float a = smoothstep(0.5, 0.0, d);
-                gl_FragColor = vec4(glowColor.rgb, glowColor.a * a);
-            }"
-    }
-
-    // The body uses the full gradient/rim/sucker artwork.  The old wide bloom
-    // strokes produced separate ghost outlines around the silhouette, so the
-    // body glow is intentionally left to the smooth tip halo instead.
+    // The body uses the full gradient/rim/sucker artwork.  The previous inline
+    // tip-halo ShaderEffect was invalid under Qt 6's shader-tool rules and has
+    // been removed; the rim and tip light carry the shape without warnings.
 
     // Body fill, with the original linear gradient.
     Shape {

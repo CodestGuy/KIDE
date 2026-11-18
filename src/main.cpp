@@ -32,6 +32,10 @@
 #include <QSettings>
 #include <QTimer>
 
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
+
 #include <memory>
 
 namespace {
@@ -66,6 +70,24 @@ int main(int argc, char *argv[])
     QCoreApplication::setApplicationVersion(QString::fromLatin1(kApplicationVersion));
     QGuiApplication::setApplicationDisplayName(QStringLiteral("KIDE"));
     QGuiApplication::setWindowIcon(QIcon(QStringLiteral(":/KIDE.png")));
+
+    // WebView2 permits only one browser process per user-data directory.  Two
+    // KIDE instances therefore make ProblemSheet, Luogu login/logout and
+    // submission fail with ERROR_BUSY (0x800700AA).  Keep one instance per
+    // user session; otherwise the second one silently degrades to the plain
+    // Markdown fallback and hangs waiting for official pages.
+#ifdef Q_OS_WIN
+    HANDLE singleInstanceMutex =
+        CreateMutexW(nullptr, TRUE, L"Local\\KIDE-SingleInstance");
+    if (singleInstanceMutex && GetLastError() == ERROR_ALREADY_EXISTS) {
+        MessageBoxW(nullptr,
+                    L"KIDE 已经在运行。\n请先关闭另一个 KIDE 窗口，再启动当前测试版。",
+                    L"KIDE", MB_OK | MB_ICONINFORMATION);
+        CloseHandle(singleInstanceMutex);
+        return 0;
+    }
+#endif
+
     migrateLegacySettings();
 
     // A predictable, customisable base style; every visible control is drawn by

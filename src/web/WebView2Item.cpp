@@ -815,7 +815,11 @@ void WebView2Item::runJavaScript(const QString &script, const QJSValue &callback
 {
 #ifdef Q_OS_WIN
     if (!m_webViewReady) {
-        setLastError(QStringLiteral("WebView2 页面尚未准备好。"));
+        // These calls are geometry/scroll refreshes issued while the native
+        // page is still loading.  They are harmless and must not surface as a
+        //题面渲染失败 error over an otherwise healthy page.
+        Q_UNUSED(script);
+        Q_UNUSED(callback);
         return;
     }
     auto *handler = new WebView2ScriptHandler(this, callback);
@@ -1029,24 +1033,17 @@ QString WebView2Item::userDataDirectory() const
     QString base;
 
 #ifdef Q_OS_WIN
-    // ContestIDE stored its profiles under AppData/Roaming/ContestIDE/ContestIDE.
-    // Reuse that existing profile when present so Luogu cookies and the saved
-    // login session survive the rename.  New installations use KIDE's path.
-    const QString roaming = qEnvironmentVariable("APPDATA");
-    if (!roaming.isEmpty()) {
-        const QString legacy = QDir(roaming).filePath(
-            QStringLiteral("ContestIDE/ContestIDE/webview2/") + m_profileName);
-        if (QDir(legacy).exists())
-            base = legacy;
-    }
+    // Do not reuse the historical ContestIDE WebView2 profile.  That directory
+    // is commonly left with stale Chromium singleton locks after a forced
+    // shutdown; reusing it makes every WebView2 environment fail with
+    // ERROR_BUSY (0x800700AA), which disables ProblemSheet, logout and submit.
+    // KIDE now owns a clean profile below its own AppDataLocation.
 #endif
 
-    if (base.isEmpty()) {
-        base = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
-        if (base.isEmpty())
-            base = QCoreApplication::applicationDirPath() + QStringLiteral("/webview2-data");
-        base += QStringLiteral("/webview2/") + m_profileName;
-    }
+    base = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    if (base.isEmpty())
+        base = QCoreApplication::applicationDirPath() + QStringLiteral("/webview2-data");
+    base += QStringLiteral("/webview2/") + m_profileName;
 
     if (!QDir().mkpath(base)) {
         base = QCoreApplication::applicationDirPath() + QStringLiteral("/webview2-data/")

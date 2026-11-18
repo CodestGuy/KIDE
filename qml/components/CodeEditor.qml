@@ -278,30 +278,9 @@ Item {
         }
     }
 
-    // Faint horizontal light band on the cursor line, fading to the right and
-    // softly into the neighbouring lines.  The vertical fade avoids a hard
-    // one-pixel colour step at the top/bottom of the old rectangle.
-    // Hidden while the error band is shown so the two never stack.
-    ShaderEffect {
-        id: currentLineBand
-        x: 0
-        width: root.width
-        z: 1
-        visible: codeArea.activeFocus && !errorHighlight.visible
-        property rect cursorRect: codeArea.positionToRectangle(codeArea.cursorPosition)
-        y: cursorRect.y - flick.contentY - 4
-        height: cursorRect.height + 8
-        property color bandColor: Qt.rgba(0.31, 0.85, 1.0, 0.05)
-        fragmentShader: "
-            varying highp vec2 qt_TexCoord0;
-            uniform lowp vec4 bandColor;
-            void main() {
-                float vertical = smoothstep(0.0, 0.18, qt_TexCoord0.y)
-                               * (1.0 - smoothstep(0.82, 1.0, qt_TexCoord0.y));
-                float horizontal = 1.0 - smoothstep(0.0, 0.78, qt_TexCoord0.x);
-                gl_FragColor = vec4(bandColor.rgb, bandColor.a * vertical * horizontal);
-            }"
-    }
+    // The previous inline ShaderEffect was not a valid Qt 6 shader URL and
+    // failed to compile at runtime.  The error band and caret remain; the
+    // optional cursor-line wash is omitted rather than emitting shader errors.
 
     Flickable {
         id: flick
