@@ -172,8 +172,8 @@ Item {
         transformOrigin: Item.Center
         clip: false
 
-        // A single, symmetric bloom behind the K.  The previous second copy
-        // was scaled up independently and read as an offset rectangular ghost.
+        // Two concentric, centred bloom layers.  Keep the second scale small
+        // so it adds depth instead of reading as an offset rectangular ghost.
         Item {
             anchors.fill: parent
             opacity: (0.30 + 0.55 * splash.lit) * (0.92 + 0.08 * splash.breath)
@@ -184,7 +184,18 @@ Item {
                 fillMode: Image.PreserveAspectFit
                 smooth: true
                 mipmap: true
-                opacity: 0.50
+                opacity: 0.32
+            }
+
+            Image {
+                anchors.fill: parent
+                source: "assets/k_glow.png"
+                fillMode: Image.PreserveAspectFit
+                smooth: true
+                mipmap: true
+                opacity: 0.18
+                scale: 1.08
+                transformOrigin: Item.Center
             }
         }
 
@@ -198,24 +209,24 @@ Item {
             opacity: 0.10 + 0.06 * splash.lit
         }
 
-        // Lit body of the K: pale cyan-white, not pure white.
+        // Lit body of the K: visibly cold cyan, not pure white.
         KideMaskedSweep {
             anchors.fill: parent
             maskSource: Qt.resolvedUrl("assets/k_outline.png")
             progress: splash.scanProgress
-            coreColor: "#EAF7FF"
-            haloColor: Theme.abyssGlow
+            coreColor: "#A8F4FF"
+            haloColor: Theme.abyssGlowCyan
         }
 
-        // Travelling cold-teal blade / halo riding the contour.
+        // Travelling cold-cyan blade / halo riding the contour.
         KideMaskedSweep {
             anchors.fill: parent
             maskSource: Qt.resolvedUrl("assets/k_glow.png")
             progress: splash.scanProgress
             glow: true
-            opacity: 0.64
-            coreColor: "#EAF7FF"
-            haloColor: Theme.abyssGlow
+            opacity: 0.85
+            coreColor: "#A8F4FF"
+            haloColor: Theme.abyssGlowCyan
         }
     }
 
