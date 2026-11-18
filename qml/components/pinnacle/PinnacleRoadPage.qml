@@ -38,12 +38,12 @@ Item {
         ? TopicSheets.graph.nodeInfo(panelNodeId) : ({})
     readonly property color panelAccent: {
         if (!panelInfo.state)
-            return "#929BAA"
+            return "#3A5566"
         if (panelInfo.state === "completed")
-            return "#35D47D"
+            return "#3EF0C4"
         if (panelInfo.state === "in_progress")
-            return "#FFD34D"
-        return "#929BAA"
+            return "#E0A55A"
+        return "#3A5566"
     }
 
     signal closed()
@@ -332,52 +332,82 @@ Item {
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {
-            GradientStop { position: 0.0; color: "#070E19" }
-            GradientStop { position: 0.52; color: "#0A1526" }
-            GradientStop { position: 1.0; color: "#050A12" }
+            GradientStop { position: 0.0; color: "#05090F" }
+            GradientStop { position: 0.55; color: "#04070C" }
+            GradientStop { position: 1.0; color: "#03060A" }
         }
     }
 
+    // Deep-water ambience: a faint seabed glow low on the right and thin
+    // surface light leaking down from the top.  Purely decorative.
     Canvas {
         anchors.fill: parent
-        opacity: 0.7
+        opacity: 0.85
+        onWidthChanged: requestPaint()
+        onHeightChanged: requestPaint()
         onPaint: {
             const ctx = getContext("2d")
-            ctx.clearRect(0, 0, width, height)
-            ctx.strokeStyle = "rgba(120,160,210,0.035)"
-            ctx.lineWidth = 1
-            const step = 72
-            for (let x = 0; x < width; x += step) {
-                ctx.beginPath()
-                ctx.moveTo(x, 0)
-                ctx.lineTo(x, height)
-                ctx.stroke()
+            ctx.reset()
+            const w = width, h = height
+            if (w <= 0 || h <= 0)
+                return
+
+            let g = ctx.createRadialGradient(w * 0.20, h * 1.02, 0,
+                                             w * 0.20, h * 1.02, Math.max(w, h) * 0.72)
+            g.addColorStop(0.0, "rgba(10,54,72,0.26)")
+            g.addColorStop(1.0, "rgba(10,54,72,0)")
+            ctx.fillStyle = g
+            ctx.fillRect(0, 0, w, h)
+
+            g = ctx.createRadialGradient(w * 0.62, h * 0.42, 0,
+                                         w * 0.62, h * 0.42, Math.max(w, h) * 0.46)
+            g.addColorStop(0.0, "rgba(20,96,112,0.13)")
+            g.addColorStop(1.0, "rgba(20,96,112,0)")
+            ctx.fillStyle = g
+            ctx.fillRect(0, 0, w, h)
+
+            // Caustics: three narrow shafts of surface light, angled and soft.
+            const shafts = [[0.22, 0.045], [0.56, 0.032], [0.84, 0.040]]
+            for (let i = 0; i < shafts.length; ++i) {
+                const cx = w * shafts[i][0]
+                const cg = ctx.createRadialGradient(cx, 0, 0, cx, 0, 320)
+                cg.addColorStop(0.0, "rgba(120,220,230," + shafts[i][1] + ")")
+                cg.addColorStop(1.0, "rgba(120,220,230,0)")
+                ctx.fillStyle = cg
+                ctx.fillRect(cx - 320, 0, 640, 190)
             }
-            for (let y = 0; y < height; y += step) {
-                ctx.beginPath()
-                ctx.moveTo(0, y)
-                ctx.lineTo(width, y)
-                ctx.stroke()
+        }
+    }
+
+    // Marine snow: sparse, still specks suspended in the water.  Static so it
+    // costs nothing per frame.
+    Canvas {
+        anchors.fill: parent
+        opacity: 0.9
+        onWidthChanged: requestPaint()
+        onHeightChanged: requestPaint()
+        onPaint: {
+            const ctx = getContext("2d")
+            ctx.reset()
+            const w = width, h = height
+            if (w <= 0 || h <= 0)
+                return
+            let seed = 9173
+            function rand() {
+                seed = (seed * 16807) % 2147483647
+                return seed / 2147483647
             }
-            for (let i = 0; i < 70; ++i) {
-                const x = (i * 97 + 31) % Math.max(1, width)
-                const y = (i * 151 + 53) % Math.max(1, height)
+            for (let i = 0; i < 110; ++i) {
+                const x = rand() * w
+                const y = rand() * h
+                const r = 0.6 + rand() * 1.3
+                const a = 0.05 + rand() * 0.20
                 ctx.beginPath()
-                ctx.arc(x, y, i % 9 === 0 ? 1.1 : 0.55, 0, Math.PI * 2)
-                ctx.fillStyle = i % 6 === 0 ? "rgba(116,178,255,0.28)"
-                                            : "rgba(220,235,255,0.14)"
+                ctx.arc(x, y, r, 0, Math.PI * 2)
+                ctx.fillStyle = "rgba(207,239,234," + a.toFixed(3) + ")"
                 ctx.fill()
             }
         }
-    }
-
-    Rectangle {
-        width: Math.max(width, height) * 0.64
-        height: width
-        radius: width / 2
-        anchors.centerIn: parent
-        color: "#17355A"
-        opacity: 0.13
     }
 
     // Blank canvas drag.  It sits behind the graph so node hit-testing still
@@ -449,21 +479,59 @@ Item {
                         || a.nodeId === page.pinnedNodeId
                         || b.nodeId === page.pinnedNodeId
                     const inFocus = a.inFocus && b.inFocus
+
+                    // Filaments curve gently instead of running straight, so
+                    // the map reads as a living organism in water.
+                    const dx = b.centerX - a.centerX
+                    const dy = b.centerY - a.centerY
+                    const ctrlX = (a.centerX + b.centerX) / 2 + dy * 0.13
+                    const ctrlY = (a.centerY + b.centerY) / 2 - dx * 0.13
+
+                    // A branch that has been studied carries light.
+                    const energized = b.nodeState === "completed"
+                        || b.nodeState === "in_progress"
+                    const tint = b.nodeState === "completed"
+                        ? { r: 0.24, g: 0.94, b: 0.77 }
+                        : (b.nodeState === "in_progress"
+                           ? { r: 0.88, g: 0.65, b: 0.35 }
+                           : { r: 0.23, g: 0.33, b: 0.40 })
+
                     ctx.beginPath()
                     ctx.moveTo(a.centerX, a.centerY)
-                    ctx.lineTo(b.centerX, b.centerY)
+                    ctx.quadraticCurveTo(ctrlX, ctrlY, b.centerX, b.centerY)
                     ctx.lineWidth = !inFocus ? 0.7
-                        : (active ? 1.7 : (a.nodeDepth === 0 ? 1.2 : 0.85))
-                    ctx.strokeStyle = !inFocus ? "rgba(143,174,214,0.055)"
-                        : (active ? "rgba(144,211,255,0.72)"
-                                  : (a.nodeDepth === 0
-                                     ? "rgba(143,174,214,0.28)"
-                                     : "rgba(143,174,214,0.19)"))
+                        : (active ? 1.8 : (a.nodeDepth === 0 ? 1.3 : 0.9))
+                    ctx.lineCap = "round"
+
+                    if (!inFocus) {
+                        ctx.strokeStyle = "rgba(58,85,102,0.16)"
+                    } else if (active) {
+                        ctx.strokeStyle = "rgba(224,165,90,0.80)"
+                    } else if (energized) {
+                        ctx.strokeStyle = Qt.rgba(tint.r, tint.g, tint.b,
+                                                  a.nodeDepth === 0 ? 0.46 : 0.30)
+                    } else {
+                        ctx.strokeStyle = "rgba(58,85,102,0.34)"
+                    }
                     ctx.stroke()
+
+                    if (inFocus && energized) {
+                        // Faint sheath of light around an energised filament.
+                        ctx.beginPath()
+                        ctx.moveTo(a.centerX, a.centerY)
+                        ctx.quadraticCurveTo(ctrlX, ctrlY, b.centerX, b.centerY)
+                        ctx.lineWidth = active ? 6.0 : 3.4
+                        ctx.strokeStyle = Qt.rgba(tint.r, tint.g, tint.b,
+                                                  active ? 0.10 : 0.055)
+                        ctx.stroke()
+                    }
+
                     if (inFocus) {
                         ctx.beginPath()
                         ctx.arc(b.centerX, b.centerY, active ? 2.2 : 1.2, 0, Math.PI * 2)
-                        ctx.fillStyle = active ? "#A7DDFF" : "rgba(180,205,235,0.42)"
+                        ctx.fillStyle = active
+                            ? "#E8C08A"
+                            : Qt.rgba(tint.r, tint.g, tint.b, 0.55)
                         ctx.fill()
                     }
                 }
@@ -523,8 +591,11 @@ Item {
                 readonly property real shapeHeight: nodeRadius * 2 + (nodeDepth <= 1 ? 28 : 12)
                 readonly property real centerX: x + width / 2 + floatX
                 readonly property real centerY: y + shapeHeight / 2 + floatY
+                // Deep-sea states: settled bioluminescent teal when done,
+                // amber like a curious deep creature while learning, and a
+                // cold dark shell that has not woken up yet.
                 property color stateColor: nodeState === "completed"
-                    ? "#35D47D" : (nodeState === "in_progress" ? "#FFD34D" : "#929BAA")
+                    ? "#3EF0C4" : (nodeState === "in_progress" ? "#E0A55A" : "#3A5566")
                 property real floatPhase: (nodeIndex * 0.91) % (Math.PI * 2)
                 property real floatAmplitude: nodeVisible
                     ? Math.min(6.5, 3.2 + (nodeIndex % 4) * 0.8) : 0
@@ -554,10 +625,14 @@ Item {
 
                 Canvas {
                     id: nodeShape
-                    width: nodeItem.shapeWidth
-                    height: nodeItem.shapeHeight
+                    // The bloom reaches well past the shell; give the canvas
+                    // room for it, otherwise the gradient is clipped into a
+                    // hard square behind the node.
+                    readonly property real bloomPad: nodeItem.nodeRadius * 2.4
+                    width: nodeItem.shapeWidth + bloomPad
+                    height: nodeItem.shapeHeight + bloomPad
                     x: (nodeItem.width - width) / 2
-                    y: 0
+                    y: -bloomPad / 2
                     onPaint: {
                         const ctx = getContext("2d")
                         ctx.clearRect(0, 0, width, height)
@@ -565,6 +640,8 @@ Item {
                         const cy = height / 2
                         const radius = nodeItem.nodeRadius
                         const color = nodeItem.stateColor
+                        const active = nodeItem.hovered || nodeItem.pinned
+                        const lit = nodeItem.nodeState !== "idle"
 
                         function polygon(r) {
                             ctx.beginPath()
@@ -582,41 +659,67 @@ Item {
                             ctx.closePath()
                         }
 
-                        for (let glow = 3; glow >= 1; --glow) {
-                            polygon(radius + glow * 5.0)
-                            ctx.fillStyle = Qt.rgba(color.r, color.g, color.b,
-                                                    nodeItem.hovered ? 0.035 + glow * 0.008
-                                                                     : 0.018 + glow * 0.004)
-                            ctx.fill()
+                        // 1. Outer bioluminescent bloom, soft and layered.
+                        const bloomRadius = radius * (active ? 2.5 : 1.9)
+                        const bloom = ctx.createRadialGradient(cx, cy, radius * 0.45,
+                                                               cx, cy, bloomRadius)
+                        bloom.addColorStop(0.0, Qt.rgba(color.r, color.g, color.b,
+                                                        active ? 0.34 : (lit ? 0.20 : 0.10)))
+                        bloom.addColorStop(0.45, Qt.rgba(color.r, color.g, color.b,
+                                                         active ? 0.12 : 0.06))
+                        bloom.addColorStop(1.0, Qt.rgba(color.r, color.g, color.b, 0.0))
+                        ctx.beginPath()
+                        ctx.arc(cx, cy, bloomRadius, 0, Math.PI * 2)
+                        ctx.fillStyle = bloom
+                        ctx.fill()
+
+                        // 2. Hollow shell: a deep, lightless interior so the
+                        //    node reads as a shell in dark water, not a disc.
+                        polygon(radius)
+                        const shell = ctx.createRadialGradient(
+                            cx - radius * 0.34, cy - radius * 0.38, radius * 0.06,
+                            cx, cy, radius * 1.02)
+                        shell.addColorStop(0.0, Qt.rgba(color.r * 0.5, color.g * 0.5,
+                                                        color.b * 0.5, 0.34))
+                        shell.addColorStop(0.46, Qt.rgba(0.031, 0.086, 0.118, 0.94))
+                        shell.addColorStop(1.0, Qt.rgba(0.012, 0.031, 0.047, 0.98))
+                        ctx.fillStyle = shell
+                        ctx.fill()
+
+                        // 3. Rim light: the crisp edge that makes it glow.
+                        ctx.lineWidth = active ? 2.3 : 1.5
+                        ctx.strokeStyle = Qt.rgba(color.r, color.g, color.b,
+                                                  active ? 1.0 : (lit ? 0.82 : 0.52))
+                        ctx.stroke()
+
+                        // 4. Inner hairline shell.
+                        polygon(radius - Math.max(4, radius * 0.12))
+                        ctx.lineWidth = 0.7
+                        ctx.strokeStyle = Qt.rgba(color.r, color.g, color.b,
+                                                  active ? 0.30 : 0.16)
+                        ctx.stroke()
+
+                        // 5. Hovered/pinned: an extra faint ring outside.
+                        if (active) {
+                            polygon(radius + 12)
+                            ctx.lineWidth = 0.8
+                            ctx.strokeStyle = Qt.rgba(color.r, color.g, color.b, 0.22)
+                            ctx.stroke()
                         }
 
-                        polygon(radius)
-                        const gradient = ctx.createRadialGradient(
-                            cx - radius * 0.30, cy - radius * 0.35, radius * 0.08,
-                            cx, cy, radius)
-                        gradient.addColorStop(0, Qt.rgba(color.r, color.g, color.b, 0.34))
-                        gradient.addColorStop(0.62, Qt.rgba(color.r, color.g, color.b, 0.15))
-                        gradient.addColorStop(1, Qt.rgba(8 / 255, 18 / 255, 34 / 255, 0.90))
-                        ctx.fillStyle = gradient
-                        ctx.fill()
-
-                        ctx.lineWidth = nodeItem.hovered || nodeItem.pinned ? 2.0 : 1.2
-                        ctx.strokeStyle = Qt.rgba(color.r, color.g, color.b,
-                                                  nodeItem.hovered || nodeItem.pinned
-                                                  ? 1.0 : 0.78)
-                        ctx.stroke()
-
-                        polygon(radius - 5)
-                        ctx.lineWidth = 0.8
-                        ctx.strokeStyle = Qt.rgba(255, 255, 255,
-                                                  nodeItem.hovered ? 0.22 : 0.10)
-                        ctx.stroke()
-
+                        // 6. Central nucleus.
+                        const nucleus = nodeItem.nodeDepth === 0 ? 3.4 : 2.2
                         ctx.beginPath()
-                        ctx.arc(cx, cy, nodeItem.nodeDepth === 0 ? 3.2 : 2.0, 0, Math.PI * 2)
+                        ctx.arc(cx, cy, nucleus, 0, Math.PI * 2)
                         ctx.fillStyle = Qt.rgba(color.r, color.g, color.b,
-                                                nodeItem.hovered ? 1.0 : 0.78)
+                                                active ? 0.98 : (lit ? 0.72 : 0.42))
                         ctx.fill()
+                        if (active || nodeItem.nodeDepth === 0) {
+                            ctx.beginPath()
+                            ctx.arc(cx, cy, nucleus * 3.2, 0, Math.PI * 2)
+                            ctx.fillStyle = Qt.rgba(color.r, color.g, color.b, 0.14)
+                            ctx.fill()
+                        }
                     }
 
                     Connections {
@@ -703,19 +806,47 @@ Item {
     }
 
     // Fixed detail card.  It is outside the camera layer so text stays sharp
-    // while the graph is zoomed.
+    // while the graph is zoomed.  Deep-sea glass: a translucent slab with a
+    // hairline of bioluminescence along its top edge.
     Rectangle {
         id: panel
         visible: page.panelNodeId.length > 0
         width: Math.min(540, Math.max(440, page.width * 0.38))
         height: Math.min(620, page.height - 104, panelColumn.height + 32)
         radius: 14
-        color: Qt.rgba(9 / 255, 18 / 255, 32 / 255, 0.95)
+        color: Qt.rgba(0.024, 0.055, 0.078, 0.90)
         border.width: 1
-        border.color: Qt.rgba(137 / 255, 180 / 255, 226 / 255, 0.32)
+        border.color: Qt.rgba(0.24, 0.94, 0.77, 0.20)
         x: page.panelX()
         y: 76
         z: 100
+
+        // Soft outer bloom so the card sits inside the water rather than on
+        // top of it.
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: -1
+            radius: panel.radius
+            color: "transparent"
+            border.width: 6
+            border.color: Qt.rgba(0.24, 0.94, 0.77, 0.035)
+        }
+
+        // Hairline of light across the top edge.
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.leftMargin: 18
+            anchors.rightMargin: 18
+            height: 1
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0.0; color: "transparent" }
+                GradientStop { position: 0.5; color: Qt.rgba(0.24, 0.94, 0.77, 0.55) }
+                GradientStop { position: 1.0; color: "transparent" }
+            }
+        }
 
         HoverHandler {
             onHoveredChanged: {
@@ -742,7 +873,7 @@ Item {
                 contentItem: Rectangle {
                     implicitWidth: 3
                     radius: 1.5
-                    color: Qt.rgba(137 / 255, 180 / 255, 226 / 255, 0.32)
+                    color: Qt.rgba(0.24, 0.94, 0.77, 0.16)
                 }
             }
 
@@ -757,7 +888,7 @@ Item {
                     Text {
                         width: parent.width - panelStatus.width - 24
                         text: page.panelInfo.name || ""
-                        color: "#F2F7FF"
+                        color: "#EAFBF7"
                         font.family: "Microsoft YaHei UI"
                         font.pixelSize: 30
                         font.weight: Font.DemiBold
@@ -800,7 +931,7 @@ Item {
                 Text {
                     width: parent.width
                     text: page.panelInfo.pathText || ""
-                    color: "#7187A1"
+                    color: "#5C7186"
                     font.pixelSize: 17
                     font.family: "Microsoft YaHei UI"
                     wrapMode: Text.WordWrap
@@ -810,7 +941,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: 1
-                    color: Qt.rgba(137 / 255, 180 / 255, 226 / 255, 0.15)
+                    color: Qt.rgba(0.24, 0.94, 0.77, 0.10)
                 }
 
                 Row {
@@ -820,7 +951,7 @@ Item {
                         spacing: 2
                         Text {
                             text: "本知识点"
-                            color: "#8EA4BE"
+                            color: "#6E8497"
                             font.pixelSize: 15
                             font.family: "Microsoft YaHei UI"
                         }
@@ -837,7 +968,7 @@ Item {
                         spacing: 2
                         Text {
                             text: "全部关联"
-                            color: "#8EA4BE"
+                            color: "#6E8497"
                             font.pixelSize: 15
                             font.family: "Microsoft YaHei UI"
                         }
@@ -853,7 +984,7 @@ Item {
                         spacing: 2
                         Text {
                             text: "下级知识点"
-                            color: "#8EA4BE"
+                            color: "#6E8497"
                             font.pixelSize: 15
                             font.family: "Microsoft YaHei UI"
                         }
@@ -869,7 +1000,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: 1
-                    color: Qt.rgba(137 / 255, 180 / 255, 226 / 255, 0.15)
+                    color: Qt.rgba(0.24, 0.94, 0.77, 0.10)
                 }
 
                 Text {
@@ -907,13 +1038,13 @@ Item {
                             anchors.left: parent.left
                             anchors.leftMargin: 10
                             anchors.verticalCenter: parent.verticalCenter
-                            color: modelData.completed ? "#35D47D" : "#60758E"
+                            color: modelData.completed ? "#3EF0C4" : "#4E6478"
                         }
                         Text {
                             x: 28
                             anchors.verticalCenter: parent.verticalCenter
                             text: modelData.problemId
-                            color: modelData.completed ? "#35D47D" : "#DCE9FA"
+                            color: modelData.completed ? "#3EF0C4" : "#C7D3DE"
                             font.pixelSize: 18
                             font.family: "Segoe UI"
                             font.weight: Font.Medium
@@ -943,7 +1074,7 @@ Item {
                     visible: (page.panelInfo.children || []).length > 0
                     width: parent.width
                     height: 1
-                    color: Qt.rgba(137 / 255, 180 / 255, 226 / 255, 0.15)
+                    color: Qt.rgba(0.24, 0.94, 0.77, 0.10)
                 }
 
                 Text {
@@ -985,8 +1116,8 @@ Item {
                                 anchors.left: parent.left
                                 anchors.leftMargin: 10
                                 anchors.verticalCenter: parent.verticalCenter
-                                color: modelData.state === "completed" ? "#35D47D"
-                                     : (modelData.state === "in_progress" ? "#FFD34D" : "#60758E")
+                                color: modelData.state === "completed" ? "#3EF0C4"
+                                     : (modelData.state === "in_progress" ? "#E0A55A" : "#4E6478")
                             }
                             Text {
                                 x: 28
@@ -1139,9 +1270,9 @@ Item {
         spacing: 14
         Repeater {
             model: [
-                { color: "#929BAA", label: "未开始" },
-                { color: "#FFD34D", label: "学习中" },
-                { color: "#35D47D", label: "已完成" }
+                { color: "#3A5566", label: "未开始" },
+                { color: "#E0A55A", label: "学习中" },
+                { color: "#3EF0C4", label: "已完成" }
             ]
             delegate: Row {
                 required property var modelData
