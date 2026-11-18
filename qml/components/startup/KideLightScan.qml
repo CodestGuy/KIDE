@@ -142,14 +142,13 @@ Item {
         }
     }
 
-    // One slow discrete loop.  A continuous NumberAnimation would repaint this
-    // full-window Canvas every frame even after the splash has settled; four
-    // small drift steps per second are imperceptible for these dim motes.
+    // Move at 30fps while the K is being introduced; stop once the scan has
+    // settled so the login screen does not keep repainting a full-window Canvas.
     Timer {
-        interval: 250
+        interval: 33
         repeat: true
-        running: splash.visible
-        onTriggered: motes.phase += 0.28
+        running: splash.visible && !splash.introComplete
+        onTriggered: motes.phase += 0.037
     }
 
     KideParticleNetwork {
@@ -173,11 +172,11 @@ Item {
         transformOrigin: Item.Center
         clip: false
 
-        // Bioluminescent bloom behind the K.  Grows as it lights up and then
-        // breathes gently so the finished mark does not look static.
+        // A single, symmetric bloom behind the K.  The previous second copy
+        // was scaled up independently and read as an offset rectangular ghost.
         Item {
             anchors.fill: parent
-            opacity: (0.35 + 0.65 * splash.lit) * (0.88 + 0.12 * splash.breath)
+            opacity: (0.30 + 0.55 * splash.lit) * (0.92 + 0.08 * splash.breath)
 
             Image {
                 anchors.fill: parent
@@ -185,18 +184,7 @@ Item {
                 fillMode: Image.PreserveAspectFit
                 smooth: true
                 mipmap: true
-                opacity: 0.42
-            }
-
-            Image {
-                anchors.fill: parent
-                source: "assets/k_glow.png"
-                fillMode: Image.PreserveAspectFit
-                smooth: true
-                mipmap: true
-                opacity: 0.28
-                scale: 1.22
-                transformOrigin: Item.Center
+                opacity: 0.50
             }
         }
 
