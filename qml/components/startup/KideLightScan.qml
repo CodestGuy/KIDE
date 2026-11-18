@@ -209,13 +209,23 @@ Item {
             opacity: 0.10 + 0.06 * splash.lit
         }
 
-        // Lit body of the K: visibly cold cyan, not pure white.
-        KideMaskedSweep {
-            anchors.fill: parent
-            maskSource: Qt.resolvedUrl("assets/k_outline.png")
-            progress: splash.scanProgress
-            coreColor: "#A8F4FF"
-            haloColor: Theme.abyssGlowCyan
+        // Lit body of the K.  Use a QML Image clipped by the scan edge instead
+        // of rasterising the mask through Canvas: the scene-graph texture
+        // filter keeps the anti-aliased edge smooth when the K is scaled.
+        Item {
+            id: litKClip
+            width: logoStage.width * Math.max(0, Math.min(1, splash.scanProgress))
+            height: logoStage.height
+            clip: true
+
+            Image {
+                width: logoStage.width
+                height: logoStage.height
+                source: "assets/k_outline.png"
+                fillMode: Image.PreserveAspectFit
+                smooth: true
+                mipmap: true
+            }
         }
 
         // Travelling cold-cyan blade / halo riding the contour.
