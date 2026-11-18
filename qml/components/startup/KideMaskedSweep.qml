@@ -5,14 +5,27 @@ import QtQuick.Window
 // resolution, then scaled back to the logical logo size.  This prevents the
 // CPU Canvas texture from being stretched by the compositor on high-DPI
 // Windows displays while keeping the original mask artwork and timing.
+//
+// Colours are parameters so the same mask can be lit in the deep-sea palette
+// (pale bioluminescent teal) instead of plain white.
 Item {
     id: maskLayer
     required property url maskSource
     property real progress: 0.0      // 0..1, left-to-right illumination
     property bool glow: false
+    // Fully illuminated colour (the solid K contour) and the travelling
+    // beam / halo colour.
+    property color coreColor: "#FFFFFF"
+    property color haloColor: "#FFFFFF"
     readonly property real renderScale: Math.max(1, Screen.devicePixelRatio)
 
     onProgressChanged: canvas.requestPaint()
+    onCoreColorChanged: canvas.requestPaint()
+    onHaloColorChanged: canvas.requestPaint()
+
+    function rgba(color, alpha) {
+        return Qt.rgba(color.r, color.g, color.b, alpha)
+    }
 
     Canvas {
         id: canvas
@@ -50,20 +63,21 @@ Item {
                 left = head - width * 0.100
                 right = head + width * 0.100
                 gradient = ctx.createLinearGradient(left, 0, right, 0)
-                gradient.addColorStop(0.00, "rgba(255,255,255,0)")
-                gradient.addColorStop(0.30, "rgba(255,255,255,0.18)")
-                gradient.addColorStop(0.50, "rgba(255,255,255,0.78)")
-                gradient.addColorStop(0.70, "rgba(255,255,255,0.18)")
-                gradient.addColorStop(1.00, "rgba(255,255,255,0)")
+                gradient.addColorStop(0.00, maskLayer.rgba(maskLayer.haloColor, 0))
+                gradient.addColorStop(0.30, maskLayer.rgba(maskLayer.haloColor, 0.20))
+                gradient.addColorStop(0.50, maskLayer.rgba(maskLayer.haloColor, 0.85))
+                gradient.addColorStop(0.70, maskLayer.rgba(maskLayer.haloColor, 0.20))
+                gradient.addColorStop(1.00, maskLayer.rgba(maskLayer.haloColor, 0))
             } else {
-                // Behind the moving highlight, the K remains fully illuminated.
+                // Behind the moving highlight, the K stays fully illuminated.
+                // The leading edge is a colder blade than the body.
                 left = head - width * 0.160
                 right = head + width * 0.030
                 gradient = ctx.createLinearGradient(left, 0, right, 0)
-                gradient.addColorStop(0.00, "rgba(255,255,255,1)")
-                gradient.addColorStop(0.55, "rgba(255,255,255,1)")
-                gradient.addColorStop(0.82, "rgba(255,255,255,0.36)")
-                gradient.addColorStop(1.00, "rgba(255,255,255,0)")
+                gradient.addColorStop(0.00, maskLayer.rgba(maskLayer.coreColor, 1))
+                gradient.addColorStop(0.55, maskLayer.rgba(maskLayer.coreColor, 1))
+                gradient.addColorStop(0.82, maskLayer.rgba(maskLayer.haloColor, 0.45))
+                gradient.addColorStop(1.00, maskLayer.rgba(maskLayer.haloColor, 0))
             }
             ctx.fillStyle = gradient
             ctx.fillRect(0, 0, width, height)
