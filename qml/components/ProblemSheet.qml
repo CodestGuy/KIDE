@@ -533,6 +533,10 @@ Item {
                             clip: true
                             background: null
                             onAccepted: root.loadProblem()
+                            onActiveFocusChanged: {
+                                if (activeFocus)
+                                    root.releaseNativeFocus()
+                            }
                         }
 
                         ActionButton {
@@ -729,6 +733,7 @@ Item {
                     maxPanelWidth: Math.min(560, Math.max(380, body.width * 0.32))
                     visible: OJ.hasProblem
                     onRunAllRequested: root.runSamples()
+                    onInputFocused: root.releaseNativeFocus()
                 }
             }
         }

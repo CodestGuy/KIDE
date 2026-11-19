@@ -17,6 +17,7 @@ Rectangle {
     clip: true
 
     signal runAllRequested()
+    signal inputFocused()
 
     property real collapsedWidth: 52
     property real maxPanelWidth: 512
@@ -577,8 +578,19 @@ Rectangle {
                                     id: customInput
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: 84
-                                    text: root.customInputText
-                                    onTextChanged: root.customInputText = text
+                                    // Do not bind text to customInputText here: an
+                                    // editable TextArea must own its text buffer.
+                                    // The previous two-way binding could restore the
+                                    // old value during each keystroke.
+                                    Component.onCompleted: text = root.customInputText
+                                    onTextChanged: {
+                                        if (root.customInputText !== text)
+                                            root.customInputText = text
+                                    }
+                                    onActiveFocusChanged: {
+                                        if (activeFocus)
+                                            root.inputFocused()
+                                    }
                                     selectByMouse: true
                                     wrapMode: TextEdit.Wrap
                                     color: Theme.textPrimary
