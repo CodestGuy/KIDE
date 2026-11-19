@@ -36,6 +36,7 @@ Window {
     }
 
     function presentWithImage(dataUrl) {
+        verifyWatchdog.stop()
         pendingImage = dataUrl
         if (!CaptchaController.setImageData(dataUrl)) {
             errorText = "验证码图片解码失败，请点击刷新重试。"
@@ -53,11 +54,24 @@ Window {
     }
 
     function showError(message) {
+        verifyWatchdog.stop()
         busy = false
         errorText = message
         input.text = ""
         if (visible)
             input.forceActiveFocus()
+    }
+
+    function handleVerifyTimeout() {
+        if (!busy || !visible)
+            return
+        busy = false
+        input.text = ""
+        errorText = "验证码验证超时，请重新输入，或关闭后重新提交。"
+        CaptchaController.markError(errorText)
+        if (browser)
+            browser.failCaptchaVerification(errorText)
+        input.forceActiveFocus()
     }
 
     function confirm() {
@@ -71,6 +85,7 @@ Window {
         busy = true
         errorText = ""
         CaptchaController.markVerifying()
+        verifyWatchdog.restart()
         browser.submitCaptchaAnswer(input.text.trim())
     }
 
@@ -84,11 +99,13 @@ Window {
         busy = true
         errorText = ""
         input.text = ""
+        verifyWatchdog.stop()
         CaptchaController.markLoading()
         browser.refreshCaptcha()
     }
 
     function finish() {
+        verifyWatchdog.stop()
         busy = false
         CaptchaController.clear()
         pendingImage = ""
@@ -310,6 +327,13 @@ Window {
                 }
             }
         }
+    }
+
+    Timer {
+        id: verifyWatchdog
+        interval: 8000
+        repeat: false
+        onTriggered: root.handleVerifyTimeout()
     }
 
     Connections {

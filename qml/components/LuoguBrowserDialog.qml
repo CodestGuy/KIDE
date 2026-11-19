@@ -865,6 +865,16 @@ Dialog {
         captchaResyncTimer.restart()
     }
 
+    function failCaptchaVerification(message) {
+        if (!captchaActive)
+            return
+        captchaVerifying = false
+        captchaVerifyTimer.stop()
+        autoPhase = "CaptchaRejected"
+        autoMessage = message
+        captchaVerifyFailed(message)
+    }
+
     function cancelCaptcha(forceReset) {
         const force = forceReset === true
         if (!captchaActive && !force)
