@@ -305,7 +305,7 @@ Item {
                 GradientStop { position: 0.04; color: "transparent" }
                 GradientStop { position: 0.28; color: Qt.rgba(0.24, 0.94, 0.77, 0.55) }
                 GradientStop { position: 0.50; color: Qt.rgba(0.31, 0.85, 1.00, 0.62) }
-                GradientStop { position: 0.72; color: Qt.rgba(0.61, 0.55, 1.00, 0.48) }
+                GradientStop { position: 0.72; color: Qt.rgba(0.24, 0.94, 0.77, 0.55) }
                 GradientStop { position: 0.96; color: "transparent" }
             }
         }

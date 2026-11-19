@@ -58,26 +58,6 @@ Dialog {
             lineHeight: 1.35
         }
 
-        Rectangle {
-            Layout.fillWidth: true
-            implicitHeight: webNote.implicitHeight + 18
-            radius: Theme.radiusSmall
-            color: Theme.background
-            border.width: 1
-            border.color: Theme.border
-
-            Text {
-                id: webNote
-                anchors.fill: parent
-                anchors.margins: 9
-                text: "Qt 6.8.3 的官方 Qt WebEngine 仅提供 MSVC 构建，当前 MinGW 套件无法链接。本构建使用 Windows 官方 WebView2 内嵌真实洛谷页面：账号密码、验证码和提交都在官方网页中完成，IDE 不保存密码。"
-                color: Theme.textMuted
-                font.pixelSize: 10
-                wrapMode: Text.Wrap
-                lineHeight: 1.3
-            }
-        }
-
         RowLayout {
             Layout.fillWidth: true
             spacing: 8
