@@ -2,6 +2,9 @@
 
 #include "judge/SampleJudge.h"
 
+#include <QCoreApplication>
+#include <QDir>
+#include <QFile>
 #include <QSignalSpy>
 #include <QtTest>
 
@@ -11,6 +14,7 @@ class SampleJudgeTest : public QObject
 
 private slots:
     void normalizesLineEndings();
+    void fallsBackWhenTempIsUnwritable();
     void judgesPassAndWrongAnswer();
 };
 
@@ -20,6 +24,51 @@ void SampleJudgeTest::normalizesLineEndings()
     QCOMPARE(SampleJudge::normalizeOutput(QStringLiteral("50\n\n")), QStringLiteral("50"));
     QCOMPARE(SampleJudge::normalizeOutput(QStringLiteral("a\r\nb")), QStringLiteral("a\nb"));
     QCOMPARE(SampleJudge::normalizeOutput(QString()), QString());
+}
+
+void SampleJudgeTest::fallsBackWhenTempIsUnwritable()
+{
+    const QString compiler = findCompilerExecutable();
+    if (compiler.isEmpty())
+        QSKIP("No g++ available for SampleJudge integration test");
+
+    // Use a regular file as TMP/TEMP.  QTemporaryDir cannot create a child
+    // directory below a file, so this reproduces the low-integrity workspace
+    // case where the inherited user %TEMP% is not writable.
+    const QString blocker = QDir(QCoreApplication::applicationDirPath())
+                                .filePath(QStringLiteral("kide-test-temp-blocker-%1")
+                                              .arg(QCoreApplication::applicationPid()));
+    QFile::remove(blocker);
+    QFile blockerFile(blocker);
+    QVERIFY(blockerFile.open(QIODevice::WriteOnly));
+    blockerFile.write("blocked");
+    blockerFile.close();
+
+    const QByteArray oldTmp = qgetenv("TMP");
+    const QByteArray oldTemp = qgetenv("TEMP");
+    qputenv("TMP", blocker.toLocal8Bit());
+    qputenv("TEMP", blocker.toLocal8Bit());
+
+    QVariantList samples;
+    samples.append(QVariantMap{{QStringLiteral("input"), QStringLiteral("20 30\n")},
+                               {QStringLiteral("expectedOutput"), QStringLiteral("50\n")}});
+    SampleJudge judge;
+    QSignalSpy finished(&judge, &SampleJudge::finished);
+    const bool started = judge.runAll(
+        QStringLiteral("#include <iostream>\n"
+                       "int main() { int a=0,b=0; std::cin>>a>>b; std::cout<<(a+b)<<'\\n'; }\n"),
+        samples, QString(), compiler, 5000);
+    const bool completed = started && finished.wait(30000);
+    const QVariantList results = judge.results();
+
+    qputenv("TMP", oldTmp);
+    qputenv("TEMP", oldTemp);
+    QFile::remove(blocker);
+
+    QVERIFY2(completed, qPrintable(judge.status()));
+    QCOMPARE(results.size(), 1);
+    QCOMPARE(results.at(0).toMap().value(QStringLiteral("status")).toString(),
+             QStringLiteral("Passed"));
 }
 
 void SampleJudgeTest::judgesPassAndWrongAnswer()
