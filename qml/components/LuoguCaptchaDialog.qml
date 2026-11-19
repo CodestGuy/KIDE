@@ -101,7 +101,7 @@ Window {
         if (!visible)
             return
         if (browser)
-            browser.cancelCaptcha()
+            browser.cancelCaptcha(true)
         finish()
     }
 
@@ -114,7 +114,7 @@ Window {
 
     onClosing: function(close) {
         if (browser)
-            browser.cancelCaptcha()
+            browser.cancelCaptcha(browser.captchaActive === true)
         finish()
     }
 
@@ -261,6 +261,28 @@ Window {
                 }
 
                 Item { Layout.fillWidth: true }
+
+                Button {
+                    id: cancelButton
+                    text: "关闭"
+                    onClicked: root.cancel()
+                    implicitHeight: 34
+                    implicitWidth: 64
+
+                    contentItem: Text {
+                        text: cancelButton.text
+                        color: cancelButton.hovered ? Theme.textPrimary : Theme.textSecondary
+                        font.pixelSize: 12
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    background: Rectangle {
+                        radius: 8
+                        color: cancelButton.down ? Theme.buttonPressed : "transparent"
+                        border.width: 1
+                        border.color: cancelButton.hovered ? Theme.borderStrong : Theme.border
+                    }
+                }
 
                 Button {
                     id: confirmButton

@@ -865,9 +865,38 @@ Dialog {
         captchaResyncTimer.restart()
     }
 
-    function cancelCaptcha() {
-        if (!captchaActive)
+    function cancelCaptcha(forceReset) {
+        const force = forceReset === true
+        if (!captchaActive && !force)
             return
+        if (force) {
+            // The user explicitly dismissed a failed CAPTCHA.  Drop every
+            // remnant of that submission attempt so the next click on Submit
+            // starts a fresh official flow instead of inheriting a dead task.
+            autoActive = false
+            autoSubmitTriggered = false
+            autoFillStarted = false
+            autoPreview = false
+            autoPendingLogin = false
+            autoGeneration++
+            captchaTaskId++
+            autoPhase = "Cancelled"
+            autoMessage = "已关闭验证码窗口，可以重新发起提交。"
+            autoConfirmTimer.stop()
+            judgePollTimer.stop()
+            openPageTimer.stop()
+            recordReloadTimer.stop()
+            extractTimer.stop()
+            fillTimer.stop()
+            fillTimeoutTimer.stop()
+            fillVerifyTimer.stop()
+            languageTimer.stop()
+            settlementDetailTimer.stop()
+            autoTriggerTimer.stop()
+            captchaProbeAttempts = 0
+            captchaVerifyTicks = 0
+            recordId = ""
+        }
         captchaActive = false
         captchaVerifying = false
         captchaProbeTimer.stop()
@@ -875,16 +904,20 @@ Dialog {
         captchaRefreshTimer.stop()
         captchaResyncTimer.stop()
         autoHidden = true
+        captchaOnly = false
+        pageVisible = false
         opacity = 0
         modal = false
         x = -10000
         y = -10000
-        if (autoSubmitTriggered) {
-            autoPhase = "SubmissionUnconfirmed"
-            autoMessage = "验证码已取消；验证码弹窗关闭，提交状态未确认。不会自动重复提交。"
-        } else {
-            autoPhase = "Cancelled"
-            autoMessage = "已取消验证码交互。"
+        if (!force) {
+            if (autoSubmitTriggered) {
+                autoPhase = "SubmissionUnconfirmed"
+                autoMessage = "验证码已取消；验证码弹窗关闭，提交状态未确认。不会自动重复提交。"
+            } else {
+                autoPhase = "Cancelled"
+                autoMessage = "已取消验证码交互。"
+            }
         }
     }
 
