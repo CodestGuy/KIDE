@@ -103,9 +103,13 @@ Rectangle {
         }
     }
 
-    // Indeterminate progress line shown only while a compilation is running.
+    // Indeterminate progress line reused for both compilation and the full
+    // remote submission/judging flow.  SubmissionVerdict.busy is the same
+    // lifecycle used by the inline submit button, so the sweep starts as soon
+    // as the user submits and ends with a terminal verdict or failure.
     Rectangle {
         id: progress
+        readonly property bool active: App.compiling || SubmissionVerdict.busy
         y: bar.height - 2
         width: bar.width * 0.28
         height: 2
@@ -117,14 +121,14 @@ Rectangle {
             GradientStop { position: 1.0; color: "transparent" }
         }
         opacity: 0.85
-        visible: App.compiling
+        visible: active
 
         NumberAnimation on x {
             from: -progress.width
             to: bar.width
             duration: 1100
             loops: Animation.Infinite
-            running: App.compiling
+            running: progress.active
         }
     }
 }
