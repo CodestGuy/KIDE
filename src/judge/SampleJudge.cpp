@@ -2,9 +2,11 @@
 
 #include "compiler/CompileSettings.h"
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QFileInfo>
 #include <QSaveFile>
+#include <QStandardPaths>
 #include <QTimer>
 
 #include <algorithm>
@@ -97,10 +99,32 @@ bool SampleJudge::runAll(const QString &source, const QVariantList &samples,
         return false;
     }
 
-    m_session = std::make_unique<QTemporaryDir>(
-        QDir::tempPath() + QStringLiteral("/KIDE-judge-XXXXXX"));
-    if (!m_session->isValid()) {
-        setStatus(QStringLiteral("无法创建本地评测临时目录。"));
+    // KIDE can be launched from a low-integrity workspace (for example
+    // D:\KIDE), where the inherited user %TEMP% is readable but not writable.
+    // A normal AppController build has fallback locations; the sample judge
+    // must use the same strategy or Run Samples fails before compilation.
+    const QStringList sessionBases{
+        QDir::tempPath(),
+        QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation),
+        QStandardPaths::writableLocation(QStandardPaths::AppDataLocation),
+        QCoreApplication::applicationDirPath() + QStringLiteral("/kide-judge"),
+    };
+    QStringList attemptedBases;
+    for (const QString &base : sessionBases) {
+        if (base.isEmpty())
+            continue;
+        QDir().mkpath(base);
+        auto candidate = std::make_unique<QTemporaryDir>(
+            QDir(base).filePath(QStringLiteral("KIDE-judge-XXXXXX")));
+        if (candidate->isValid()) {
+            m_session = std::move(candidate);
+            break;
+        }
+        attemptedBases.append(base);
+    }
+    if (!m_session || !m_session->isValid()) {
+        setStatus(QStringLiteral("无法创建本地评测临时目录（已尝试：%1）。")
+                      .arg(attemptedBases.join(QStringLiteral("；"))));
         return false;
     }
     const QString sourceFile = m_session->filePath(QStringLiteral("main.cpp"));
@@ -110,7 +134,10 @@ bool SampleJudge::runAll(const QString &source, const QVariantList &samples,
         setStatus(QStringLiteral("无法写入评测源码：%1").arg(file.errorString()));
         return false;
     }
-    QDir().mkpath(m_session->filePath(QStringLiteral("work")));
+    if (!QDir().mkpath(m_session->filePath(QStringLiteral("work")))) {
+        setStatus(QStringLiteral("无法创建本地评测工作目录。"));
+        return false;
+    }
 
     m_source = source;
     m_sourcePath = sourcePath;
