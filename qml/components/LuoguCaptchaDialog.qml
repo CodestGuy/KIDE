@@ -55,6 +55,7 @@ Window {
     function showError(message) {
         busy = false
         errorText = message
+        input.text = ""
         if (visible)
             input.forceActiveFocus()
     }
@@ -298,6 +299,8 @@ Window {
 
         function onCaptchaVerifyFailed(message) {
             root.showError(message)
+            if (browser)
+                browser.resyncCaptchaImage()
             input.forceActiveFocus()
         }
 

@@ -419,6 +419,7 @@ Dialog {
             autoConfirmTimer.stop()
             captchaProbeTimer.stop()
             captchaVerifyTimer.stop()
+            captchaResyncTimer.stop()
             judgePollTimer.stop()
             openPageTimer.stop()
             recordReloadTimer.stop()
@@ -596,6 +597,7 @@ Dialog {
         autoMessage = "请在官方验证码区域输入，其余网页区域已隐藏。"
         captchaProbeTimer.stop()
         autoConfirmTimer.stop()
+        captchaResyncTimer.stop()
         root.opacity = 1
         root.modal = true
         root.x = parent ? Math.round((parent.width - width) / 2) : 0
@@ -713,8 +715,9 @@ Dialog {
             })
     }
 
-    function probeCaptcha() {
-        if (!autoActive || autoSubmitTriggered === false || captchaActive)
+    function probeCaptcha(force) {
+        if (!autoActive || autoSubmitTriggered === false
+                || (captchaActive && force !== true))
             return
         web.runJavaScript(
             "(function(){" +
@@ -783,9 +786,16 @@ Dialog {
     }
 
     function submitCaptchaAnswer(answer) {
-        if (!captchaActive || captchaVerifying || answer.length === 0)
+        if (!captchaActive || captchaVerifying || answer.length === 0) {
+            // Never leave the dialog stuck on "verifying" without a signal:
+            // the previous task can have expired between focus and click.
+            root.captchaVerifying = false
+            root.captchaVerifyTimer.stop()
+            root.captchaVerifyFailed("当前验证码任务已失效，请重新获取验证码后重试。")
             return
+        }
         captchaVerifying = true
+        captchaResyncTimer.stop()
         autoPhase = "CaptchaVerifying"
         autoMessage = "正在回填验证码并等待洛谷确认…"
         const answerJson = jsString(answer)
@@ -824,6 +834,8 @@ Dialog {
     function refreshCaptcha() {
         if (!captchaActive || captchaVerifying)
             return
+        captchaVerifyTimer.stop()
+        captchaResyncTimer.stop()
         captchaActive = false
         captchaProbeAttempts = 0
         autoPhase = "CaptchaLoading"
@@ -843,6 +855,16 @@ Dialog {
             })
     }
 
+    function resyncCaptchaImage() {
+        // The official page may replace its CAPTCHA image after a rejected
+        // answer.  Re-read the live image without clicking refresh, so the
+        // dialog never keeps showing the previous code.
+        if (!autoActive || !captchaActive)
+            return
+        captchaProbeAttempts = 0
+        captchaResyncTimer.restart()
+    }
+
     function cancelCaptcha() {
         if (!captchaActive)
             return
@@ -851,6 +873,7 @@ Dialog {
         captchaProbeTimer.stop()
         captchaVerifyTimer.stop()
         captchaRefreshTimer.stop()
+        captchaResyncTimer.stop()
         autoHidden = true
         opacity = 0
         modal = false
@@ -873,6 +896,7 @@ Dialog {
         captchaProbeTimer.stop()
         captchaVerifyTimer.stop()
         captchaRefreshTimer.stop()
+        captchaResyncTimer.stop()
         autoPhase = "WaitingForJudge"
         autoMessage = "验证码已通过，正在读取本次提交记录…"
         captchaVerified()
@@ -2038,6 +2062,13 @@ Dialog {
     }
 
     Timer {
+        id: captchaResyncTimer
+        interval: 550
+        repeat: false
+        onTriggered: root.probeCaptcha(true)
+    }
+
+    Timer {
         id: captchaVerifyTimer
         interval: 900
         repeat: true
@@ -2064,17 +2095,20 @@ Dialog {
                         return
                     if (info.present && info.error) {
                         root.captchaVerifying = false
+                        root.captchaVerifyTimer.stop()
                         root.autoPhase = "CaptchaRejected"
                         root.autoMessage = "验证码错误，请重新输入或刷新验证码。"
                         root.captchaVerifyFailed("验证码错误，请重新输入或刷新验证码。")
                     } else if (!info.present && root.captchaVerifyTicks > 8) {
                         root.captchaVerifying = false
+                        root.captchaVerifyTimer.stop()
                         root.captchaActive = false
                         root.autoPhase = "SubmissionUnconfirmed"
                         root.autoMessage = "已提交验证码但尚未确认记录，不会自动重复提交。"
                         root.captchaVerifyFailed("验证结果尚未确认，请查看官方记录；不会自动重复提交。")
                     } else if (root.captchaVerifyTicks > 12) {
                         root.captchaVerifying = false
+                        root.captchaVerifyTimer.stop()
                         root.autoPhase = "SubmissionUnconfirmed"
                         root.autoMessage = "验证码结果超时，不会自动重复提交。"
                         root.captchaVerifyFailed("验证码结果超时，请查看官方记录。")
@@ -2191,6 +2225,9 @@ Dialog {
         raiseTimer.stop()
         showPageTimer.stop()
         captchaCssTimer.stop()
+        captchaVerifyTimer.stop()
+        captchaRefreshTimer.stop()
+        captchaResyncTimer.stop()
         pageVisible = false
         captchaOnly = false
         if (autoActive && !autoSubmitTriggered && autoPhase !== "Finished") {
