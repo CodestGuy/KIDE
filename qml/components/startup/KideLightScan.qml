@@ -45,7 +45,7 @@ Item {
         scanProgress = 0
         lit = 0
         breath = 0
-        motes.phase = 0
+        motes.resetMotes()
         opacity = 1
         visible = true
         intro.start()
@@ -95,60 +95,141 @@ Item {
         }
     }
 
-    // Drifting bioluminescent motes.  Purely decorative; they stay dim so the
-    // K remains the focus.  A single phase value re-seeds the field slowly, so
-    // the specks appear to float rather than jump.
+    // Slow Brownian motes: each speck has its own position and velocity, and
+    // its velocity is nudged by a small random acceleration on every tick.
+    // Unlike the old phase-driven y offset, this gives independent, wandering
+    // paths instead of a uniform upward slide.
     Canvas {
         id: motes
         anchors.fill: parent
         opacity: 0.55 + 0.45 * splash.lit
-        property real phase: 0
-        onPhaseChanged: requestPaint()
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
+        property var particles: []
+        property real lastUpdateMs: 0
+        readonly property int particleCount: 44
+        readonly property real maxSpeed: 34
+
+        function seedMotes() {
+            if (width <= 0 || height <= 0)
+                return
+            const list = []
+            for (let i = 0; i < particleCount; ++i) {
+                const angle = Math.random() * Math.PI * 2
+                const speed = 9 + Math.random() * 21
+                list.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    r: 0.7 + Math.random() * 1.6,
+                    a: 0.10 + Math.random() * 0.32,
+                    phase: Math.random() * Math.PI * 2
+                })
+            }
+            particles = list
+            lastUpdateMs = 0
+            requestPaint()
+        }
+
+        function resetMotes() {
+            particles = []
+            seedMotes()
+        }
+
+        function advance(nowMs) {
+            if (!particles.length) {
+                seedMotes()
+                lastUpdateMs = nowMs
+                return
+            }
+            if (lastUpdateMs <= 0)
+                lastUpdateMs = nowMs
+            let dt = (nowMs - lastUpdateMs) / 1000
+            lastUpdateMs = nowMs
+            dt = Math.max(0.001, Math.min(0.06, dt))
+
+            const margin = 12
+            const list = particles
+            for (let i = 0; i < list.length; ++i) {
+                const p = list[i]
+                // Ornstein-Uhlenbeck-style jitter: persistent velocity plus a
+                // gentle random push, damped so the speck never darts.
+                p.vx += (Math.random() - 0.5) * 22 * dt
+                p.vy += (Math.random() - 0.5) * 22 * dt
+                p.vx *= 0.994
+                p.vy *= 0.994
+
+                let speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy)
+                if (speed < 4) {
+                    const scale = 4 / Math.max(speed, 0.001)
+                    p.vx *= scale
+                    p.vy *= scale
+                    speed = 4
+                } else if (speed > maxSpeed) {
+                    const scale = maxSpeed / speed
+                    p.vx *= scale
+                    p.vy *= scale
+                }
+
+                p.x += p.vx * dt
+                p.y += p.vy * dt
+
+                // Soft reflection keeps every speck inside the visible field.
+                if (p.x < margin) {
+                    p.x = margin
+                    p.vx = Math.abs(p.vx) * 0.8
+                } else if (p.x > width - margin) {
+                    p.x = width - margin
+                    p.vx = -Math.abs(p.vx) * 0.8
+                }
+                if (p.y < margin) {
+                    p.y = margin
+                    p.vy = Math.abs(p.vy) * 0.8
+                } else if (p.y > height - margin) {
+                    p.y = height - margin
+                    p.vy = -Math.abs(p.vy) * 0.8
+                }
+            }
+            requestPaint()
+        }
+
+        onWidthChanged: seedMotes()
+        onHeightChanged: seedMotes()
+        Component.onCompleted: seedMotes()
+
         onPaint: {
             const ctx = getContext("2d")
             ctx.reset()
-            const w = width, h = height
-            if (w <= 0 || h <= 0)
+            if (width <= 0 || height <= 0)
                 return
-            let seed = 11
-            function rand() {
-                seed = (seed * 16807) % 2147483647
-                return seed / 2147483647
-            }
-            const drift = motes.phase * 6
-            for (let i = 0; i < 42; ++i) {
-                const x = rand() * w
-                // Slow upward drift with wraparound, like suspended plankton.
-                const y = (rand() * h - drift) % h
-                const wy = y < 0 ? y + h : y
-                const r = 0.7 + rand() * 1.6
-                const a = 0.10 + rand() * 0.32
-                // Soft halo, then a crisp core.
-                const g = ctx.createRadialGradient(x, wy, 0, x, wy, r * 5)
+            const list = particles
+            for (let i = 0; i < list.length; ++i) {
+                const p = list[i]
+                const twinkle = 0.88 + 0.12 * Math.sin(p.phase + lastUpdateMs / 2600)
+                const a = p.a * twinkle
+                const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 5)
                 g.addColorStop(0.0, "rgba(159,233,223," + (a * 0.55).toFixed(3) + ")")
                 g.addColorStop(1.0, "rgba(159,233,223,0)")
                 ctx.fillStyle = g
                 ctx.beginPath()
-                ctx.arc(x, wy, r * 5, 0, Math.PI * 2)
+                ctx.arc(p.x, p.y, p.r * 5, 0, Math.PI * 2)
                 ctx.fill()
 
                 ctx.beginPath()
-                ctx.arc(x, wy, r, 0, Math.PI * 2)
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2)
                 ctx.fillStyle = "rgba(220,255,250," + a.toFixed(3) + ")"
                 ctx.fill()
             }
         }
     }
 
-    // Move at 30fps while the K is being introduced; stop once the scan has
-    // settled so the login screen does not keep repainting a full-window Canvas.
+    // Move at 30fps while the K is being introduced.  The brownian update is
+    // cheap (44 specks), and it stops once the intro settles to avoid keeping
+    // a full-window Canvas repainting behind the login view.
     Timer {
         interval: 33
         repeat: true
         running: splash.visible && !splash.introComplete
-        onTriggered: motes.phase += 0.037
+        onTriggered: motes.advance(Date.now())
     }
 
     KideParticleNetwork {
