@@ -10,51 +10,66 @@
 <link rel="stylesheet" href="https://kide.local/katex/katex.min.css">
 <style>
   :root {
-    color-scheme: light;
-    --bg: #ffffff;
-    --panel: #ffffff;
-    --text: #1f2328;
-    --muted: #57606a;
-    --border: #d0d7de;
-    --accent: #0969da;
-    --code-bg: #f6f8fa;
-    --danger: #cf222e;
+    color-scheme: dark;
+    --bg: #070E17;
+    --text: #AFC0CD;
+    --strong: #E6EEF4;
+    --muted: #6F8799;
+    --border: rgba(120, 180, 200, 0.14);
+    --accent: #4FD8FF;
+    --code-bg: rgba(79, 216, 255, 0.07);
+    --code-border: rgba(79, 216, 255, 0.14);
+    --danger: #FF8A7A;
   }
   html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
   body { font-family: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
-         font-size: 14px; line-height: 1.7; }
-  #content { max-width: 1060px; margin: 0 auto; padding: 18px 26px 40px; }
+         font-size: 14px; line-height: 1.8; }
+  #content { max-width: 1000px; margin: 0; padding: 20px 48px 48px 52px; }
   #loading, #failure { padding: 40px 24px; color: var(--muted); text-align: center; }
   #failure { color: var(--danger); white-space: pre-wrap; }
-  h1, h2, h3, h4 { color: #1f2328; line-height: 1.35; margin: 1.25em 0 0.55em; }
-  h1 { font-size: 25px; } h2 { font-size: 21px; border-bottom: 1px solid var(--border); padding-bottom: 7px; }
-  h3 { font-size: 17px; } h4 { font-size: 15px; }
-  p { margin: 0.65em 0; }
+  h1, h2, h3, h4 { color: var(--strong); line-height: 1.4; margin: 1.5em 0 0.6em; font-weight: 600; }
+  h1 { font-size: 20px; } h3 { font-size: 14.5px; } h4 { font-size: 14px; }
+  /* Section headings carry the same comb-jelly filament as the sheet rim. */
+  h2 { font-size: 15px; display: flex; align-items: center; gap: 10px; }
+  h2::before { content: ""; flex: none; width: 3px; height: 14px; border-radius: 2px;
+               background: linear-gradient(#3EF0C4, #9B8CFF); }
+  #content > :first-child { margin-top: 4px; }
+  p { margin: 0.6em 0; }
   a { color: var(--accent); text-decoration: none; }
   a:hover { text-decoration: underline; }
-  strong { color: #000000; }
-  code { font-family: "Cascadia Code", Consolas, monospace; font-size: 0.92em;
-         background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px;
+  strong { color: var(--strong); }
+  code { font-family: "Cascadia Code", Consolas, monospace; font-size: 0.9em; color: #BFEAF5;
+         background: var(--code-bg); border: 1px solid var(--code-border); border-radius: 4px;
          padding: 1px 5px; }
-  pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 7px;
+  pre { background: #050A10; border: 1px solid var(--border); border-radius: 8px; color: #C7D3DE;
         padding: 12px 14px; overflow-x: auto; line-height: 1.55; }
-  pre code { background: transparent; border: 0; padding: 0; font-size: 12px; }
-  blockquote { margin: 1em 0; padding: 2px 14px; border-left: 3px solid var(--accent);
-               color: #57606a; background: #f6f8fa; }
+  pre code { background: transparent; border: 0; padding: 0; font-size: 12px; color: inherit; }
+  blockquote { margin: 1em 0; padding: 2px 14px; border-left: 3px solid rgba(62, 240, 196, 0.5);
+               color: #8FA4B6; background: rgba(62, 240, 196, 0.04); border-radius: 0 6px 6px 0; }
   table { border-collapse: collapse; margin: 1em 0; max-width: 100%; display: block; overflow-x: auto; }
   th, td { border: 1px solid var(--border); padding: 6px 10px; }
-  th { background: #f6f8fa; }
-  img { max-width: 100%; height: auto; display: block; margin: 12px auto; border-radius: 4px; }
-  img.inline-image { display: inline-block; margin: 0 3px; vertical-align: middle; }
+  th { background: rgba(79, 216, 255, 0.05); color: var(--strong); }
+  /* Statement figures are usually dark strokes on a transparent background;
+     a pale plate keeps them legible on the dark page. */
+  img { max-width: 100%; height: auto; display: block; margin: 12px auto; border-radius: 8px;
+        background: #E9EEF2; padding: 6px; box-sizing: border-box; }
+  img.inline-image { display: inline-block; margin: 0 3px; vertical-align: middle;
+                     padding: 1px 2px; border-radius: 3px; }
   .image-error { display: inline-block; color: var(--danger); font-size: 12px;
                  border: 1px dashed var(--danger); padding: 2px 6px; border-radius: 4px; }
   hr { border: 0; border-top: 1px solid var(--border); margin: 1.4em 0; }
-  .katex { color: var(--text); }
+  .katex { color: #E3ECF2; }
   .katex-display { overflow-x: auto; overflow-y: hidden; padding: 3px 0; }
   .katex-error { color: var(--danger) !important; }
   #content li { margin: 0.25em 0; }
   #content ul, #content ol { padding-left: 1.8em; }
-  ::selection { background: rgba(9,105,218,0.20); }
+  #content li::marker { color: var(--muted); }
+  ::selection { background: rgba(62, 240, 196, 0.22); color: var(--strong); }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(120, 180, 200, 0.22); border-radius: 4px;
+                              border: 2px solid transparent; background-clip: content-box; }
+  ::-webkit-scrollbar-thumb:hover { background-color: rgba(62, 240, 196, 0.35); }
 </style>
 </head>
 <body>

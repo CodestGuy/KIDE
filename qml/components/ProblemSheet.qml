@@ -245,12 +245,15 @@ Item {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         height: root.sheetHeight
-        radius: Theme.radiusLarge
+        topLeftRadius: 14
+        topRightRadius: 14
+        bottomLeftRadius: 0
+        bottomRightRadius: 0
         // Deep-sea: minimised, the slab dissolves into the water and only the
         // centred capsule below is visible.  Expanded, it is a dark panel.
-        color: root.minimized ? "transparent" : Theme.surface
+        color: root.minimized ? "transparent" : "#08101A"
         border.width: root.minimized ? 0 : 1
-        border.color: Qt.rgba(0.43, 0.78, 0.86, 0.14)
+        border.color: Qt.rgba(0.43, 0.78, 0.86, 0.12)
         clip: true
         z: 50
 
@@ -264,16 +267,57 @@ Item {
             }
         }
 
+        // Comb-jelly rim: a soft light pool under the top edge and one
+        // iridescent hairline.  Purely decorative, expanded state only.
+        Canvas {
+            id: rimGlow
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            height: 48
+            visible: !root.minimized
+            onWidthChanged: requestPaint()
+            onPaint: {
+                const ctx = getContext("2d")
+                ctx.reset()
+                if (width <= 0)
+                    return
+                ctx.save()
+                ctx.translate(width / 2, 0)
+                ctx.scale(width * 0.32, height)
+                const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1)
+                g.addColorStop(0.0, "rgba(79,216,255,0.075)")
+                g.addColorStop(1.0, "rgba(79,216,255,0)")
+                ctx.fillStyle = g
+                ctx.fillRect(-1, 0, 2, 1)
+                ctx.restore()
+            }
+        }
+
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            height: 1
+            visible: !root.minimized
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0.04; color: "transparent" }
+                GradientStop { position: 0.28; color: Qt.rgba(0.24, 0.94, 0.77, 0.55) }
+                GradientStop { position: 0.50; color: Qt.rgba(0.31, 0.85, 1.00, 0.62) }
+                GradientStop { position: 0.72; color: Qt.rgba(0.61, 0.55, 1.00, 0.48) }
+                GradientStop { position: 0.96; color: "transparent" }
+            }
+        }
+
         Rectangle {
             id: header
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
             height: root.headerHeight
-            color: root.minimized ? "transparent" : Theme.chrome
+            color: "transparent"
             clip: true
-
-            Behavior on color { ColorAnimation { duration: Theme.durationNormal } }
 
             // Minimised capsule: purely visual, sized around the title row's
             // content and centred.  All drag/click handlers are unchanged and
@@ -341,14 +385,14 @@ Item {
 
             Rectangle {
                 id: dragIndicator
-                width: 40
+                width: 36
                 height: 4
                 radius: 2
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.top: parent.top
-                anchors.topMargin: 6
-                color: root.dragHovered ? Theme.abyssGlow : Theme.borderStrong
-                opacity: root.minimized ? (root.dragHovered ? 0.7 : 0) : (root.dragHovered ? 1 : 0.8)
+                anchors.topMargin: 7
+                color: root.dragHovered ? Theme.abyssGlow : Qt.rgba(0.47, 0.71, 0.78, 0.26)
+                opacity: root.minimized ? (root.dragHovered ? 0.7 : 0) : 1
 
                 Behavior on color {
                     ColorAnimation { duration: Theme.durationFast }
@@ -358,9 +402,9 @@ Item {
             RowLayout {
                 anchors.fill: parent
                 anchors.leftMargin: root.minimized
-                                    ? Math.max(18, (parent.width - capsule.width) / 2 + 16) : 18
+                                    ? Math.max(18, (parent.width - capsule.width) / 2 + 16) : 22
                 anchors.rightMargin: root.minimized
-                                     ? Math.max(10, (parent.width - capsule.width) / 2 + 4) : 10
+                                     ? Math.max(10, (parent.width - capsule.width) / 2 + 4) : 16
                 anchors.topMargin: 22
                 anchors.bottomMargin: 4
                 spacing: 10
@@ -371,21 +415,68 @@ Item {
                     height: 6
                     radius: 3
                     color: OJ.hasProblem ? Theme.abyssGlow : Theme.textMuted
+
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: 14
+                        height: 14
+                        radius: 7
+                        color: Qt.rgba(0.24, 0.94, 0.77, 0.16)
+                        visible: OJ.hasProblem
+                    }
                 }
 
-                Text {
-                    id: sheetTitle
+                // Source, problem id and title.  The whole cluster is also a
+                // drag surface; the action controls further right keep their
+                // own handlers.
+                Item {
+                    id: titleCluster
                     Layout.fillWidth: true
-                    text: OJ.hasProblem
-                          ? "洛谷 · " + OJ.problemId + " · " + OJ.problemTitle
-                          : "洛谷 · 尚未选择题目"
-                    color: Theme.textPrimary
-                    font.pixelSize: 13
-                    font.weight: Font.Medium
-                    elide: Text.ElideRight
+                    Layout.fillHeight: true
+                    Accessible.name: OJ.hasProblem
+                                     ? "洛谷 · " + OJ.problemId + " · " + OJ.problemTitle
+                                     : "洛谷 · 尚未选择题目"
 
-                    // The title row is also a drag surface.  The action buttons
-                    // are siblings further right and keep their own handlers.
+                    RowLayout {
+                        anchors.fill: parent
+                        spacing: 8
+
+                        Text {
+                            text: "洛谷"
+                            color: Theme.textMuted
+                            font.pixelSize: 12
+                        }
+
+                        Rectangle {
+                            visible: OJ.hasProblem
+                            implicitWidth: problemIdText.implicitWidth + 16
+                            implicitHeight: 22
+                            radius: 6
+                            color: Qt.rgba(0.24, 0.94, 0.77, 0.07)
+                            border.width: 1
+                            border.color: Qt.rgba(0.24, 0.94, 0.77, 0.22)
+
+                            Text {
+                                id: problemIdText
+                                anchors.centerIn: parent
+                                text: OJ.problemId
+                                color: Theme.abyssGlow
+                                font.family: App.monoFontFamily
+                                font.pixelSize: 12
+                            }
+                        }
+
+                        Text {
+                            id: sheetTitle
+                            Layout.fillWidth: true
+                            text: OJ.hasProblem ? OJ.problemTitle : "尚未选择题目"
+                            color: OJ.hasProblem ? Theme.textPrimary : Theme.textSecondary
+                            font.pixelSize: 14
+                            font.weight: Font.DemiBold
+                            elide: Text.ElideRight
+                        }
+                    }
+
                     MouseArea {
                         anchors.fill: parent
                         acceptedButtons: Qt.LeftButton
@@ -415,29 +506,87 @@ Item {
                     }
                 }
 
+                // Problem id / link field with its load action, folded into
+                // the header as one search capsule.
+                Rectangle {
+                    id: searchCapsule
+                    visible: !root.minimized
+                    Layout.preferredWidth: Math.min(360, Math.max(240, header.width * 0.26))
+                    Layout.preferredHeight: 30
+                    Layout.alignment: Qt.AlignVCenter
+                    radius: 15
+                    color: "#050A10"
+                    border.width: 1
+                    border.color: problemInput.activeFocus
+                                  ? Qt.rgba(0.31, 0.85, 1.0, 0.45)
+                                  : Qt.rgba(0.47, 0.71, 0.78, 0.16)
+
+                    Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 4
+                        anchors.rightMargin: 3
+                        spacing: 4
+
+                        TextField {
+                            id: problemInput
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            leftPadding: 10
+                            rightPadding: 4
+                            topPadding: 0
+                            bottomPadding: 0
+                            verticalAlignment: TextInput.AlignVCenter
+                            placeholderText: "题号 P1001 / P17810 / B2007 或官方链接"
+                            font.pixelSize: 13
+                            color: Theme.textPrimary
+                            placeholderTextColor: Theme.textMuted
+                            selectByMouse: true
+                            clip: true
+                            background: null
+                            onAccepted: root.loadProblem()
+                        }
+
+                        ActionButton {
+                            pill: true
+                            primary: true
+                            text: OJ.loading ? "获取中…" : "加载"
+                            implicitHeight: 24
+                            textPixelSize: 12
+                            Layout.alignment: Qt.AlignVCenter
+                            enabled: !OJ.loading
+                            onClicked: root.loadProblem()
+                        }
+                    }
+                }
+
                 Text {
                     text: OJ.loading ? "加载中…" : OJ.authStateText
                     color: OJ.loading ? Theme.accent : Theme.textMuted
-                    font.pixelSize: 10
+                    font.pixelSize: 11
+                    Layout.leftMargin: 4
                 }
 
                 AbstractButton {
                     id: toggleButton
-                    width: 30
-                    height: 30
+                    Layout.preferredWidth: 28
+                    Layout.preferredHeight: 28
+                    Layout.alignment: Qt.AlignVCenter
                     text: root.minimized ? "⌃" : "⌄"
                     onClicked: root.toggleSheet()
 
                     contentItem: Text {
                         text: root.minimized ? "⌃" : "⌄"
-                        color: Theme.textSecondary
-                        font.pixelSize: 17
+                        color: toggleButton.hovered ? Theme.textPrimary : Theme.textSecondary
+                        font.pixelSize: 15
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                     }
                     background: Rectangle {
-                        radius: Theme.radiusSmall
-                        color: toggleButton.hovered ? Theme.buttonHover : "transparent"
+                        radius: 14
+                        color: toggleButton.hovered ? Theme.buttonHover
+                                                    : Qt.rgba(1, 1, 1, root.minimized ? 0 : 0.035)
                     }
                     HoverHandler { cursorShape: Qt.PointingHandCursor }
                 }
@@ -447,84 +596,43 @@ Item {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
+                anchors.leftMargin: 22
+                anchors.rightMargin: 22
                 height: 1
-                color: Theme.border
                 visible: !root.minimized
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0.0; color: "transparent" }
+                    GradientStop { position: 0.2; color: Qt.rgba(0.43, 0.78, 0.86, 0.12) }
+                    GradientStop { position: 0.8; color: Qt.rgba(0.43, 0.78, 0.86, 0.12) }
+                    GradientStop { position: 1.0; color: "transparent" }
+                }
             }
         }
 
-        Rectangle {
+        Item {
             id: body
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: header.bottom
             height: Math.max(0, sheet.height - header.height)
             visible: height > 1
-            color: Theme.surface
             clip: true
 
-            ColumnLayout {
+            RowLayout {
                 anchors.fill: parent
                 spacing: 0
 
-                Rectangle {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 64
-                    color: Theme.surface
-
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 16
-                        anchors.rightMargin: 12
-                        spacing: 10
-
-                        TextField {
-                            id: problemInput
-                            Layout.preferredWidth: 460
-                            Layout.maximumWidth: 560
-                            Layout.alignment: Qt.AlignVCenter
-                            height: 40
-                            placeholderText: "题号 P1001 / P17810 / B2007 或官方链接"
-                            font.pixelSize: 15
-                            color: Theme.textPrimary
-                            placeholderTextColor: Theme.textMuted
-                            selectByMouse: true
-                            background: Rectangle {
-                                color: Theme.background
-                                radius: Theme.radiusSmall
-                                border.width: 1
-                                border.color: problemInput.activeFocus
-                                              ? Theme.accent : Theme.border
-                            }
-                            onAccepted: root.loadProblem()
-                        }
-
-                        ActionButton {
-                            text: OJ.loading ? "获取中…" : "加载"
-                            compact: true
-                            implicitWidth: 110
-                            implicitHeight: 40
-                            textPixelSize: 15
-                            Layout.alignment: Qt.AlignVCenter
-                            enabled: !OJ.loading
-                            onClicked: root.loadProblem()
-                        }
-
-                        Item { Layout.fillWidth: true }
-                    }
-                }
-
+                // Statement column.  Nothing in QML may overlap this area: the
+                // WebView2 page is a native child window above the scene.
                 Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     Layout.minimumHeight: 60
 
-                    // The statement module itself is light; the surrounding
-                    // ProblemSheet controls remain in the dark KIDE chrome.
                     Rectangle {
                         anchors.fill: parent
-                        color: "#ffffff"
-                        visible: OJ.hasProblem && !OJ.loading
+                        color: "#070E17"
                     }
 
                     // KaTeX/Markdown/remote-image renderer.  It uses a separate
@@ -574,18 +682,18 @@ Item {
 
                         TextEdit {
                             id: fallbackText
-                            x: Math.max(24, (fallbackScroll.width - width) / 2)
-                            y: 16
-                            width: Math.min(fallbackScroll.width - 48, 1040)
+                            x: 52
+                            y: 20
+                            width: Math.min(fallbackScroll.width - 100, 1000)
                             height: contentHeight
                             text: OJ.statementMarkdown
                             textFormat: TextEdit.MarkdownText
                             readOnly: true
                             selectByMouse: true
                             wrapMode: TextEdit.Wrap
-                            color: "#1f2328"
-                            selectionColor: "#b6d7ff"
-                            selectedTextColor: "#1f2328"
+                            color: "#AFC0CD"
+                            selectionColor: Qt.rgba(0.24, 0.94, 0.77, 0.25)
+                            selectedTextColor: "#E6EEF4"
                             font.pixelSize: 14
                             font.family: Qt.application.font.family
                         }
@@ -627,36 +735,13 @@ Item {
 
                 LocalJudgePanel {
                     id: localSamplePanel
-                    Layout.fillWidth: true
-                    Layout.minimumHeight: localSamplePanel.collapsedHeight
-                    Layout.maximumHeight: localSamplePanel.maxPanelHeight
-                    Layout.preferredHeight: localSamplePanel.panelHeight
-                    maxPanelHeight: Math.min(340, Math.max(220, body.height * 0.38))
+                    Layout.fillHeight: true
+                    Layout.minimumWidth: localSamplePanel.collapsedWidth
+                    Layout.maximumWidth: localSamplePanel.maxPanelWidth
+                    Layout.preferredWidth: localSamplePanel.panelWidth
+                    maxPanelWidth: Math.min(560, Math.max(380, body.width * 0.32))
                     visible: OJ.hasProblem
-                }
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 48
-                    color: Theme.surface
-                    border.width: 1
-                    border.color: Theme.border
-
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 16
-                        anchors.rightMargin: 12
-                        spacing: 8
-
-                        ActionButton {
-                            text: LocalJudge.running ? "测试中…" : "运行全部样例"
-                            compact: true
-                            enabled: OJ.hasProblem && OJ.samples.length > 0
-                                     && !LocalJudge.running && !OJ.loading
-                            emphasized: true
-                            onClicked: root.runSamples()
-                        }
-                    }
+                    onRunAllRequested: root.runSamples()
                 }
             }
         }
