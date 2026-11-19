@@ -410,22 +410,6 @@ Item {
                 spacing: 10
                 z: 1
 
-                Rectangle {
-                    width: 6
-                    height: 6
-                    radius: 3
-                    color: OJ.hasProblem ? Theme.abyssGlow : Theme.textMuted
-
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: 14
-                        height: 14
-                        radius: 7
-                        color: Qt.rgba(0.24, 0.94, 0.77, 0.16)
-                        visible: OJ.hasProblem
-                    }
-                }
-
                 // Source, problem id and title.  The whole cluster is also a
                 // drag surface; the action controls further right keep their
                 // own handlers.
@@ -433,15 +417,17 @@ Item {
                     id: titleCluster
                     Layout.fillWidth: true
                     Layout.fillHeight: true
+                    visible: !root.minimized || OJ.hasProblem
                     Accessible.name: OJ.hasProblem
                                      ? "洛谷 · " + OJ.problemId + " · " + OJ.problemTitle
-                                     : "洛谷 · 尚未选择题目"
+                                     : ""
 
                     RowLayout {
                         anchors.fill: parent
                         spacing: 8
 
                         Text {
+                            visible: !root.minimized
                             text: "洛谷"
                             color: Theme.textMuted
                             font.pixelSize: 12
@@ -469,8 +455,9 @@ Item {
                         Text {
                             id: sheetTitle
                             Layout.fillWidth: true
-                            text: OJ.hasProblem ? OJ.problemTitle : "尚未选择题目"
-                            color: OJ.hasProblem ? Theme.textPrimary : Theme.textSecondary
+                            visible: OJ.hasProblem
+                            text: OJ.problemTitle
+                            color: Theme.textPrimary
                             font.pixelSize: 14
                             font.weight: Font.DemiBold
                             elide: Text.ElideRight
@@ -561,11 +548,11 @@ Item {
                     }
                 }
 
-                Text {
-                    text: OJ.loading ? "加载中…" : OJ.authStateText
-                    color: OJ.loading ? Theme.accent : Theme.textMuted
-                    font.pixelSize: 11
-                    Layout.leftMargin: 4
+                // Keep the collapse control on the right when the title cluster
+                // is intentionally hidden in the minimised empty state.
+                Item {
+                    Layout.fillWidth: true
+                    visible: !titleCluster.visible
                 }
 
                 AbstractButton {

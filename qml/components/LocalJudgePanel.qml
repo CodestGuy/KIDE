@@ -113,18 +113,6 @@ Rectangle {
         panelWidth = target
     }
 
-    function statusLabel(key) {
-        switch (key) {
-        case "Passed": return "通过"
-        case "WrongAnswer": return "答案错误"
-        case "TimeLimitExceeded": return "超时"
-        case "RuntimeError": return "运行错误"
-        case "CompileError": return "编译失败"
-        case "Ran": return "已运行"
-        default: return "未测试"
-        }
-    }
-
     function statusColor(key) {
         switch (key) {
         case "Passed": return Theme.success
@@ -142,7 +130,6 @@ Rectangle {
     component SampleWell: Rectangle {
         id: well
         property string text
-        property string placeholder
         property color textColor: Theme.textPrimary
         property real maxTextHeight: 96
 
@@ -179,8 +166,6 @@ Rectangle {
                 id: wellText
                 width: wellScroll.availableWidth
                 text: well.text
-                placeholderText: well.placeholder
-                placeholderTextColor: Theme.textMuted
                 readOnly: true
                 selectByMouse: true
                 wrapMode: TextEdit.Wrap
@@ -190,24 +175,6 @@ Rectangle {
                 padding: 0
                 background: null
             }
-        }
-    }
-
-    component StatusChip: Rectangle {
-        id: chip
-        property string label
-        property color tone: Theme.textMuted
-        implicitWidth: chipText.implicitWidth + 16
-        implicitHeight: 18
-        radius: 9
-        color: Qt.rgba(tone.r, tone.g, tone.b, 0.09)
-
-        Text {
-            id: chipText
-            anchors.centerIn: parent
-            text: chip.label
-            color: chip.tone
-            font.pixelSize: 11
         }
     }
 
@@ -287,7 +254,7 @@ Rectangle {
 
         ToolTip.visible: containsMouse
         ToolTip.delay: 450
-        ToolTip.text: "拖动调整本地样例宽度，双击收起/展开"
+        ToolTip.text: "拖动调整宽度，双击收起/展开"
     }
 
     Rectangle {
@@ -329,17 +296,6 @@ Rectangle {
             ToolTip.delay: 450
             ToolTip.text: LocalJudge.running ? "测试中…" : "运行全部样例"
         }
-
-        Text {
-            x: (parent.width - width) / 2 + 3
-            anchors.top: collapsedRun.bottom
-            anchors.topMargin: 16 + (implicitWidth - implicitHeight) / 2
-            rotation: 90
-            text: "本地样例" + (OJ.samples.length > 0 ? " · " + OJ.samples.length + " 组" : "")
-            color: Theme.textSecondary
-            font.pixelSize: 12
-            font.letterSpacing: 1
-        }
     }
 
     // Expanded rail.  Its width never shrinks below a readable minimum; the
@@ -358,17 +314,6 @@ Rectangle {
             Layout.preferredHeight: 32
             spacing: 8
 
-            Text {
-                text: "本地样例"
-                color: Theme.textPrimary
-                font.pixelSize: 15
-                font.weight: Font.DemiBold
-            }
-            Text {
-                text: OJ.samples.length > 0 ? (OJ.samples.length + " 组") : ""
-                color: Theme.textMuted
-                font.pixelSize: 12
-            }
             Item { Layout.fillWidth: true }
 
             ActionButton {
@@ -468,10 +413,6 @@ Rectangle {
                             font.pixelSize: 14
                             font.weight: Font.DemiBold
                         }
-                        StatusChip {
-                            label: root.statusLabel(delegateRoot.result.status)
-                            tone: delegateRoot.tone
-                        }
                         Text {
                             visible: delegateRoot.result.timeMs !== undefined
                             text: delegateRoot.result.timeMs !== undefined
@@ -499,7 +440,7 @@ Rectangle {
                         }
                     }
 
-                    FieldLabel { text: "样例输入" }
+                    FieldLabel { text: "输入" }
                     SampleWell {
                         text: modelData.input.length > 0 ? modelData.input : "（空）"
                         maxTextHeight: 112
@@ -517,11 +458,12 @@ Rectangle {
                             Layout.alignment: Qt.AlignTop
                             spacing: 0
 
-                            FieldLabel { text: "样例输出" }
+                            FieldLabel { text: "输出" }
                             SampleWell {
                                 text: modelData.expectedOutput.length > 0
                                       ? modelData.expectedOutput : "（空）"
                                 maxTextHeight: 96
+                                Layout.minimumHeight: 40
                             }
                         }
 
@@ -531,26 +473,17 @@ Rectangle {
                             Layout.alignment: Qt.AlignTop
                             spacing: 0
 
-                            FieldLabel { text: "实际运行输出" }
+                            FieldLabel { text: "实际输出" }
                             SampleWell {
-                                visible: delegateRoot.judged
                                 text: delegateRoot.result.actualOutput !== undefined
-                                      && delegateRoot.result.actualOutput.length > 0
-                                      ? delegateRoot.result.actualOutput : "（空）"
+                                      ? delegateRoot.result.actualOutput : ""
                                 textColor: delegateRoot.tone
                                 border.color: delegateRoot.result.status === "Passed"
                                               ? Qt.rgba(0.47, 0.71, 0.78, 0.08)
                                               : Qt.rgba(delegateRoot.tone.r, delegateRoot.tone.g,
                                                         delegateRoot.tone.b, 0.18)
-                                maxTextHeight: 90
-                            }
-                            Text {
-                                Layout.fillWidth: true
-                                visible: !delegateRoot.judged
-                                text: "运行样例后在这里显示程序的实际输出。"
-                                color: Theme.textMuted
-                                font.pixelSize: 12
-                                wrapMode: Text.Wrap
+                                maxTextHeight: 96
+                                Layout.minimumHeight: 40
                             }
                         }
                     }
@@ -609,10 +542,6 @@ Rectangle {
                                 font.pixelSize: 14
                                 font.weight: Font.DemiBold
                             }
-                            StatusChip {
-                                label: root.statusLabel(customCard.customResult.status)
-                                tone: root.statusColor(customCard.customResult.status)
-                            }
                             Text {
                                 visible: customCard.customResult.timeMs !== undefined
                                 text: customCard.customResult.timeMs !== undefined
@@ -648,13 +577,11 @@ Rectangle {
                                     id: customInput
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: 84
-                                    placeholderText: "输入自定义测试数据（可留空）"
                                     text: root.customInputText
                                     onTextChanged: root.customInputText = text
                                     selectByMouse: true
                                     wrapMode: TextEdit.Wrap
                                     color: Theme.textPrimary
-                                    placeholderTextColor: Theme.textMuted
                                     font.family: App.monoFontFamily
                                     font.pixelSize: 14
                                     leftPadding: 10
@@ -683,7 +610,6 @@ Rectangle {
                                 SampleWell {
                                     text: customCard.customResult.actualOutput !== undefined
                                           ? customCard.customResult.actualOutput : ""
-                                    placeholder: "运行后在这里查看自测输出"
                                     maxTextHeight: 70
                                     Layout.minimumHeight: 84
                                 }
@@ -692,20 +618,6 @@ Rectangle {
                     }
                 }
             }
-        }
-
-        Text {
-            visible: !OJ.hasProblem
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            text: OJ.hasProblem
-                  ? "当前题目没有公开样例，无法进行本地样例评测。"
-                  : "加载题目后，这里会显示公开样例。"
-            color: Theme.textMuted
-            font.pixelSize: 14
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
-            wrapMode: Text.Wrap
         }
     }
 }
