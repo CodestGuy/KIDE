@@ -36,6 +36,7 @@ Window {
     }
 
     function presentWithImage(dataUrl) {
+        verifyWatchdog.stop()
         pendingImage = dataUrl
         if (!CaptchaController.setImageData(dataUrl)) {
             errorText = "验证码图片解码失败，请点击刷新重试。"
@@ -53,10 +54,24 @@ Window {
     }
 
     function showError(message) {
+        verifyWatchdog.stop()
         busy = false
         errorText = message
+        input.text = ""
         if (visible)
             input.forceActiveFocus()
+    }
+
+    function handleVerifyTimeout() {
+        if (!busy || !visible)
+            return
+        busy = false
+        input.text = ""
+        errorText = "验证码验证超时，请重新输入，或关闭后重新提交。"
+        CaptchaController.markError(errorText)
+        if (browser)
+            browser.failCaptchaVerification(errorText)
+        input.forceActiveFocus()
     }
 
     function confirm() {
@@ -70,6 +85,7 @@ Window {
         busy = true
         errorText = ""
         CaptchaController.markVerifying()
+        verifyWatchdog.restart()
         browser.submitCaptchaAnswer(input.text.trim())
     }
 
@@ -83,11 +99,13 @@ Window {
         busy = true
         errorText = ""
         input.text = ""
+        verifyWatchdog.stop()
         CaptchaController.markLoading()
         browser.refreshCaptcha()
     }
 
     function finish() {
+        verifyWatchdog.stop()
         busy = false
         CaptchaController.clear()
         pendingImage = ""
@@ -100,7 +118,7 @@ Window {
         if (!visible)
             return
         if (browser)
-            browser.cancelCaptcha()
+            browser.cancelCaptcha(true)
         finish()
     }
 
@@ -113,7 +131,7 @@ Window {
 
     onClosing: function(close) {
         if (browser)
-            browser.cancelCaptcha()
+            browser.cancelCaptcha(browser.captchaActive === true)
         finish()
     }
 
@@ -262,6 +280,28 @@ Window {
                 Item { Layout.fillWidth: true }
 
                 Button {
+                    id: cancelButton
+                    text: "关闭"
+                    onClicked: root.cancel()
+                    implicitHeight: 34
+                    implicitWidth: 64
+
+                    contentItem: Text {
+                        text: cancelButton.text
+                        color: cancelButton.hovered ? Theme.textPrimary : Theme.textSecondary
+                        font.pixelSize: 12
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    background: Rectangle {
+                        radius: 8
+                        color: cancelButton.down ? Theme.buttonPressed : "transparent"
+                        border.width: 1
+                        border.color: cancelButton.hovered ? Theme.borderStrong : Theme.border
+                    }
+                }
+
+                Button {
                     id: confirmButton
                     text: root.busy ? "验证中…" : "确认"
                     enabled: !root.busy && input.text.trim().length > 0
@@ -289,6 +329,13 @@ Window {
         }
     }
 
+    Timer {
+        id: verifyWatchdog
+        interval: 8000
+        repeat: false
+        onTriggered: root.handleVerifyTimeout()
+    }
+
     Connections {
         target: root.browser
 
@@ -298,6 +345,8 @@ Window {
 
         function onCaptchaVerifyFailed(message) {
             root.showError(message)
+            if (browser)
+                browser.resyncCaptchaImage()
             input.forceActiveFocus()
         }
 

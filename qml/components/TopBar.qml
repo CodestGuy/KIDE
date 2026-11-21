@@ -84,66 +84,6 @@ Rectangle {
         }
     }
 
-    // Current document: file name, unsaved marker and C++ standard, moved here
-    // from the former editor header row.
-    Row {
-        id: documentInfo
-        anchors.left: navigation.right
-        anchors.leftMargin: 14
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: 9
-        // At the 900px minimum width the navigation and account/OJ controls
-        // already consume the bar.  The status line still carries the file name.
-        visible: bar.width >= 1080
-
-        Rectangle {
-            width: 1
-            height: 16
-            anchors.verticalCenter: parent.verticalCenter
-            color: Qt.rgba(0.47, 0.71, 0.78, 0.12)
-        }
-
-        Item { width: 5; height: 1 }
-
-        Rectangle {
-            width: 5
-            height: 5
-            radius: 2.5
-            anchors.verticalCenter: parent.verticalCenter
-            color: App.documentModified ? Theme.warning : Theme.abyssGlow
-            opacity: App.documentModified ? 1 : 0.85
-        }
-
-        Text {
-            anchors.verticalCenter: parent.verticalCenter
-            text: App.documentFileName
-            color: Theme.textSecondary
-            font.pixelSize: 13
-            font.letterSpacing: 0.4
-            elide: Text.ElideRight
-            // Keep the document identity readable at 900px, while giving the
-            // right-side account/OJ controls room when the name is long.
-            width: Math.min(implicitWidth,
-                            Math.max(80, Math.min(360, bar.width - 900)))
-        }
-
-        Text {
-            anchors.verticalCenter: parent.verticalCenter
-            text: "未保存"
-            visible: App.documentModified
-            color: Theme.warning
-            font.pixelSize: 11
-        }
-
-        Text {
-            anchors.verticalCenter: parent.verticalCenter
-            text: App.cppStandard
-            color: Theme.textMuted
-            font.pixelSize: 11
-            font.letterSpacing: 0.8
-        }
-    }
-
     Row {
         anchors.right: parent.right
         anchors.rightMargin: 22
@@ -163,9 +103,13 @@ Rectangle {
         }
     }
 
-    // Indeterminate progress line shown only while a compilation is running.
+    // Indeterminate progress line reused for both compilation and the full
+    // remote submission/judging flow.  SubmissionVerdict.busy is the same
+    // lifecycle used by the inline submit button, so the sweep starts as soon
+    // as the user submits and ends with a terminal verdict or failure.
     Rectangle {
         id: progress
+        readonly property bool active: App.compiling || SubmissionVerdict.busy
         y: bar.height - 2
         width: bar.width * 0.28
         height: 2
@@ -177,14 +121,14 @@ Rectangle {
             GradientStop { position: 1.0; color: "transparent" }
         }
         opacity: 0.85
-        visible: App.compiling
+        visible: active
 
         NumberAnimation on x {
             from: -progress.width
             to: bar.width
             duration: 1100
             loops: Animation.Infinite
-            running: App.compiling
+            running: progress.active
         }
     }
 }
