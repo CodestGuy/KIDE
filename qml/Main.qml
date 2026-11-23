@@ -69,6 +69,7 @@ ApplicationWindow {
     // Only the supplied LightScan package is available.  The constant keeps the
     // splash swappable without touching the main-window flow.
     readonly property string startupAnimationStyle: "light-scan"
+    property bool startupSplashDismissed: false
 
     readonly property int kstarsFixtureCount: {
         const args = Qt.application.arguments || []
@@ -296,13 +297,6 @@ ApplicationWindow {
     onHeightChanged: problemSheet.scheduleNativeRefresh()
     onVisibilityChanged: KideLoginMusic.setWindowMinimized(
                              visibility === Window.Minimized)
-
-    function replayStartupAnimation() {
-        if (startupAnimationStyle !== "light-scan")
-            return
-        startupSplashLoader.active = false
-        Qt.callLater(function() { startupSplashLoader.active = true })
-    }
 
     function refreshSubmissionVerdict() {
         const scoreText = String(luoguBrowserDialog.scoreText).trim()
@@ -595,7 +589,9 @@ ApplicationWindow {
                 // The auth menu is now an in-window QML popup.  Hide only the
                 // native problem WebView2 child while it is open, so no native
                 // HWND can cover the menu or steal its first click.
-                nativeSuspended: topBar.authMenuOpen || window.kstarsActive
+                nativeSuspended: topBar.authMenuOpen || topBar.platformMenuOpen
+                                 || startupSplashLoader.active
+                                 || window.kstarsActive
                                  || window.pinnacleActive || acLuckyStar.active
                                  || window.diagnosticsOpen
                 onSubmitRequested: {
@@ -701,14 +697,15 @@ ApplicationWindow {
         id: startupSplashLoader
         anchors.fill: parent
         z: 9999
-        active: window.startupAnimationStyle === "light-scan"
+        active: !window.startupSplashDismissed
+                && window.startupAnimationStyle === "light-scan"
                 && !window.pinnacleFixture && !window.pinnacleDraft
                 && window.editorErrorDemoLine < 0 && !window.editorSuccessDemo
         sourceComponent: KideStartupOverlay {
             anchors.fill: parent
             onLoginPresented: KideLoginMusic.startForLogin()
             onFinished: {
-                startupSplashLoader.active = false
+                window.startupSplashDismissed = true
                 Qt.callLater(window.restoreEditorFocus)
             }
         }
@@ -720,8 +717,7 @@ ApplicationWindow {
             // Reuse the existing in-window login overlay.  The K/particle
             // objects are recreated only when the user explicitly logs out;
             // login/registration switching never recreates them.
-            if (!startupSplashLoader.active)
-                startupSplashLoader.active = true
+            window.startupSplashDismissed = false
             toast.show(message, !serverRevoked)
         }
     }
@@ -816,6 +812,7 @@ ApplicationWindow {
         target: App
 
         function onContentReplaced(text) {
+            LocalJudge.reset()
             editorPane.replaceText(text)
             if (App.currentFilePath === "")
                 editorPane.placeCursorInMainBody()
@@ -894,6 +891,7 @@ ApplicationWindow {
 
         function onProblemChanged() {
             SubmissionVerdict.reset()
+            LocalJudge.reset()
         }
 
         function onLoadingChanged() {
@@ -911,6 +909,7 @@ ApplicationWindow {
 
         function onPlatformChanged() {
             SubmissionVerdict.reset()
+            LocalJudge.reset()
         }
 
         function onAccessDialogRequested() {

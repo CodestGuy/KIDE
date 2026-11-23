@@ -1,7 +1,5 @@
 #include "judge/SampleJudge.h"
 
-#include "compiler/CompileSettings.h"
-
 #include <QCoreApplication>
 #include <QDir>
 #include <QFileInfo>
@@ -156,7 +154,7 @@ bool SampleJudge::runAll(const QString &source, const QVariantList &samples,
     m_sampleActive = false;
     m_sampleTimedOut = false;
     m_sampleExitCode = 0;
-    m_compileOutput.clear();
+    m_sampleClock.invalidate();
 
     setRunning(true);
     emit resultsChanged();
@@ -171,7 +169,6 @@ bool SampleJudge::runAll(const QString &source, const QVariantList &samples,
     request.workingDirectory = m_session->path();
     request.sourceFileName = QStringLiteral("main.cpp");
     request.outputFilePath = m_session->filePath(QStringLiteral("main.exe"));
-    request.extraArguments = CompileSettings::arguments();
     if (!sourcePath.isEmpty()) {
         const QFileInfo info(sourcePath);
         if (info.exists())
@@ -206,12 +203,39 @@ void SampleJudge::cancel()
     if (!m_running)
         return;
     m_sampleTimer.stop();
+    // A runner's finished callback must not append a bogus sample result after
+    // cancellation.
+    m_sampleActive = false;
     if (m_runner.isRunning())
         m_runner.stop();
     m_compiler.cancel();
     setRunning(false);
     setStatus(QStringLiteral("本地评测已取消。"));
     emit finished();
+}
+
+void SampleJudge::reset()
+{
+    if (m_running)
+        cancel();
+    m_sampleTimer.stop();
+    m_sampleActive = false;
+    m_sampleClock.invalidate();
+    m_results.clear();
+    m_total = 0;
+    m_passed = 0;
+    m_current = 0;
+    m_actualOutput.clear();
+    m_errorOutput.clear();
+    m_compileError.clear();
+    m_compileFailed = false;
+    m_executable.clear();
+    m_samples.clear();
+    m_compileOutput.clear();
+    m_source.clear();
+    m_sourcePath.clear();
+    setStatus(QString());
+    emit resultsChanged();
 }
 
 void SampleJudge::setRunning(bool running)
@@ -328,7 +352,8 @@ void SampleJudge::appendResult(const QString &status, const QString &message)
     result.insert(QStringLiteral("custom"), m_customSample);
     result.insert(QStringLiteral("actualOutput"), m_actualOutput);
     result.insert(QStringLiteral("stderr"), m_errorOutput);
-    result.insert(QStringLiteral("timeMs"), static_cast<qint64>(m_sampleClock.elapsed()));
+    result.insert(QStringLiteral("timeMs"), m_sampleClock.isValid()
+                      ? static_cast<qint64>(m_sampleClock.elapsed()) : 0);
     result.insert(QStringLiteral("exitCode"), m_sampleExitCode);
     result.insert(QStringLiteral("message"), message);
     m_results.append(result);

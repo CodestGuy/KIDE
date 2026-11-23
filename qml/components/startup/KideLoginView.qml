@@ -308,7 +308,6 @@ Item {
         y: 0
         width: rightPanel.width
         height: root.height
-        visible: true
         onFinished: {
             root.successAnimating = false
             root.watercolorFinished()

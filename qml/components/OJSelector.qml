@@ -11,6 +11,7 @@ Item {
     id: root
 
     readonly property bool authMenuOpen: authStatus.authMenuOpen
+    readonly property bool platformMenuOpen: platformPopup.opened
 
     signal syncKStarsRequested()
 

@@ -56,8 +56,8 @@ class WebView2EnvironmentHandler
     : public ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler
 {
 public:
-    WebView2EnvironmentHandler(WebView2Item *owner, bool fixedRuntimeAttempt)
-        : m_owner(owner), m_fixedRuntimeAttempt(fixedRuntimeAttempt) {}
+    WebView2EnvironmentHandler(WebView2Item *owner)
+        : m_owner(owner) {}
     ULONG ref = 1;
     HRESULT STDMETHODCALLTYPE QueryInterface(REFIID, void **ppv) override
     {
@@ -76,7 +76,6 @@ public:
     HRESULT STDMETHODCALLTYPE Invoke(HRESULT hr, ICoreWebView2Environment *environment) override;
 private:
     WebView2Item *m_owner;
-    bool m_fixedRuntimeAttempt = false;
 };
 
 class WebView2ControllerHandler
@@ -293,8 +292,6 @@ private:
 HRESULT WebView2EnvironmentHandler::Invoke(HRESULT hr, ICoreWebView2Environment *environment)
 {
     if (FAILED(hr) || !environment) {
-        if (m_fixedRuntimeAttempt && m_owner->retryWithSystemWebView2())
-            return S_OK;
         m_owner->setLastError(QStringLiteral("WebView2 环境创建失败：%1").arg(hresultText(hr)));
         m_owner->setAvailable(false);
         if (m_owner->m_hostWindow)
@@ -608,44 +605,22 @@ void WebView2Item::createWebViewEnvironment()
 
     QDir().mkpath(userDataDirectory());
 
-    // Always use the machine's WebView2 runtime.  The portable package used to
-    // prefer its bundled webview2-runtime directory; when that directory is
-    // older than the installed runtime, environment creation succeeds but
-    // controller creation fails (often 0x80004004/E_ABORT), leaving every
-    // WebView2 surface blank while the rest of the app still runs.
-    const QString browserExecutableFolder;
+    // Always use the machine's WebView2 runtime.  A bundled older runtime can
+    // make environment creation succeed but controller creation fail, leaving
+    // every WebView2 surface blank while the rest of the app still runs.
+    qunsetenv("WEBVIEW2_BROWSER_EXECUTABLE_FOLDER");
 
-    if (browserExecutableFolder.isEmpty())
-        qunsetenv("WEBVIEW2_BROWSER_EXECUTABLE_FOLDER");
-
-    const std::wstring browserFolder = browserExecutableFolder.toStdWString();
     const std::wstring userDataFolder =
         QDir::toNativeSeparators(userDataDirectory()).toStdWString();
-    auto *handler = new WebView2EnvironmentHandler(
-        this, !browserExecutableFolder.isEmpty());
+    auto *handler = new WebView2EnvironmentHandler(this);
 
-    const HRESULT hr = create(
-        browserFolder.empty() ? nullptr : browserFolder.c_str(),
-        userDataFolder.c_str(), nullptr, handler);
+    const HRESULT hr = create(nullptr, userDataFolder.c_str(), nullptr, handler);
     if (FAILED(hr)) {
-        const bool willRetry = !browserExecutableFolder.isEmpty()
-            && retryWithSystemWebView2();
         handler->Release();
-        if (willRetry)
-            return;
         setLastError(QStringLiteral("无法创建 WebView2 环境：%1").arg(hresultText(hr)));
         setAvailable(false);
     }
 #endif
-}
-
-bool WebView2Item::retryWithSystemWebView2()
-{
-    if (m_environmentFallbackTried)
-        return false;
-    m_environmentFallbackTried = true;
-    createWebViewEnvironment();
-    return true;
 }
 
 void WebView2Item::applyEnvironment(void *environment)
@@ -689,7 +664,6 @@ void WebView2Item::applyController(void *controller)
         setAvailable(false);
         return;
     }
-    static_cast<ICoreWebView2 *>(m_webView)->AddRef();
     applyWebView(m_webView);
 #endif
 }

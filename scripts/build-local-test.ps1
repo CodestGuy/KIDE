@@ -20,7 +20,7 @@ param()
 
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$canonicalApp = Join-Path $repoRoot 'release\KIDE-0.1.2\app'
+$canonicalApp = Join-Path $repoRoot 'release\KIDE-1.0.0\app'
 $canonicalExe = Join-Path $canonicalApp 'KIDE.exe'
 $buildExe = Join-Path $repoRoot 'build-release\KIDE.exe'
 

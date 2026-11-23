@@ -1,9 +1,9 @@
 #define MyAppName "KIDE"
 #ifndef MyAppVersion
-#define MyAppVersion "0.1.2"
+#define MyAppVersion "1.0.0"
 #endif
 #ifndef MySourceDir
-#define MySourceDir "D:\KIDE\release\KIDE-0.1.2"
+#define MySourceDir "D:\KIDE\release\KIDE-1.0.0"
 #endif
 #define MyAppPublisher "KIDE"
 #define MyAppExeName "KIDE.exe"
@@ -47,7 +47,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription: "Additional icons:"
 
 [Files]
-Source: "app\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "app\*"; DestDir: "{app}"; Excludes: "webview2-data\*,saved\*,kide-oj.ini,*.log"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{autoprograms}\KIDE"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"
