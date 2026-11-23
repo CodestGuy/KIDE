@@ -214,7 +214,8 @@ Rectangle {
                    === String(root.activeOj).toLowerCase()
             readonly property bool solved: {
                 root.solvedRevision
-                return KideAccount.solvedProblems.isSolved(modelData.oj,
+                return modelData.completed === true
+                    || KideAccount.solvedProblems.isSolved(modelData.oj,
                                                            modelData.problemId)
             }
 
