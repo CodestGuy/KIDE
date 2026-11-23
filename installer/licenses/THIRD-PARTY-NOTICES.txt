@@ -9,7 +9,8 @@ The bundled MinGW-w64 GCC 13.1.0 toolchain is distributed under the GNU General
 Public License version 3 with the GCC Runtime Library Exception. License texts
 and component notices are under app/toolchain/licenses/.
 
-Microsoft Edge WebView2 Runtime is bundled as a fixed-version runtime under the
-Microsoft WebView2 Runtime redistribution terms:
+Microsoft Edge WebView2 Runtime is used from the machine's existing Evergreen
+installation; KIDE does not redistribute the runtime. The WebView2 SDK/loader
+is used under Microsoft's WebView2 terms:
 https://learn.microsoft.com/microsoft-edge/webview2/
 See WEBVIEW2-NOTICE.txt.

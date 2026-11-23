@@ -1,8 +1,7 @@
 param(
     [string]$ProjectRoot = "D:\KIDE",
     [string]$QtRoot = "D:\KIDE\.qt\6.8.3\mingw_64",
-    [string]$ToolchainRoot = "D:\KIDE\.qt\Tools\mingw1310_64",
-    [string]$WebView2Root = "C:\Program Files (x86)\Microsoft\EdgeWebView\Application"
+    [string]$ToolchainRoot = "D:\KIDE\.qt\Tools\mingw1310_64"
 )
 
 $ErrorActionPreference = "Stop"
@@ -15,7 +14,6 @@ $releaseRoot = Join-Path $ProjectRoot "release"
 if (-not (Test-Path $cmake)) { throw "CMake not found: $cmake" }
 if (-not (Test-Path $QtRoot)) { throw "Qt not found: $QtRoot" }
 if (-not (Test-Path $ToolchainRoot)) { throw "Toolchain not found: $ToolchainRoot" }
-if (-not (Test-Path $WebView2Root)) { throw "WebView2 Runtime not found: $WebView2Root" }
 
 $version = ([regex]::Match((Get-Content (Join-Path $ProjectRoot "CMakeLists.txt") -Raw),
     'project\(KIDE\s+VERSION\s+([0-9]+\.[0-9]+\.[0-9]+)')).Groups[1].Value
@@ -99,29 +97,21 @@ if (-not (Test-Path (Join-Path $toolchain "bin\g++.exe"))) {
     throw "Bundled g++.exe missing"
 }
 
-$wv = Get-ChildItem $WebView2Root -Directory |
-    Where-Object { $_.Name -match '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$' } |
-    Sort-Object { [version]$_.Name } -Descending |
-    Select-Object -First 1
-if (-not $wv) { throw "No versioned WebView2 runtime under $WebView2Root" }
-robocopy $wv.FullName (Join-Path $app "webview2-runtime") /E /NFL /NDL /NJH /NJS /NP | Out-Null
-if ($LASTEXITCODE -ge 8) { throw "Failed to copy WebView2 Runtime" }
-if (-not (Test-Path (Join-Path $app "webview2-runtime\msedgewebview2.exe"))) {
-    throw "WebView2 Runtime msedgewebview2.exe missing"
-}
-
 # Fail the release build instead of shipping a directory that looks complete
 # but is missing the renderer, multimedia backend, or offline compiler.
 $requiredStageFiles = @(
     (Join-Path $app "assets\web\problem.html"),
+    (Join-Path $app "assets\audio\login_bgm.m4a"),
+    (Join-Path $app "assets\paperstars"),
+    (Join-Path $app "assets\kstars\catalog.json"),
+    (Join-Path $app "assets\topics"),
     (Join-Path $app "plugins\multimedia\ffmpegmediaplugin.dll"),
     (Join-Path $app "avcodec-61.dll"),
     (Join-Path $app "avformat-61.dll"),
     (Join-Path $app "avutil-59.dll"),
     (Join-Path $app "swresample-5.dll"),
     (Join-Path $app "swscale-8.dll"),
-    (Join-Path $app "toolchain\bin\g++.exe"),
-    (Join-Path $app "webview2-runtime\msedgewebview2.exe")
+    (Join-Path $app "toolchain\bin\g++.exe")
 )
 foreach ($required in $requiredStageFiles) {
     if (-not (Test-Path -LiteralPath $required)) {
@@ -130,6 +120,14 @@ foreach ($required in $requiredStageFiles) {
 }
 
 Copy-Item (Join-Path $ProjectRoot "installer\licenses") (Join-Path $app "licenses") -Recurse -Force
+
+# A direct/dirty stage must never package local browser cookies, saved code or
+# the portable OJ session marker.
+foreach ($unsafe in @("webview2-data", "saved", "kide-oj.ini")) {
+    if (Test-Path (Join-Path $app $unsafe)) {
+        throw "Refusing to package user data from release stage: $unsafe"
+    }
+}
 
 $isccCandidates = @(
     (Join-Path $env:LOCALAPPDATA "Programs\Inno Setup 6\ISCC.exe"),

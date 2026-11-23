@@ -4,6 +4,7 @@
 /cmake-build-*/
 /out/
 /dist/
+/dist-*/
 /CMakeFiles/
 /CMakeCache.txt
 /CMakeUserPresets.json
@@ -35,6 +36,11 @@ desktop.ini
 *.tmp
 *.bak
 aqtinstall.log
+/asar_*.txt
+/retry_*.txt
+/retry_events.json
+/compaction_config_context.txt
+/dsh-compaction*.md
 /ui-smoke.png
 /ui-smoke-*.png
 __pycache__/

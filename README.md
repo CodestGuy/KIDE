@@ -333,7 +333,7 @@ D:\KIDE-Publish\KIDE.exe --luogu-submit P1001
 
 ## 测试
 
-项目包含 10 个 CTest 测试，其中多个会调用真实 GCC、编译并运行真实子进程：
+项目包含 25 个 CTest 测试，其中多个会调用真实 GCC、编译并运行真实子进程：
 
 ```powershell
 $env:PATH = "C:\Qt\Tools\mingw1310_64\bin;C:\Qt\6.8.3\mingw_64\bin;" + $env:PATH
@@ -399,7 +399,7 @@ GUI 主要流程还使用 Win32 键盘/鼠标自动化驱动真实窗口进行�
 - WebView2 是 Windows 原生子窗口，Qt 的 `grabWindow`/QML 截图不会包含它，因此登录/题面证据使用桌面截图；WebView2 Runtime 必须存在（Windows 11 通常自带，部署目录已带 `WebView2Loader.dll`）。
 - 数学公式由本地 KaTeX 渲染；题面 HTML 经过 DOMPurify，图片仅允许 http/https 并相对洛谷页面解析，不允许 `file://`。题面缓存目前只在内存中，没有持久化离线题面缓存。
 - 题目面板的拖拽、最大化、最小化、滚动已实现；最小化时 WebView2 原生窗口会隐藏，桌面截图验证通过。拖拽吸附阈值和窗口缩放下的高度钳制只做了代码检查。
-- 样例来自公开题面的 `samples` 字段，暂不支持手动增删样例或自定义测试点；没有内存限制测量/MLE 判定。
+- 样例来自公开题面的 `samples` 字段，并支持一组自定义自测输入/期望输出；没有内存限制测量/MLE 判定。
 - 未实现单实例文件转发：通过“打开方式”打开文件会启动一个新窗口，而不是复用已打开的窗口。
 - 不会自动修改 Windows 的默认 `.cpp` 文件关联；需要用户在“打开方式”中自行选择一次。已注册的 `Applications\KIDE.exe` 命令由 `scripts/publish.ps1` 维护，指向外部可正常编译的部署。
 - 文件对话框由 Qt Quick Dialogs 提供，在 Windows 上使用原生对话框。

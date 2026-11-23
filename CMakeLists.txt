@@ -205,7 +205,6 @@ qt_add_qml_module(KIDE
         qml/components/ThinScrollBar.qml
         qml/components/Toast.qml
         qml/components/TopBar.qml
-        qml/components/KStarSyncIndicator.qml
         qml/components/ac/AcLuckyStarOverlay.qml
         qml/components/ac/AcStatRow.qml
         qml/components/account/KideAccountStatus.qml

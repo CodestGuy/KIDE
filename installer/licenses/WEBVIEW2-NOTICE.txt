@@ -1,11 +1,8 @@
-KIDE includes the Microsoft Edge WebView2 Runtime (fixed version) so that
-offline installations can render the problem sheet and the embedded browser
-without a separate runtime download.
+﻿KIDE uses the Microsoft Edge WebView2 Runtime already installed on Windows as
+its embedded browser component. KIDE does not redistribute the runtime.
 
-The WebView2 Runtime files are redistributed under Microsoft's terms for the
-WebView2 Runtime. See:
+The WebView2 SDK and loader are used under Microsoft's WebView2 SDK terms. See:
 https://learn.microsoft.com/microsoft-edge/webview2/
 
-KIDE uses this runtime only as an embedded browser component. User profiles and
-cookies are stored under the current user's AppData directory, not under the
-installation directory.
+User profiles and cookies are stored under the current user's AppData
+directory, not under the installation directory.
