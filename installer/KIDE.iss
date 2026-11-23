@@ -1,9 +1,9 @@
 #define MyAppName "KIDE"
 #ifndef MyAppVersion
-#define MyAppVersion "0.1.2"
+#define MyAppVersion "1.0.0"
 #endif
 #ifndef MySourceDir
-#define MySourceDir "D:\KIDE\release\KIDE-0.1.2"
+#define MySourceDir "D:\KIDE\release\KIDE-1.0.0"
 #endif
 #define MyAppPublisher "KIDE"
 #define MyAppExeName "KIDE.exe"

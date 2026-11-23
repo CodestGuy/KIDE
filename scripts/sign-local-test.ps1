@@ -24,7 +24,7 @@
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File .\scripts\sign-local-test.ps1 `
-        -Path .\release\KIDE-0.1.2\app\KIDE.exe
+        -Path .\release\KIDE-1.0.0\app\KIDE.exe
 #>
 [CmdletBinding()]
 param(
@@ -35,7 +35,7 @@ $ErrorActionPreference = 'Stop'
 $subject = 'CN=KIDE Local Test'
 $repoRoot = Split-Path -Parent $PSScriptRoot
 if (-not $Path -or $Path.Count -eq 0) {
-    $Path = @(Join-Path $repoRoot 'release\KIDE-0.1.2\app\KIDE.exe')
+    $Path = @(Join-Path $repoRoot 'release\KIDE-1.0.0\app\KIDE.exe')
 }
 
 function Get-LocalTestCertificate {

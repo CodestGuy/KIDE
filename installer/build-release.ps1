@@ -76,7 +76,12 @@ foreach ($name in @("d3dcompiler_47.dll", "opengl32sw.dll", "libgcc_s_seh-1.dll"
 }
 Copy-Item (Join-Path $QtRoot "qml") (Join-Path $app "qml") -Recurse -Force
 Copy-Item (Join-Path $QtRoot "plugins") (Join-Path $app "plugins") -Recurse -Force
-Copy-Item (Join-Path $QtRoot "translations") (Join-Path $app "translations") -Recurse -Force
+$translations = Join-Path $app "translations"
+New-Item -ItemType Directory -Path $translations -Force | Out-Null
+Get-ChildItem (Join-Path $QtRoot "translations") -Filter "*_zh_CN.qm" |
+    Copy-Item -Destination $translations -Force
+Get-ChildItem (Join-Path $QtRoot "translations") -Filter "*_zh_TW.qm" |
+    Copy-Item -Destination $translations -Force
 foreach ($unused in @("plugins\designer", "plugins\help", "plugins\qmllint",
                       "plugins\qmlls", "plugins\qmltooling", "plugins\sqldrivers",
                       "qml\QtQuick\Designer")) {
@@ -86,12 +91,19 @@ foreach ($unused in @("plugins\designer", "plugins\help", "plugins\qmllint",
 
 $toolchain = Join-Path $app "toolchain"
 New-Item -ItemType Directory -Path $toolchain -Force | Out-Null
-foreach ($dir in @("bin", "include", "lib", "libexec", "x86_64-w64-mingw32", "licenses", "share")) {
+foreach ($dir in @("bin", "include", "lib", "libexec", "x86_64-w64-mingw32", "licenses")) {
     $source = Join-Path $ToolchainRoot $dir
     if (Test-Path $source) {
         robocopy $source (Join-Path $toolchain $dir) /E /NFL /NDL /NJH /NJS /NP | Out-Null
         if ($LASTEXITCODE -ge 8) { throw "robocopy failed for $dir" }
     }
+}
+# KIDE only invokes the C++ compiler.  Debugger and LTO dump executables are
+# ~40 MB of dead payload for this product.
+foreach ($unused in @("bin\lto-dump.exe", "bin\gdb.exe", "bin\gdborig.exe",
+                      "bin\gdbserver.exe", "bin\gdb-add-index")) {
+    $path = Join-Path $toolchain $unused
+    if (Test-Path $path) { Remove-Item $path -Force }
 }
 if (-not (Test-Path (Join-Path $toolchain "bin\g++.exe"))) {
     throw "Bundled g++.exe missing"

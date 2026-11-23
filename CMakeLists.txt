@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 project(KIDE
-    VERSION 0.1.2
+    VERSION 1.0.0
     DESCRIPTION "A minimal Qt Quick IDE for Chinese informatics contest learners"
     LANGUAGES CXX
 )
@@ -171,12 +171,18 @@ qt_add_resources(KIDE "kstars_catalog"
         assets/kstars/corner_dismiss.frag.qsb
 )
 
+set(KIDE_TOPIC_RESOURCES
+    assets/topics/csp-j.json
+)
+if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+    # The fixture tree is only needed by the local UI smoke/demo launches.
+    list(APPEND KIDE_TOPIC_RESOURCES assets/topics/csp-j-debug.json)
+endif()
 qt_add_resources(KIDE "topics_data"
     PREFIX "/topics"
     BASE "assets/topics"
     FILES
-        assets/topics/csp-j.json
-        assets/topics/csp-j-debug.json
+        ${KIDE_TOPIC_RESOURCES}
 )
 
 qt_add_qml_module(KIDE
@@ -277,6 +283,13 @@ if(WIN32)
             "$<TARGET_FILE_DIR:KIDE>/assets/topics"
         COMMENT "Copying WebView2 runtime, problem renderer, login music, paper-star, K-star and topic assets"
     )
+    if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
+        add_custom_command(TARGET KIDE POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E rm -f
+                "$<TARGET_FILE_DIR:KIDE>/assets/topics/csp-j-debug.json"
+            COMMENT "Removing test-only topic fixture from release assets"
+        )
+    endif()
 endif()
 
 include(CTest)
