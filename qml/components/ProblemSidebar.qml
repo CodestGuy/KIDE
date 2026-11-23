@@ -212,6 +212,12 @@ Rectangle {
                    === String(root.activeProblemId).toLowerCase()
                 && String(modelData.oj).toLowerCase()
                    === String(root.activeOj).toLowerCase()
+            readonly property bool solved: {
+                root.solvedRevision
+                return modelData.completed === true
+                    || KideAccount.solvedProblems.isSolved(modelData.oj,
+                                                           modelData.problemId)
+            }
 
             Rectangle {
                 visible: row.selected
@@ -250,7 +256,8 @@ Rectangle {
                 width: parent.width - 70
                 anchors.verticalCenter: parent.verticalCenter
                 text: modelData.title || ""
-                color: row.selected ? Theme.textPrimary : Theme.textSecondary
+                color: row.solved ? Theme.abyssTentacleRim
+                                  : (row.selected ? Theme.textPrimary : Theme.textSecondary)
                 font.pixelSize: 12
                 font.family: "Microsoft YaHei UI"
                 elide: Text.ElideRight
