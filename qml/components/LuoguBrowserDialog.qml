@@ -122,6 +122,18 @@ Dialog {
         root.y = parent ? Math.round((parent.height - height) / 2) : 0
     }
 
+    function recenterVisibleDialog() {
+        // Hidden cookie/logout probes deliberately live off-screen.  Only
+        // re-centre a dialog the user can actually see, so resizing the main
+        // window does not leave it drifted toward a corner.
+        if (!root.opened || !root.pageVisible || root.autoHidden
+                || root.logoutActive || root.cookieProbeOpened
+                || !root.parent)
+            return
+        root.x = Math.round((root.parent.width - root.width) / 2)
+        root.y = Math.round((root.parent.height - root.height) / 2)
+    }
+
     function openLogin() {
         // If a hidden cookie probe is still open, it becomes the visible login
         // dialog instead of being closed and reopened (which races a late close
@@ -747,8 +759,6 @@ Dialog {
                     try { info = JSON.parse(info) } catch (e) { info = {} }
                 }
                 if (!info || !info.found) {
-                    OJ.copyToClipboard("CAPTCHA_MISS " + JSON.stringify(info)
-                                       + " url=" + String(web.currentUrl))
                     return
                 }
                 if (info.data && info.data.length > 0) {
@@ -771,8 +781,6 @@ Dialog {
                     // The SweetAlert2 popup can appear a few frames before its
                     // image has finished loading.  Do not abandon extraction on
                     // the first probe; keep polling for a bounded period.
-                    if (root.captchaProbeAttempts === 0)
-                        OJ.copyToClipboard("CAPTCHA_PROBE " + JSON.stringify(info))
                     root.captchaProbeAttempts++
                     if (root.captchaProbeAttempts >= 24) {
                         // Image extraction did not get the CAPTCHA.  Fall back
@@ -1011,6 +1019,15 @@ Dialog {
                     user = raw
                 }
                 if (user.length > 0) {
+                    // Ignore a late ExecuteScript result after the dialog was
+                    // closed or a newer auth operation (logout/relogin) took
+                    // over.  Without this, a cancelled login can silently
+                    // restore LoggedIn after its window is gone.
+                    if (!root.opened || root.logoutActive
+                            || OJ.authStateName !== "loggingIn") {
+                        loginProbeTimer.stop()
+                        return
+                    }
                     if (uid.length === 0) {
                         // A username without a numeric /user/<uid> is not enough
                         // for K-star identity binding.  Keep the native login
@@ -1259,7 +1276,6 @@ Dialog {
                 fillVerifyTimer.start()
                 return
             }
-            fillTimeoutTimer.stop()
             fillTimeoutTimer.stop()
             OJ.copyToClipboard(root.sourceCode)
             if (kind.indexOf("bad-language:") === 0)
@@ -1550,6 +1566,9 @@ Dialog {
     parent: Overlay.overlay
     x: parent ? Math.round((parent.width - width) / 2) : 0
     y: parent ? Math.round((parent.height - height) / 2) : 0
+
+    onWidthChanged: recenterVisibleDialog()
+    onHeightChanged: recenterVisibleDialog()
 
     Overlay.modal: Rectangle {
         color: root.autoHidden ? "transparent" : Qt.rgba(0, 0, 0, 0.55)
@@ -2188,7 +2207,6 @@ Dialog {
                     if (root.autoPhase === "Finished" || root.recordId.length > 0)
                         return
                     if (info && info.verify) {
-                        OJ.copyToClipboard("CAPTCHA_FALLBACK " + JSON.stringify(info))
                         // Do not show the full official page.  Show only the
                         // central CAPTCHA form in a compact official-page view.
                         root.showCaptchaOnly()
@@ -2271,6 +2289,9 @@ Dialog {
         captchaVerifyTimer.stop()
         captchaRefreshTimer.stop()
         captchaResyncTimer.stop()
+        captchaProbeTimer.stop()
+        recordReloadTimer.stop()
+        cookieRequestTimer.stop()
         pageVisible = false
         captchaOnly = false
         if (autoActive && !autoSubmitTriggered && autoPhase !== "Finished") {

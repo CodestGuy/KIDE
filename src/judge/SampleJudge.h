@@ -34,6 +34,7 @@ public:
                             int timeoutMs = 10000);
     Q_INVOKABLE QVariantMap resultAt(int index) const;
     Q_INVOKABLE void cancel();
+    Q_INVOKABLE void reset();
 
     bool isRunning() const { return m_running; }
     QString status() const { return m_status; }

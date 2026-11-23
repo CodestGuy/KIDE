@@ -31,7 +31,6 @@ Item {
     readonly property bool authMenuOpen: authMenu.opened
 
     signal syncKStarsRequested()
-    property bool syncFlowLatch: false
 
     function closeMenu() {
         authMenu.close()
@@ -107,7 +106,7 @@ Item {
         focus: true
         // Keep this menu (and its sync button/spinner) open through the
         // logout/login/upload flow.  It may close normally when idle.
-        closePolicy: (KStarSync.busy || root.syncFlowLatch)
+        closePolicy: KStarSync.busy
                      ? Popup.CloseOnEscape
                      : (Popup.CloseOnEscape | Popup.CloseOnPressOutside)
         onOpened: actionButton.forceActiveFocus()
@@ -174,7 +173,7 @@ Item {
                 id: syncButton
                 Layout.fillWidth: true
                 Layout.preferredHeight: 36
-                visible: OJ.loggedIn || KStarSync.busy || root.syncFlowLatch
+                visible: OJ.loggedIn || KStarSync.busy
                 enabled: OJ.loggedIn && !OJ.authBusy && !KStarSync.busy
                 hoverEnabled: true
                 focusPolicy: Qt.StrongFocus
@@ -221,7 +220,6 @@ Item {
                 onClicked: {
                     // Do not close the menu: this is the persistent progress
                     // button for the whole logout/login/upload flow.
-                    root.syncFlowLatch = true
                     root.syncKStarsRequested()
                 }
             }
@@ -243,7 +241,7 @@ Item {
     Connections {
         target: OJ
         function onAuthChanged() {
-            if (!KStarSync.busy && !root.syncFlowLatch)
+            if (!KStarSync.busy)
                 authMenu.close()
         }
         function onPlatformChanged() { authMenu.close() }
@@ -252,7 +250,6 @@ Item {
     Connections {
         target: KStarSync
         function onFinished(message, error) {
-            root.syncFlowLatch = false
             authMenu.close()
         }
     }

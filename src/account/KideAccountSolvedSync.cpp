@@ -184,6 +184,15 @@ void KideAccountController::recordAcceptedProblem(const QString &ojCode,
     }
     if (difficulty < 0 || difficulty > 8)
         difficulty = -1;
+    // The terminal AC has already been confirmed by the official record.  Show
+    // it immediately instead of waiting for a later cloud sync; the queued
+    // upload remains idempotent and only reconciles server metadata.
+    SolvedProblemRecord accepted;
+    accepted.ojCode = oj;
+    accepted.problemId = problem;
+    accepted.difficulty = difficulty;
+    accepted.acceptedAt = QDateTime::currentDateTimeUtc();
+    m_solvedProblems.upsert(accepted);
     enqueueSolved(m_currentUserId, oj, problem, record, difficulty, externalUid);
 }
 

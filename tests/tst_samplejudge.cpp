@@ -104,6 +104,12 @@ void SampleJudgeTest::judgesPassAndWrongAnswer()
     QCOMPARE(judge.resultAt(2).value(QStringLiteral("actualOutput")).toString().trimmed(),
              QStringLiteral("7"));
     QCOMPARE(judge.passedCount(), 1);
+
+    judge.reset();
+    QCOMPARE(judge.results().size(), 0);
+    QCOMPARE(judge.passedCount(), 0);
+    QCOMPARE(judge.totalCount(), 0);
+    QVERIFY(!judge.isRunning());
 }
 
 QTEST_MAIN(SampleJudgeTest)

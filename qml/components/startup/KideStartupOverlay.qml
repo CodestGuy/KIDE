@@ -37,7 +37,6 @@ Item {
     KideLightScan {
         id: splash
         anchors.fill: parent
-        readyToDismiss: false
         logoOffsetX: -root.width * 0.30 * root.transitionProgress
         logoScale: 1 + (root.targetStageSize / splash.logoSize - 1)
                         * root.transitionProgress

@@ -7,6 +7,7 @@ import KIDE.Backend 1.0
 Rectangle {
     id: bar
     readonly property bool authMenuOpen: ojSelector.authMenuOpen
+    readonly property bool platformMenuOpen: ojSelector.platformMenuOpen
 
     signal kStarsRequested()
     signal kStarsSyncRequested()

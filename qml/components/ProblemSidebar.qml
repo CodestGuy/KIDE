@@ -73,11 +73,6 @@ Rectangle {
         anchors.right: parent.right
         anchors.top: parent.top
         height: 64
-        opacity: root.expanded ? 1 : 0
-
-        Behavior on opacity {
-            NumberAnimation { duration: Theme.durationFast }
-        }
 
         Rectangle {
             anchors.fill: parent

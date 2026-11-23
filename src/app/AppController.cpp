@@ -736,7 +736,6 @@ bool AppController::ensureSession()
         return true;
     }
 
-    reportError(QStringLiteral("无法创建临时工作目录（%1 不可写）。").arg(QDir::tempPath()));
     return false;
 }
 
@@ -772,6 +771,8 @@ void AppController::handleMissingCompiler()
     m_buildFresh = false;
     m_runAfterCompile = false;
 
+    setCompileError(false, 0, 0, QString());
+    setCompileFailureDismissed(true);
     clearConsole();
     appendConsole(QStringLiteral("=== 编译 ===\n"), ConsoleStyle::Section);
     emit compileStateChanged();

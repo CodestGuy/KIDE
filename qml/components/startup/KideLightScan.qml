@@ -12,7 +12,6 @@ import KIDE 1.0
 Item {
     id: splash
     property bool autoStart: true
-    property bool readyToDismiss: false // Bind this to KIDE's real UI-ready flag.
     property int scanDuration: 1350
     property real scanProgress: 0
     property bool introComplete: false
@@ -51,11 +50,6 @@ Item {
         intro.start()
     }
 
-    function requestDismiss() {
-        if (introComplete && readyToDismiss && !dismiss.running)
-            dismiss.start()
-    }
-
     function dismissNow() {
         if (!dismiss.running)
             dismiss.start()
@@ -72,7 +66,6 @@ Item {
         particleNetwork.clearMouse()
     }
 
-    onReadyToDismissChanged: requestDismiss()
     Component.onCompleted: { if (autoStart) start() }
 
     // ---------------------------------------------------------------- field
@@ -349,7 +342,6 @@ Item {
             script: {
                 splash.introComplete = true
                 splash.introFinished()
-                splash.requestDismiss()
             }
         }
     }
