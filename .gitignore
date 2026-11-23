@@ -46,6 +46,8 @@ __pycache__/
 /.webview2/
 **/EBWebView/
 **/EBWebView/**
+# Portable OJ username/session marker; never commit.
+kide-oj.ini
 
 # Secrets and credentials
 .env

@@ -179,7 +179,7 @@ Item {
 
     // The body uses the full gradient/rim/sucker artwork.  The previous inline
     // tip-halo ShaderEffect was invalid under Qt 6's shader-tool rules and has
-    // been removed; the rim and tip light carry the shape without warnings.
+    // been removed; the rim light alone defines the tip without a bright dot.
 
     // Body fill, with the original linear gradient.
     Shape {
@@ -232,26 +232,6 @@ Item {
             strokeWidth: 2
             capStyle: ShapePath.RoundCap
             PathPolyline { path: root.geometry.top }
-        }
-    }
-
-    // Glowing tip.
-    Shape {
-        anchors.fill: parent
-        antialiasing: true
-        z: 5
-        ShapePath {
-            fillColor: Qt.rgba(0.92, 1.0, 0.99, root.reveal)
-            strokeColor: Qt.rgba(0.73, 1.0, 0.96, 0.7 * root.reveal)
-            strokeWidth: 2
-            PathAngleArc {
-                centerX: root.geometry.tipX
-                centerY: root.geometry.tipY
-                radiusX: 3
-                radiusY: 3
-                startAngle: 0
-                sweepAngle: 360
-            }
         }
     }
 

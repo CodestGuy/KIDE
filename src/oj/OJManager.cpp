@@ -6,9 +6,59 @@
 #include <QCoreApplication>
 #include <QDesktopServices>
 #include <QDir>
+#include <QFileInfo>
 #include <QGuiApplication>
 #include <QSettings>
+#include <QStandardPaths>
 #include <QUrl>
+
+namespace {
+
+// The portable build can run at low integrity (for example directly from
+// D:\KIDE).  A low-integrity process can read HKCU\Software but cannot reliably
+// write it, so QSettings silently becomes read-only there.  Keep the OJ auth
+// hint in a small INI file in a directory that the process can actually write.
+QString ojAuthSettingsPath()
+{
+    static const QString path = [] {
+        const QStringList candidates{
+            QDir(QCoreApplication::applicationDirPath())
+                .filePath(QStringLiteral("kide-oj.ini")),
+            QDir(QStandardPaths::writableLocation(
+                     QStandardPaths::AppLocalDataLocation))
+                .filePath(QStringLiteral("kide-oj.ini")),
+            QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation))
+                .filePath(QStringLiteral("kide-oj.ini")),
+        };
+        for (const QString &candidate : candidates) {
+            if (candidate.isEmpty())
+                continue;
+            const QFileInfo info(candidate);
+            QDir().mkpath(info.absolutePath());
+            QSettings probe(candidate, QSettings::IniFormat);
+            probe.setValue(QStringLiteral("__write_probe"), 1);
+            probe.sync();
+            const bool writable = probe.status() == QSettings::NoError;
+            probe.remove(QStringLiteral("__write_probe"));
+            probe.sync();
+            if (writable)
+                return candidate;
+        }
+        return QString();
+    }();
+    return path;
+}
+
+void clearPersistedLuoguSession()
+{
+    QSettings settings(ojAuthSettingsPath(), QSettings::IniFormat);
+    settings.remove(QStringLiteral("oj/luoguUser"));
+    settings.remove(QStringLiteral("oj/luoguUid"));
+    settings.remove(QStringLiteral("oj/luoguSessionReady"));
+    settings.sync();
+}
+
+} // namespace
 
 OJManager::OJManager(QObject *parent)
     : QObject(parent)
@@ -30,7 +80,7 @@ OJManager::OJManager(QObject *parent)
     // "登录 / 仅浏览" chooser again.  A later official-page probe still decides
     // whether the cookie session is actually usable; if it expired, the submit
     // page exposes the login form instead of silently claiming success.
-    QSettings settings;
+    QSettings settings(ojAuthSettingsPath(), QSettings::IniFormat);
     QString rememberedUser =
         settings.value(QStringLiteral("oj/luoguUser")).toString().trimmed();
     QString rememberedUid =
@@ -63,6 +113,8 @@ OJManager::OJManager(QObject *parent)
         QSettings legacy(QStringLiteral("ContestIDE"), QStringLiteral("ContestIDE"));
         legacy.remove(QStringLiteral("oj/luoguUser"));
         legacy.remove(QStringLiteral("oj/luoguUid"));
+        legacy.sync();
+        settings.sync();
     }
     if (!rememberedUser.isEmpty()) {
         m_loggedInUser = rememberedUser;
@@ -243,9 +295,7 @@ void OJManager::setGuestMode()
     m_authStore.clearUser(platformId());
     m_loggedInUser.clear();
     m_loggedInUid.clear();
-    QSettings().remove(QStringLiteral("oj/luoguUser"));
-    QSettings().remove(QStringLiteral("oj/luoguUid"));
-    QSettings().remove(QStringLiteral("oj/luoguSessionReady"));
+    clearPersistedLuoguSession();
     QSettings(QStringLiteral("ContestIDE"), QStringLiteral("ContestIDE"))
         .remove(QStringLiteral("oj/luoguUser"));
     QSettings(QStringLiteral("ContestIDE"), QStringLiteral("ContestIDE"))
@@ -258,8 +308,11 @@ void OJManager::setGuestMode()
 
 void OJManager::setAuthStateHint(const QString &state)
 {
-    if (platformId() == QStringLiteral("luogu"))
-        QSettings().setValue(QStringLiteral("oj/luoguAuthState"), state);
+    if (platformId() == QStringLiteral("luogu")) {
+        QSettings settings(ojAuthSettingsPath(), QSettings::IniFormat);
+        settings.setValue(QStringLiteral("oj/luoguAuthState"), state);
+        settings.sync();
+    }
 }
 
 void OJManager::setStateForPlatform(const QString &platformId,
@@ -367,22 +420,28 @@ void OJManager::confirmLoginForPlatformWithUid(const QString &platformId,
     }
     if (platformId == QStringLiteral("luogu")) {
         m_authStore.setExternalUid(platformId, normalizedUid);
-        QSettings settings;
+        // Keep the account hint and the actual session marker in one QSettings
+        // transaction.  Two separate temporary QSettings objects can overwrite
+        // each other's cached registry state, which made a successful login
+        // look logged-out after a restart.
+        QSettings settings(ojAuthSettingsPath(), QSettings::IniFormat);
         settings.setValue(QStringLiteral("oj/luoguUser"), trimmed);
         if (normalizedUid.isEmpty())
             settings.remove(QStringLiteral("oj/luoguUid"));
         else
             settings.setValue(QStringLiteral("oj/luoguUid"), normalizedUid);
-        setAuthStateHint(QStringLiteral("loggedIn"));
+        settings.setValue(QStringLiteral("oj/luoguAuthState"),
+                          QStringLiteral("loggedIn"));
         settings.setValue(QStringLiteral("oj/luoguSessionReady"), true);
-        QSettings(QStringLiteral("ContestIDE"), QStringLiteral("ContestIDE"))
-            .setValue(QStringLiteral("oj/luoguUser"), trimmed);
+        settings.sync();
+
+        QSettings legacy(QStringLiteral("ContestIDE"), QStringLiteral("ContestIDE"));
+        legacy.setValue(QStringLiteral("oj/luoguUser"), trimmed);
         if (normalizedUid.isEmpty())
-            QSettings(QStringLiteral("ContestIDE"), QStringLiteral("ContestIDE"))
-                .remove(QStringLiteral("oj/luoguUid"));
+            legacy.remove(QStringLiteral("oj/luoguUid"));
         else
-            QSettings(QStringLiteral("ContestIDE"), QStringLiteral("ContestIDE"))
-                .setValue(QStringLiteral("oj/luoguUid"), normalizedUid);
+            legacy.setValue(QStringLiteral("oj/luoguUid"), normalizedUid);
+        legacy.sync();
     } else {
         m_authStore.setExternalUid(platformId, normalizedUid);
     }
@@ -416,9 +475,7 @@ void OJManager::markLoginUnconfirmedForPlatform(const QString &platformId,
     if (platformId == QStringLiteral("luogu")) {
         // A cancelled login must not leave a remembered user that would make
         // the next launch look logged in without a usable session.
-        QSettings().remove(QStringLiteral("oj/luoguUser"));
-        QSettings().remove(QStringLiteral("oj/luoguUid"));
-        QSettings().remove(QStringLiteral("oj/luoguSessionReady"));
+        clearPersistedLuoguSession();
         setAuthStateHint(QStringLiteral("loggedOut"));
         QSettings(QStringLiteral("ContestIDE"), QStringLiteral("ContestIDE"))
             .remove(QStringLiteral("oj/luoguUser"));
@@ -443,9 +500,7 @@ void OJManager::markSessionExpired(const QString &reason)
     m_authStore.clearUser(platformId());
     setStateForPlatform(platformId(), OJProvider::AuthState::SessionExpired);
     if (platformId() == QStringLiteral("luogu")) {
-        QSettings().remove(QStringLiteral("oj/luoguUser"));
-        QSettings().remove(QStringLiteral("oj/luoguUid"));
-        QSettings().remove(QStringLiteral("oj/luoguSessionReady"));
+        clearPersistedLuoguSession();
         setAuthStateHint(QStringLiteral("sessionExpired"));
         QSettings(QStringLiteral("ContestIDE"), QStringLiteral("ContestIDE"))
             .remove(QStringLiteral("oj/luoguUser"));
@@ -503,9 +558,7 @@ void OJManager::confirmLogoutForPlatform(const QString &platformId)
     m_authStore.clearUser(platformId);
     setStateForPlatform(platformId, OJProvider::AuthState::LoggedOut);
     if (platformId == QStringLiteral("luogu")) {
-        QSettings().remove(QStringLiteral("oj/luoguUser"));
-        QSettings().remove(QStringLiteral("oj/luoguUid"));
-        QSettings().remove(QStringLiteral("oj/luoguSessionReady"));
+        clearPersistedLuoguSession();
         setAuthStateHint(QStringLiteral("loggedOut"));
         QSettings(QStringLiteral("ContestIDE"), QStringLiteral("ContestIDE"))
             .remove(QStringLiteral("oj/luoguUser"));
